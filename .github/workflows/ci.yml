@@ -1,9 +1,10 @@
 # Continuous integration for the Pokemon Draft League.
 #
 # Runs the same checks the repo expects before a merge: TypeScript, ESLint, the
-# unit suite, and a production build. Supabase is never contacted: the build
-# only needs the public environment variables to exist, so placeholder values
-# keep the client constructor happy without a database.
+# unit suite, a production build, and the auth smoke test. Supabase is never
+# contacted: the build only needs the public environment variables to exist, so
+# placeholder values keep the client constructor happy without a database, and
+# the smoke test only exercises the routes that reject anonymous callers.
 name: CI
 
 on:
@@ -39,3 +40,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Auth smoke test
+        run: npm run smoke:auth

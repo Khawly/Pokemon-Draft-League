@@ -12,6 +12,7 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "test:coverage": "vitest run --coverage",
+    "smoke:auth": "node scripts/smoke-auth.mjs",
         "db:login": "supabase login",
         "db:link": "supabase link",
         "db:push": "supabase db push",

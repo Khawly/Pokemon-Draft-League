@@ -7,18 +7,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { fetchWithRetry } from "@/lib/supabase/fetch-retry";
-
-// Reads the first defined environment variable from the given candidate keys.
-const getEnvValue = (...keys: string[]) => {
-  for (const key of keys) {
-    const value = process.env[key];
-    if (value && value.trim().length > 0) {
-      return value;
-    }
-  }
-
-  return undefined;
-};
+import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 /**
  * Creates a Supabase server client for the current request.
@@ -31,18 +20,9 @@ const getEnvValue = (...keys: string[]) => {
  *   current server request context.
  */
 export async function createSupabaseServerClient() {
-  const supabaseUrl =
-    getEnvValue("NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL") ?? "http://localhost:54321";
-  const supabaseAnonKey =
-    getEnvValue(
-      "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-      "SUPABASE_PUBLISHABLE_KEY",
-      "SUPABASE_ANON_KEY",
-    ) ?? "demo-anon-key";
-
   const cookieStore = await cookies();
 
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
+  return createServerClient(supabaseUrl(), supabaseAnonKey(), {
     cookies: {
       getAll() {
         return cookieStore.getAll();

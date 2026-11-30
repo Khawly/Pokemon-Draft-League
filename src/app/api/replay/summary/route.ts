@@ -14,7 +14,7 @@
  * into that column and reversing the differential for both teams.
  */
 import { NextResponse } from "next/server";
-import { getServerSession, createSupabaseServerClient } from "@/lib/supabase/server";
+import { getServerUser, createSupabaseServerClient } from "@/lib/supabase/server";
 import { fetchReplaySummary } from "@/lib/replay";
 
 /** The subset of the parsed replay the schedule form needs. */
@@ -43,7 +43,7 @@ type ReplaySummaryResponse = {
  * @returns The resolved summary, or a 4xx with an `error` message.
  */
 export async function POST(request: Request) {
-  const { user } = await getServerSession();
+  const { user } = await getServerUser();
   if (!user) {
     return NextResponse.json({ error: "You must be signed in." }, { status: 401 });
   }
@@ -81,10 +81,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "That match does not exist." }, { status: 404 });
   }
 
-  const { data: teams, error: teamsError } = await supabase
-    .from("teams")
-    .select("id, owner_user_id, profiles(pokemon_showdown_username)")
-    .in("id", [match.player_1_team_id, match.player_2_team_id]);
+  /*
+   * The team rows and the permission check are independent, so they go out
+   * together rather than costing two round trips per replay read.
+   */
+  const [{ data: teams, error: teamsError }, { data: canEdit }] =
+    await Promise.all([
+      supabase
+        .from("teams")
+        .select("id, owner_user_id, profiles(pokemon_showdown_username)")
+        .in("id", [match.player_1_team_id, match.player_2_team_id]),
+      supabase.rpc("can_edit_matchups", { p_match_id: match.id }),
+    ]);
 
   if (teamsError) {
     return NextResponse.json(
@@ -112,10 +120,6 @@ export async function POST(request: Request) {
 
   // Mirror submit_game_result: a participant, or anyone who may edit this matchup
   // card (the league owner, or an admin while the league allows it), may read replays.
-  const { data: canEdit } = await supabase.rpc("can_edit_matchups", {
-    p_match_id: match.id,
-  });
-
   if (canEdit !== true && !participants.some((team) => team.ownerUserId === user.id)) {
     return NextResponse.json(
       { error: "Only the participants, or those allowed to edit this matchup, can read a replay for it." },

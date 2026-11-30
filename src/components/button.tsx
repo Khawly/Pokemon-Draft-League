@@ -9,7 +9,7 @@
 import type { ButtonHTMLAttributes } from "react";
 
 /** Visual tone of a button. */
-export type ButtonVariant =
+type ButtonVariant =
   | "primary"
   | "secondary"
   | "danger-outline"

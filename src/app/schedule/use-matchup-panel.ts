@@ -44,13 +44,13 @@ import { buildGameRows, type GameRow } from "./matchup-cards";
  * Progress of the "Read replay" lookup for the report form: idle before it is
  * requested, then either the read outcome or an error to show under the field.
  */
-export type ReplayReadState =
+type ReplayReadState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "done"; note: string | null; winnerResolved: boolean };
 
 /** A week option offered by the Upcoming matches and Match history selectors. */
-export type MatchupWeekOption = {
+type MatchupWeekOption = {
   key: string;
   label: string;
   order: number;

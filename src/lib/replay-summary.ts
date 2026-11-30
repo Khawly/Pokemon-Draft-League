@@ -31,6 +31,12 @@ export type ReplaySummaryResult = {
 class ReplayReadError extends Error {}
 
 /**
+ * How long the browser waits for the summary route. The route itself gives
+ * Showdown ten seconds, so this only fires when the request stalls on the way.
+ */
+const REQUEST_TIMEOUT_MS = 20_000;
+
+/**
  * Asks the server to read a replay link and resolve it against a match.
  *
  * @param replayUrl - The Showdown replay link pasted into the form.
@@ -43,11 +49,22 @@ export async function readReplaySummary(
   replayUrl: string,
   matchId: string,
 ): Promise<ReplaySummaryResult> {
-  const response = await fetch("/api/replay/summary", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ replayUrl, matchId }),
-  });
+  let response: Response;
+
+  try {
+    response = await fetch("/api/replay/summary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ replayUrl, matchId }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (cause) {
+    throw new ReplayReadError(
+      cause instanceof DOMException && cause.name === "TimeoutError"
+        ? "Reading that replay took too long. Try again."
+        : "That replay could not be read. Check your connection and try again.",
+    );
+  }
 
   const payload = (await response.json().catch(() => null)) as
     | (Partial<ReplaySummaryResult> & { error?: string })

@@ -11,7 +11,7 @@ import type { SchedulePageGoods } from "@/lib/supabase/schedule";
 import { Field, SectionCard } from "./schedule-ui";
 
 /** The setup form's values. */
-export interface ScheduleFormState {
+interface ScheduleFormState {
   weeks: number;
   matchFormat: "single" | "best_of_3";
   playoffTeams: number;

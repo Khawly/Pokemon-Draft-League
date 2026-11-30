@@ -64,22 +64,22 @@ export async function createSupabaseServerClient() {
 }
 
 /**
- * Fetches the current session and user for the active request.
+ * Fetches the authenticated user for the active request.
  *
- * @returns A Promise resolving to `{ session, user, error }`, where `session`
- *   is the active session (or null), `user` is the session's user (or null),
- *   and `error` is any session retrieval error.
+ * Uses `getUser()` rather than `getSession()`: a session cookie is only decoded
+ * locally, while `getUser()` verifies the access token with Supabase Auth. Server
+ * routes base authorization on this identity, so it must not be a locally
+ * trusted token.
+ *
+ * @returns A Promise resolving to `{ user, error }`, where `user` is the
+ *   verified user (or null) and `error` is any verification error.
  */
-export async function getServerSession() {
+export async function getServerUser() {
   const supabase = await createSupabaseServerClient();
   const {
-    data: { session },
+    data: { user },
     error,
-  } = await supabase.auth.getSession();
+  } = await supabase.auth.getUser();
 
-  if (error) {
-    return { session: null, user: null, error };
-  }
-
-  return { session, user: session?.user ?? null, error: null };
+  return { user: error ? null : user, error: error ?? null };
 }

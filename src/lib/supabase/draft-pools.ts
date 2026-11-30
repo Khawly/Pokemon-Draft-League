@@ -318,7 +318,7 @@ export async function loadSavedPools(
  * @param poolId - The pool to read.
  * @returns The row, or null when the pool no longer exists.
  */
-export async function loadActivePoolRow(
+async function loadActivePoolRow(
   poolId: string,
 ): Promise<PoolSummary | null> {
   const { data, error } = await supabase

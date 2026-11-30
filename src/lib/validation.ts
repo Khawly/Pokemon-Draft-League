@@ -12,7 +12,7 @@
 export const MAX_RULES_LENGTH = 50_000;
 
 /** Largest CSV or rules file accepted by the client-side import controls. */
-export const MAX_IMPORT_FILE_BYTES = 1_000_000;
+const MAX_IMPORT_FILE_BYTES = 1_000_000;
 
 /**
  * Trims a required text field and enforces an optional length cap.

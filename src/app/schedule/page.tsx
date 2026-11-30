@@ -449,25 +449,25 @@ function SchedulePageContent({
   );
 
   /**
-   * Runs a write, refreshes the page, and reports whether it succeeded.
+   * Runs a write and the reload it needs, then reports whether both succeeded.
    *
-   * Every mutation on the page goes through here so the busy flag, the error and
-   * notice banners, and the reload after a write stay in one place.
+   * Keeps the busy flag and the error and notice banners in one place; the
+   * caller decides how much has to be re-read.
    *
    * @param mutation - The write to perform.
-   * @param leagueId - The league to reload once the write lands.
+   * @param reload - Re-reads whatever the write can have changed.
    * @returns True when the write and the reload both succeeded.
    */
-  const canRunMutation = async (
+  const runMutation = async (
     mutation: () => Promise<unknown>,
-    leagueId: string,
+    reload: () => Promise<void>,
   ): Promise<boolean> => {
     setIsBusy(true);
     setError(null);
     setNotice(null);
     try {
       await mutation();
-      await refresh(leagueId);
+      await reload();
       return true;
     } catch (caughtError) {
       setError(
@@ -481,6 +481,30 @@ function SchedulePageContent({
     }
   };
 
+  /**
+   * Runs a write that changes league configuration, then reloads the full page.
+   *
+   * @param mutation - The write to perform.
+   * @param leagueId - The league to reload once the write lands.
+   * @returns True when the write and the reload both succeeded.
+   */
+  const canRunMutation = (
+    mutation: () => Promise<unknown>,
+    leagueId: string,
+  ): Promise<boolean> =>
+    runMutation(mutation, async () => {
+      await refresh(leagueId);
+    });
+
+  /*
+   * A matchup write only changes matches, plus the standings when a result or
+   * the viewer's own pick moved. Using the same scoped reload as the realtime
+   * watcher keeps those actions to one request instead of a dozen.
+   */
+  const canRunMatchMutation = (
+    mutation: () => Promise<unknown>,
+  ): Promise<boolean> => runMutation(mutation, reloadForRealtime);
+
   /*
    * The Matchup tab's state lives in its own hook so the tab can be rendered from
    * one object rather than from fifty props. The realtime pause and the deferred
@@ -493,7 +517,7 @@ function SchedulePageContent({
     firstPlayoffWeek,
     timeZone,
     confirm,
-    canRunMutation,
+    canRunMutation: canRunMatchMutation,
     setError,
     setNotice,
     onFormClosed: () => flushRealtimeRef.current(),

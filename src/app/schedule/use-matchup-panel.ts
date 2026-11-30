@@ -72,7 +72,7 @@ export interface MatchupPanelOptions {
   /** The reader's zone; schedule inputs and displays both use it. */
   timeZone: string;
   confirm: UseConfirmResult["confirm"];
-  /** Runs a write, refreshes the page, and reports whether it succeeded. */
+  /** Runs a write and reloads the rows it can have changed. */
   canRunMutation: (
     mutation: () => Promise<unknown>,
     leagueId: string,

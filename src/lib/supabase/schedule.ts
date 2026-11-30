@@ -260,7 +260,9 @@ function standingsSignature(match: ScheduleMatch): string {
     )
     .join(",");
 
-  return `${match.status}:${match.winner_team_id ?? ""}:${results}`;
+  // The viewer's own pick is part of the standings: a correct prediction is
+  // what the PP column counts.
+  return `${match.status}:${match.winner_team_id ?? ""}:${match.my_prediction_team_id ?? ""}:${results}`;
 }
 
 /**

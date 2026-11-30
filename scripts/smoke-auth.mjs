@@ -211,6 +211,19 @@ try {
     missing.status === 404,
     `status ${missing.status}`,
   );
+  check(
+    "custom 404 renders",
+    (await missing.text()).includes("Page not found"),
+  );
+
+  const robots = await fetch(`${BASE}/robots.txt`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  check(
+    "crawlers are disallowed",
+    robots.status === 200 && (await robots.text()).includes("Disallow: /"),
+    `status ${robots.status}`,
+  );
 } catch (error) {
   failures.push(error.message);
   console.error(`\n${error.message}\n`);

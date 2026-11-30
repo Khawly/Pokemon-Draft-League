@@ -12,7 +12,7 @@
  * @param keys - Candidate names, in preference order.
  * @returns The first non-empty value, or undefined when none is set.
  */
-export function envValue(...keys: string[]): string | undefined {
+function envValue(...keys: string[]): string | undefined {
   for (const key of keys) {
     const value = process.env[key];
     if (value && value.trim().length > 0) {

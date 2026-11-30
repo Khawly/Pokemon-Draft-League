@@ -208,6 +208,15 @@ describe("movesStandings", () => {
     expect(movesStandings([before], [after])).toBe(false);
   });
 
+  it("says yes when the viewer's own prediction changes", () => {
+    // A pick feeds the PP column, which comes from the standings endpoint. The
+    // match rows alone would leave the column stale after a pick.
+    const before = settled();
+    const after: ScheduleMatch = { ...before, my_prediction_team_id: "team-1" };
+
+    expect(movesStandings([before], [after])).toBe(true);
+  });
+
   it("says yes when a result is submitted", () => {
     const before = { ...settled(), status: "in_progress" as const, winner_team_id: null };
     const after = settled();

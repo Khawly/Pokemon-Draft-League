@@ -334,7 +334,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                 </p>
               ) : (
                 <p className="text-sm text-slate-500">
-                  No time agreed yet â€” both players have to agree before
+                  No time agreed yet — both players have to agree before
                   this matchup is scheduled.
                 </p>
               )}
@@ -350,7 +350,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                 )}
               {selectedMatch.notes && (
                 <p className="text-sm italic text-slate-400">
-                  â€œ{selectedMatch.notes}â€
+                  “{selectedMatch.notes}”
                 </p>
               )}
 
@@ -992,7 +992,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                           {result.pokemon_left_alive != null && (
                             <Spoiler hidden={hideSpoilers}>
                               <span className="text-slate-400">
-                                â€¢ {result.pokemon_left_alive} alive
+                                • {result.pokemon_left_alive} alive
                               </span>
                             </Spoiler>
                           )}

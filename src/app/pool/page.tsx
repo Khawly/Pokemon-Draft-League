@@ -1895,30 +1895,31 @@ function PoolPageContent() {
             <p className="mt-1 text-2xl font-bold text-slate-200">{untieredCount}</p>
           </div>
         </section>
-        <div className="flex items-center gap-2 text-sm">
-          {(
-            [
-              { key: "table", label: "Table" },
-              { key: "tiers", label: "Tiers" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setSelectedTab(tab.key)}
-              className={`rounded-xl border px-4 py-2 font-medium transition ${
-                selectedTab === tab.key
-                  ? "border-amber-400 bg-amber-500/10 text-amber-200"
-                  : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        {selectedTab === "table" && (
-          <section className="space-y-4">
-            <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:flex-row sm:items-center">
+          <div className="flex shrink-0 items-center gap-2 text-sm">
+            {(
+              [
+                { key: "table", label: "Table" },
+                { key: "tiers", label: "Tiers" },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setSelectedTab(tab.key)}
+                className={`rounded-xl border px-4 py-2 font-medium transition ${
+                  selectedTab === tab.key
+                    ? "border-amber-400 bg-amber-500/10 text-amber-200"
+                    : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {selectedTab === "table" && (
+            <>
               <input
                 type="search"
                 value={filters.name}
@@ -1985,8 +1986,12 @@ function PoolPageContent() {
                   <option value="out">Off Pool</option>
                 </select>
               )}
-            </div>
+            </>
+          )}
+        </div>
 
+        {selectedTab === "table" && (
+          <section className="space-y-4">
             {canEdit && selectedIds.size > 0 && (
               <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-800 bg-amber-950/40 px-4 py-3 text-sm text-amber-200">
                 <span>

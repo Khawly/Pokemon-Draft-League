@@ -62,11 +62,12 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   /*
-   * Only rendered routes and API calls can carry a session. Static assets and
-   * the image optimizer are skipped: refreshing there would add work to every
-   * sprite request for no benefit.
+   * Only rendered routes and API calls can carry a session. Static assets, the
+   * image optimizer, and the external heartbeat route are skipped: the first two
+   * would add work to every sprite request, and the heartbeat authenticates with
+   * a shared secret rather than a member session.
    */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/heartbeat|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$).*)",
   ],
 };

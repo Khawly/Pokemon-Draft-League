@@ -2,10 +2,10 @@
  * User settings page for the Pokemon Draft League.
  *
  * Allows authenticated users to view and edit their profile (display name,
- * Showdown username, avatar initials), upload, search for a Pokemon sprite, or
- * remove a profile avatar, pick the color their name is shown in, pick the time
- * zone league dates and times are shown in, declare the weekly window they are
- * available for a match, and sign out.
+ * Showdown username, avatar initials), pick a Pokemon or trainer sprite avatar,
+ * choose the color their name is shown in, pick the time zone league dates and
+ * times are shown in, declare the weekly window they are available for a match,
+ * and sign out.
  */
 "use client";
 
@@ -15,15 +15,16 @@ import {
   MAX_DISPLAY_NAME_LENGTH,
   getSession,
   loadUserProfile,
-  removeAvatar,
   signOut,
   updateUserProfile,
-  uploadAvatar,
 } from "@/lib/supabase/auth";
 import { useConfirm } from "@/components/confirm-dialog";
-import { browserTimeZone, listTimeZones, formatTimeZoneLabel } from "@/lib/datetime";
+import {
+  browserTimeZone,
+  listTimeZones,
+  formatTimeZoneLabel,
+} from "@/lib/datetime";
 import { cacheUserTimeZone } from "@/lib/user-timezone";
-import { compressImageFile } from "@/lib/image-upload";
 import {
   isValidTimeZone,
   optionalText,
@@ -40,12 +41,14 @@ import {
   WEEKDAY_LABELS,
   type AvailabilityWeek,
 } from "@/lib/supabase/availability";
-import { NAME_COLOR_OPTIONS, normalizeNameColor, type NameColorId } from "@/lib/name-colors";
 import {
-  MAX_POKEMON_AVATAR_RESULTS,
-  isPokemonSpriteAvatarUrl,
+  NAME_COLOR_OPTIONS,
+  normalizeNameColor,
+  type NameColorId,
+} from "@/lib/name-colors";
+import {
   searchPokemonAvatars,
-  type PokemonAvatarOption,
+  searchTrainerAvatars,
 } from "@/lib/pokemon-avatars";
 import {
   registerUnsavedChangesGuard,
@@ -57,6 +60,12 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { resolveAvatarInitials } from "@/lib/avatar-initials";
 import { PageShell, PageShellLoading } from "@/components/page-shell";
 import { Card } from "@/components/card";
+
+/** Sprites shown per page in the avatar picker. */
+const AVATAR_PAGE_SIZE = 36;
+
+/** Upper bound used when loading the full match list for pagination. */
+const AVATAR_RESULT_LIMIT = 10_000;
 
 /**
  * Picks the zone to show in the settings form for a stored profile value.
@@ -78,13 +87,19 @@ function resolveInitialTimeZone(stored: string | null | undefined): string {
 export default function SettingsPage() {
   const router = useRouter();
   const { confirm, confirmDialog } = useConfirm();
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [displayName, setDisplayName] = useState("Trainer");
   const [showdownUsername, setShowdownUsername] = useState("");
   const [avatarInitials, setAvatarInitials] = useState("T");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [avatarRefreshKey, setAvatarRefreshKey] = useState(0);
-  const [pokemonSearch, setPokemonSearch] = useState("");
+  /** Which bundled sprite index the avatar picker is showing. */
+  const [avatarSource, setAvatarSource] = useState<"pokemon" | "trainers">(
+    "pokemon",
+  );
+  const [avatarSearch, setAvatarSearch] = useState("");
+  const [avatarPage, setAvatarPage] = useState(1);
+  /** Scroll container for the avatar grid, reset when the page changes. */
+  const avatarResultsRef = useRef<HTMLDivElement | null>(null);
   const [timeZone, setTimeZone] = useState("UTC");
   const [nameColor, setNameColor] = useState<NameColorId>("default");
   const [availability, setAvailability] = useState<AvailabilityWeek>(
@@ -100,9 +115,6 @@ export default function SettingsPage() {
   const [hasChanges, setHasChanges] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
-  /** Upload-specific failure text, shown beside the avatar controls. */
-  const [avatarError, setAvatarError] = useState<string | null>(null);
   /** Avatar-specific "save to confirm" text, shown beside the avatar controls. */
   const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -116,8 +128,6 @@ export default function SettingsPage() {
     timeZone: "UTC",
     nameColor: "default" as NameColorId,
   });
-  const pendingAvatarActionRef = useRef<"none" | "upload" | "remove">("none");
-  const pendingAvatarFileRef = useRef<File | null>(null);
 
   /**
    * The zone list only depends on the runtime's ICU data, so it is built once
@@ -131,9 +141,31 @@ export default function SettingsPage() {
    * result array when an unrelated field re-renders the form.
    */
   const pokemonAvatarResults = useMemo(
-    () => searchPokemonAvatars(pokemonSearch),
-    [pokemonSearch],
+    () => searchPokemonAvatars(avatarSearch, AVATAR_RESULT_LIMIT),
+    [avatarSearch],
   );
+  const trainerAvatarResults = useMemo(
+    () => searchTrainerAvatars(avatarSearch, AVATAR_RESULT_LIMIT),
+    [avatarSearch],
+  );
+  const allAvatarResults =
+    avatarSource === "trainers" ? trainerAvatarResults : pokemonAvatarResults;
+  const avatarPageCount = Math.max(
+    1,
+    Math.ceil(allAvatarResults.length / AVATAR_PAGE_SIZE),
+  );
+  const currentAvatarPage = Math.min(avatarPage, avatarPageCount);
+  const avatarPageStart = (currentAvatarPage - 1) * AVATAR_PAGE_SIZE;
+  const avatarResults = allAvatarResults.slice(
+    avatarPageStart,
+    avatarPageStart + AVATAR_PAGE_SIZE,
+  );
+
+  /** Changes the avatar page and returns its scroll container to the top. */
+  function changeAvatarPage(nextPage: number) {
+    setAvatarPage(nextPage);
+    avatarResultsRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   useEffect(() => {
     async function loadProfile() {
@@ -237,8 +269,6 @@ export default function SettingsPage() {
   const revertUnsavedChanges = useCallback(() => {
     const snapshot = originalProfileRef.current;
 
-    pendingAvatarActionRef.current = "none";
-    pendingAvatarFileRef.current = null;
     setDisplayName(snapshot.displayName);
     setShowdownUsername(snapshot.showdownUsername);
     setAvatarInitials(snapshot.avatarInitials);
@@ -248,7 +278,6 @@ export default function SettingsPage() {
     setAvailability(savedAvailability);
     setAvatarRefreshKey((prev) => prev + 1);
     setHasChanges(false);
-    setAvatarError(null);
     setAvatarNotice(null);
     setSuccessMessage(null);
     setError(null);
@@ -320,23 +349,28 @@ export default function SettingsPage() {
   }
 
   /**
-   * Stages a chosen Pokemon sprite as the avatar preview.
+   * Stages a chosen Pokemon or trainer sprite as the avatar preview.
    *
-   * The sprite path goes into the same avatar URL an upload produces, so saving
-   * needs no special case. Any pending upload or removal is dropped first: the
-   * member's latest choice is the sprite, and an old upload must not overwrite it
-   * when the save runs.
+   * The sprite path is stored in the same `avatar_url` column every avatar
+   * surface already reads, so saving needs no special case.
    *
    * @param option - The sprite the member picked.
    */
-  function handlePokemonAvatarSelect(option: PokemonAvatarOption) {
-    pendingAvatarActionRef.current = "none";
-    pendingAvatarFileRef.current = null;
+  function handleAvatarSpriteSelect(option: { name: string; url: string }) {
     setAvatarUrl(option.url);
     setAvatarRefreshKey((prev) => prev + 1);
     setHasChanges(true);
     setAvatarNotice(`${option.name} selected. Save changes to confirm.`);
-    setAvatarError(null);
+    setSuccessMessage(null);
+    setError(null);
+  }
+
+  /** Clears the chosen avatar so the member's initials are shown instead. */
+  function handleAvatarClear() {
+    setAvatarUrl(null);
+    setAvatarRefreshKey((prev) => prev + 1);
+    setHasChanges(true);
+    setAvatarNotice("Avatar cleared. Save changes to confirm.");
     setSuccessMessage(null);
     setError(null);
   }
@@ -395,9 +429,9 @@ export default function SettingsPage() {
   }
 
   /**
-   * Persists profile changes (avatar upload/remove, display name, Showdown
-   * username, display time zone) and the weekly availability window to Supabase
-   * storage and the database.
+   * Persists profile changes (avatar selection, display name, Showdown
+   * username, display time zone) and the weekly availability window to the
+   * database.
    */
   async function handleSaveChanges() {
     if (!userId) {
@@ -461,27 +495,11 @@ export default function SettingsPage() {
     setSuccessMessage(null);
 
     try {
-      let nextAvatarUrl = avatarUrl;
-
-      if (pendingAvatarActionRef.current === "remove") {
-        await removeAvatar(userId);
-        nextAvatarUrl = null;
-      }
-
-      if (pendingAvatarActionRef.current === "upload") {
-        const fileToPersist = pendingAvatarFileRef.current;
-        if (!fileToPersist) {
-          throw new Error("No pending avatar upload found.");
-        }
-
-        nextAvatarUrl = await uploadAvatar(userId, fileToPersist);
-      }
-
       await updateUserProfile({
         userId,
         displayName: validDisplayName,
         showdownUsername: validShowdownUsername,
-        avatarUrl: nextAvatarUrl,
+        avatarUrl,
         avatarInitials: validAvatarInitials,
         timeZone,
         nameColor,
@@ -495,12 +513,10 @@ export default function SettingsPage() {
       // its next load rather than the one it happened to cache.
       cacheUserTimeZone(timeZone);
 
-      pendingAvatarActionRef.current = "none";
-      pendingAvatarFileRef.current = null;
       originalProfileRef.current = {
         displayName: validDisplayName,
         showdownUsername: validShowdownUsername,
-        avatarUrl: nextAvatarUrl,
+        avatarUrl,
         avatarInitials: validAvatarInitials,
         timeZone,
         nameColor,
@@ -509,7 +525,6 @@ export default function SettingsPage() {
       setShowdownUsername(validShowdownUsername);
       setAvatarInitials(validAvatarInitials);
       setSavedAvailability(availability);
-      setAvatarUrl(nextAvatarUrl);
       setHasChanges(false);
       setAvatarNotice(null);
       setSuccessMessage("Your profile was saved.");
@@ -521,89 +536,6 @@ export default function SettingsPage() {
       setError(message);
     } finally {
       setIsSaving(false);
-    }
-  }
-
-  /** Stages the current avatar for removal; the actual deletion happens on save. */
-  async function removeCurrentAvatar() {
-    if (!userId) {
-      setError("You must be signed in before removing your avatar.");
-      return;
-    }
-
-    setIsUploadingAvatar(true);
-    setAvatarError(null);
-    setAvatarNotice(null);
-    setError(null);
-    setSuccessMessage(null);
-
-    try {
-      /*
-       * A sprite lives in the app bundle rather than the avatars bucket, so
-       * clearing one only has to clear the profile field. Sending the storage
-       * delete for it would be a request that can never have an object to remove.
-       */
-      pendingAvatarActionRef.current = isPokemonSpriteAvatarUrl(avatarUrl)
-        ? "none"
-        : "remove";
-      pendingAvatarFileRef.current = null;
-      setAvatarUrl(null);
-      setAvatarRefreshKey((prev) => prev + 1);
-      setHasChanges(true);
-      setAvatarNotice("Avatar removed. Save changes to confirm.");
-    } catch (caughtError) {
-      const message =
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Unable to remove avatar.";
-      setError(message);
-    } finally {
-      setIsUploadingAvatar(false);
-    }
-  }
-
-  /**
-   * Handles selection of an avatar file: compresses it, stages it for upload,
-   * and shows a local preview until the user saves.
-   * @param event - The file input change event.
-   */
-  async function handleAvatarUpload(
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) {
-    const file = event.target.files?.[0];
-    if (!file || !userId) {
-      return;
-    }
-
-    setIsUploadingAvatar(true);
-    setAvatarError(null);
-    setAvatarNotice(null);
-    setSuccessMessage(null);
-
-    try {
-      const normalizedFile = await compressImageFile(file, "avatar");
-      pendingAvatarActionRef.current = "upload";
-      pendingAvatarFileRef.current = normalizedFile;
-
-      const previewUrl = URL.createObjectURL(normalizedFile);
-      setAvatarUrl(null);
-      setAvatarRefreshKey((prev) => prev + 1);
-      setAvatarUrl(previewUrl);
-      setHasChanges(true);
-      setAvatarNotice("Avatar updated. Save changes to confirm.");
-    } catch (caughtError) {
-      const message =
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Unable to upload avatar.";
-      setAvatarError(
-        `${message} Create a public 'avatars' bucket in Supabase Storage first.`,
-      );
-    } finally {
-      setIsUploadingAvatar(false);
-      if (event.target) {
-        event.target.value = "";
-      }
     }
   }
 
@@ -621,421 +553,462 @@ export default function SettingsPage() {
   return (
     <PageShell>
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40 backdrop-blur-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-3xl font-bold text-white">User Settings</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-3xl font-bold text-white">User Settings</h1>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  void confirmLeaveWithoutSaving(() =>
-                    router.push("/dashboard"),
-                  )
-                }
-                className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
-              >
-                Back to league
-              </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                void confirmLeaveWithoutSaving(() => router.push("/dashboard"))
+              }
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
+            >
+              Back to league
+            </button>
 
-              {/*
+            {/*
                 Kept at the top of the page rather than at the foot of the form. The
                 form runs to several screens once the availability grid is included, so
                 a save button pinned to the bottom meant scrolling past everything to
                 commit an edit made near the top. Its disabled state still doubles as
                 the at-a-glance answer to "have I got unsaved changes?".
               */}
-              <button
-                type="button"
-                disabled={!hasChanges || isSaving}
-                onClick={handleSaveChanges}
-                className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {isSaving ? "Saving..." : "Save changes"}
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={!hasChanges || isSaving}
+              onClick={handleSaveChanges}
+              className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {isSaving ? "Saving..." : "Save changes"}
+            </button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <section className="grid gap-6 lg:grid-cols-[0.9fr_1.5fr]">
-          <aside className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div className="flex flex-col items-center">
-              <MemberAvatar
+      <section className="grid gap-6 lg:grid-cols-[0.9fr_1.5fr]">
+        <aside className="flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+          <div className="flex flex-col items-center">
+            <MemberAvatar
+              name={displayName}
+              color={nameColor}
+              avatarUrl={avatarUrl}
+              initials={avatarInitials}
+              size={80}
+              textClassName="text-xl"
+              imageKey={avatarRefreshKey}
+              onImageError={() => setAvatarUrl(null)}
+              className="shadow-md"
+            />
+
+            <p className="mt-4 text-lg font-semibold">
+              <MemberName
                 name={displayName}
                 color={nameColor}
-                avatarUrl={avatarUrl}
-                initials={avatarInitials}
-                size={80}
-                textClassName="text-xl"
-                imageKey={avatarRefreshKey}
-                onImageError={() => setAvatarUrl(null)}
-                className="shadow-md"
+                fallback="Trainer"
               />
+            </p>
+            <p className="text-sm text-slate-400">Trainer profile</p>
+            <button
+              type="button"
+              onClick={handleAvatarClear}
+              disabled={!avatarUrl}
+              className="mt-3 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Reset
+            </button>
+          </div>
 
-              <p className="mt-4 text-lg font-semibold">
-                <MemberName
-                  name={displayName}
-                  color={nameColor}
-                  fallback="Trainer"
-                />
+          <div className="mt-6 flex min-h-0 flex-1 flex-col space-y-3">
+            {avatarNotice && (
+              <p
+                role="status"
+                className="rounded-lg border border-emerald-800 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200"
+              >
+                {avatarNotice}
               </p>
-              <p className="text-sm text-slate-400">Trainer profile</p>
-            </div>
+            )}
 
-            <div className="mt-6 space-y-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={handleAvatarUpload}
-              />
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploadingAvatar}
-                  className="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isUploadingAvatar ? "Uploading..." : "Upload avatar"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={removeCurrentAvatar}
-                  disabled={isUploadingAvatar || !avatarUrl}
-                  className="rounded-xl border border-red-800 bg-red-950/60 p-2.5 text-red-200 transition hover:bg-red-900/80 disabled:cursor-not-allowed disabled:opacity-50"
-                  aria-label="Remove avatar"
-                  title="Remove avatar"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className="h-4 w-4 fill-current"
-                  >
-                    <path d="M9 3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1h2a1 1 0 1 1 0 2H7a1 1 0 0 1 0-2h2Zm-2 5h10l-1 11.5A2.5 2.5 0 0 1 13.5 21h-3A2.5 2.5 0 0 1 8 18.5L7 8Zm3 2a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0v-6a1 1 0 0 1 1-1Zm4 0a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0v-6a1 1 0 0 1 1-1Z" />
-                  </svg>
-                </button>
-              </div>
-              {avatarError && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-red-800 bg-red-950/60 px-3 py-2 text-xs text-red-200"
-                >
-                  {avatarError}
-                </p>
-              )}
-              {avatarNotice && (
-                <p
-                  role="status"
-                  className="rounded-lg border border-emerald-800 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200"
-                >
-                  {avatarNotice}
-                </p>
-              )}
-              <p className="text-center text-xs text-slate-400">
-                Max size: 100 KB • PNG, JPG, or WebP
-              </p>
-
-              <div className="border-t border-slate-800 pt-4">
+            <div className="flex min-h-0 flex-1 flex-col">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <label
-                  htmlFor="pokemon-avatar-search"
-                  className="mb-2 block text-sm font-medium text-slate-300"
+                  htmlFor="avatar-sprite-search"
+                  className="text-sm font-medium text-slate-300"
                 >
-                  Pokémon avatar
+                  Avatar sprite
                 </label>
-                <input
-                  id="pokemon-avatar-search"
-                  type="search"
-                  value={pokemonSearch}
-                  onChange={(event) => setPokemonSearch(event.target.value)}
-                  placeholder="Search by name or Dex number"
-                  autoComplete="off"
-                  spellCheck={false}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
-                />
-                <p className="mt-2 text-xs text-slate-400">
-                  Pick a Pokémon sprite to use instead of an uploaded picture.
-                </p>
-
-                <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/40 p-2">
-                  {pokemonAvatarResults.length === 0 ? (
-                    <p className="px-1 py-2 text-xs text-slate-400">
-                      No Pokémon match that search.
-                    </p>
-                  ) : (
-                    <div
-                      aria-label="Pokémon avatar sprites"
-                      className="grid grid-cols-4 gap-2 sm:grid-cols-6"
-                    >
-                      {pokemonAvatarResults.map((option) => {
-                        const isSelected = option.url === avatarUrl;
-
-                        return (
-                          <button
-                            key={option.spriteId}
-                            type="button"
-                            aria-pressed={isSelected}
-                            aria-label={`Use ${option.name} as your avatar`}
-                            title={option.name}
-                            onClick={() => handlePokemonAvatarSelect(option)}
-                            className={`flex aspect-square items-center justify-center rounded-xl border p-1 transition ${
-                              isSelected
-                                ? "border-amber-400 bg-amber-500/10 ring-1 ring-amber-400/60"
-                                : "border-slate-800 bg-slate-900/60 hover:border-slate-600 hover:bg-slate-800"
-                            }`}
-                          >
-                            <img
-                              src={option.url}
-                              alt=""
-                              width={40}
-                              height={40}
-                              loading="lazy"
-                              className="h-full w-full object-contain"
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                <div className="flex gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+                  <button
+                    type="button"
+                    aria-pressed={avatarSource === "pokemon"}
+                    onClick={() => {
+                      setAvatarSource("pokemon");
+                      setAvatarPage(1);
+                    }}
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                      avatarSource === "pokemon"
+                        ? "bg-amber-500 text-slate-950"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    Pokémon
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={avatarSource === "trainers"}
+                    onClick={() => {
+                      setAvatarSource("trainers");
+                      setAvatarPage(1);
+                    }}
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                      avatarSource === "trainers"
+                        ? "bg-amber-500 text-slate-950"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    Trainers
+                  </button>
                 </div>
+              </div>
+              <input
+                id="avatar-sprite-search"
+                type="search"
+                value={avatarSearch}
+                onChange={(event) => {
+                  setAvatarSearch(event.target.value);
+                  setAvatarPage(1);
+                }}
+                placeholder={
+                  avatarSource === "trainers"
+                    ? "Search trainer name"
+                    : "Search by name or Dex number"
+                }
+                autoComplete="off"
+                spellCheck={false}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+              />
+              <p className="mt-2 text-xs text-slate-400">
+                Pick a {avatarSource === "trainers" ? "trainer" : "Pokémon"}{" "}
+                sprite to use as your avatar.
+              </p>
 
-                {pokemonAvatarResults.length === MAX_POKEMON_AVATAR_RESULTS && (
-                  <p className="mt-2 text-xs text-slate-500">
-                    Showing the first {MAX_POKEMON_AVATAR_RESULTS} matches. Keep
-                    typing to narrow the list.
+              <div
+                ref={avatarResultsRef}
+                className="mt-3 min-h-[18rem] flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/40 p-2"
+              >
+                {avatarResults.length === 0 ? (
+                  <p className="px-1 py-2 text-xs text-slate-400">
+                    {avatarSource === "trainers"
+                      ? "No trainers match that search."
+                      : "No Pokémon match that search."}
                   </p>
+                ) : (
+                  <div
+                    aria-label={
+                      avatarSource === "trainers"
+                        ? "Trainer avatar sprites"
+                        : "Pokémon avatar sprites"
+                    }
+                    className="grid grid-cols-4 gap-2 sm:grid-cols-6"
+                  >
+                    {avatarResults.map((option) => {
+                      const isSelected = option.url === avatarUrl;
+                      const credit = "credit" in option ? option.credit : null;
+
+                      return (
+                        <button
+                          key={option.url}
+                          type="button"
+                          aria-pressed={isSelected}
+                          aria-label={`Use ${option.name} as your avatar`}
+                          title={
+                            credit ? `${option.name} — ${credit}` : option.name
+                          }
+                          onClick={() => handleAvatarSpriteSelect(option)}
+                          className={`flex aspect-square items-center justify-center rounded-xl border p-1 transition ${
+                            isSelected
+                              ? "border-amber-400 bg-amber-500/10 ring-1 ring-amber-400/60"
+                              : "border-slate-800 bg-slate-900/60 hover:border-slate-600 hover:bg-slate-800"
+                          }`}
+                        >
+                          <img
+                            src={option.url}
+                            alt=""
+                            width={40}
+                            height={40}
+                            loading="lazy"
+                            className="h-full w-full object-contain"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
 
-              <button
-                type="button"
-                className="w-full rounded-xl border border-red-800 bg-red-950/60 px-4 py-2.5 text-sm font-medium text-red-200 transition hover:bg-red-900/80"
-                onClick={() =>
-                  void confirmLeaveWithoutSaving(async () => {
-                    await handleSignOut();
-                  })
-                }
-              >
-                Sign Out
-              </button>
+              {allAvatarResults.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                  <span>
+                    Showing {avatarPageStart + 1}-
+                    {Math.min(
+                      avatarPageStart + AVATAR_PAGE_SIZE,
+                      allAvatarResults.length,
+                    )}{" "}
+                    of {allAvatarResults.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => changeAvatarPage(currentAvatarPage - 1)}
+                      disabled={currentAvatarPage <= 1}
+                      className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Previous
+                    </button>
+                    <span className="whitespace-nowrap">
+                      Page {currentAvatarPage} of {avatarPageCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => changeAvatarPage(currentAvatarPage + 1)}
+                      disabled={currentAvatarPage >= avatarPageCount}
+                      className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
-          </aside>
 
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Display name
-                </label>
-                <input
-                  type="text"
-                  value={displayName}
-                  onChange={(event) =>
-                    handleFieldChange(setDisplayName, event.target.value)
-                  }
-                  maxLength={MAX_DISPLAY_NAME_LENGTH}
-                  autoComplete="nickname"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
-                  required
-                />
-              </div>
+            <button
+              type="button"
+              className="w-full rounded-xl border border-red-800 bg-red-950/60 px-4 py-2.5 text-sm font-medium text-red-200 transition hover:bg-red-900/80"
+              onClick={() =>
+                void confirmLeaveWithoutSaving(async () => {
+                  await handleSignOut();
+                })
+              }
+            >
+              Sign Out
+            </button>
+          </div>
+        </aside>
 
-              {/*
+        <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+          <div className="space-y-5">
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-300">
+                Display name
+              </label>
+              <input
+                type="text"
+                value={displayName}
+                onChange={(event) =>
+                  handleFieldChange(setDisplayName, event.target.value)
+                }
+                maxLength={MAX_DISPLAY_NAME_LENGTH}
+                autoComplete="nickname"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
+                required
+              />
+            </div>
+
+            {/*
                 Directly under the name it colors, and above the showdown username,
                 so the pair reads together. The preview is live rather than
                 save-then-see: a member choosing a color needs to judge it against
                 the dark surfaces the name will actually appear on, and the only
                 honest way to judge that is to see it here.
               */}
-              <div>
-                <span className="mb-2 block text-sm font-medium text-slate-300">
-                  Name color
-                </span>
-                <div
-                  role="radiogroup"
-                  aria-label="Name color"
-                  className="flex flex-wrap gap-2"
-                >
-                  {NAME_COLOR_OPTIONS.map((option) => {
-                    const isSelected = option.id === nameColor;
+            <div>
+              <span className="mb-2 block text-sm font-medium text-slate-300">
+                Name color
+              </span>
+              <div
+                role="radiogroup"
+                aria-label="Name color"
+                className="flex flex-wrap gap-2"
+              >
+                {NAME_COLOR_OPTIONS.map((option) => {
+                  const isSelected = option.id === nameColor;
 
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={isSelected}
-                        aria-label={option.label}
-                        title={option.label}
-                        onClick={() => handleNameColorChange(option.id)}
-                        className={`h-8 w-8 rounded-full border-2 transition ${
-                          isSelected
-                            ? "border-white ring-2 ring-amber-500/60"
-                            : "border-slate-700 hover:border-slate-500"
-                        } ${option.swatchClassName}`}
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      aria-label={option.label}
+                      title={option.label}
+                      onClick={() => handleNameColorChange(option.id)}
+                      className={`h-8 w-8 rounded-full border-2 transition ${
+                        isSelected
+                          ? "border-white ring-2 ring-amber-500/60"
+                          : "border-slate-700 hover:border-slate-500"
+                      } ${option.swatchClassName}`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-300">
+                Pokémon Showdown username
+              </label>
+              <input
+                type="text"
+                value={showdownUsername}
+                onChange={(event) =>
+                  handleFieldChange(setShowdownUsername, event.target.value)
+                }
+                maxLength={32}
+                autoComplete="username"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-300">
+                Default avatar initials
+              </label>
+              <input
+                type="text"
+                value={avatarInitials}
+                onChange={(event) =>
+                  handleFieldChange(setAvatarInitials, event.target.value)
+                }
+                maxLength={2}
+                pattern="[A-Za-z0-9]{1,2}"
+                title="One or two letters or numbers"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-300">
+                Time zone
+              </label>
+              <select
+                value={timeZone}
+                onChange={(event) =>
+                  handleFieldChange(setTimeZone, event.target.value)
+                }
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+              >
+                {/* A zone outside the runtime's list would otherwise be unselectable. */}
+                {!timeZoneOptions.includes(timeZone) && (
+                  <option value={timeZone}>
+                    {formatTimeZoneLabel(timeZone)}
+                  </option>
+                )}
+                {timeZoneOptions.map((zone) => (
+                  <option key={zone} value={zone}>
+                    {formatTimeZoneLabel(zone)}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs text-slate-400">
+                Every date and time on league pages, including match times and
+                the weekly deadline, is shown in this zone.
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-slate-300">
+                Availability
+              </label>
+              <p className="mb-3 text-xs text-slate-400">
+                The window you are free to play each day, in{" "}
+                {formatTimeZoneLabel(timeZone)}. Your opponent sees this on the
+                schedule page when they pick a match time.
+              </p>
+
+              <div className="space-y-2">
+                {availability.map((day) => (
+                  <div
+                    key={day.day_of_week}
+                    className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5"
+                  >
+                    <label className="flex min-w-32 flex-1 items-center gap-2 text-sm text-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={day.is_unavailable}
+                        onChange={(event) =>
+                          handleAvailabilityChange(day.day_of_week, {
+                            is_unavailable: event.target.checked,
+                          })
+                        }
+                        className="size-4 accent-rose-500"
                       />
-                    );
-                  })}
-                </div>
-              </div>
+                      <span>{WEEKDAY_LABELS[day.day_of_week]}</span>
+                    </label>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Pokémon Showdown username
-                </label>
-                <input
-                  type="text"
-                  value={showdownUsername}
-                  onChange={(event) =>
-                    handleFieldChange(setShowdownUsername, event.target.value)
-                  }
-                  maxLength={32}
-                  autoComplete="username"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Default avatar initials
-                </label>
-                <input
-                  type="text"
-                  value={avatarInitials}
-                  onChange={(event) =>
-                    handleFieldChange(setAvatarInitials, event.target.value)
-                  }
-                  maxLength={2}
-                  pattern="[A-Za-z0-9]{1,2}"
-                  title="One or two letters or numbers"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Time zone
-                </label>
-                <select
-                  value={timeZone}
-                  onChange={(event) =>
-                    handleFieldChange(setTimeZone, event.target.value)
-                  }
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
-                >
-                  {/* A zone outside the runtime's list would otherwise be unselectable. */}
-                  {!timeZoneOptions.includes(timeZone) && (
-                    <option value={timeZone}>
-                      {formatTimeZoneLabel(timeZone)}
-                    </option>
-                  )}
-                  {timeZoneOptions.map((zone) => (
-                    <option key={zone} value={zone}>
-                      {formatTimeZoneLabel(zone)}
-                    </option>
-                  ))}
-                </select>
-                <p className="mt-2 text-xs text-slate-400">
-                  Every date and time on league pages, including match times and
-                  the weekly deadline, is shown in this zone.
-                </p>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Availability
-                </label>
-                <p className="mb-3 text-xs text-slate-400">
-                  The window you are free to play each day, in{" "}
-                  {formatTimeZoneLabel(timeZone)}. Your opponent sees this on
-                  the schedule page when they pick a match time.
-                </p>
-
-                <div className="space-y-2">
-                  {availability.map((day) => (
-                    <div
-                      key={day.day_of_week}
-                      className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5"
-                    >
-                      <label className="flex min-w-32 flex-1 items-center gap-2 text-sm text-slate-200">
+                    {day.is_unavailable ? (
+                      <span className="text-sm text-slate-500">
+                        Unavailable
+                      </span>
+                    ) : (
+                      <div className="flex items-center gap-2">
                         <input
-                          type="checkbox"
-                          checked={day.is_unavailable}
+                          type="time"
+                          value={day.start_time}
                           onChange={(event) =>
                             handleAvailabilityChange(day.day_of_week, {
-                              is_unavailable: event.target.checked,
+                              start_time: event.target.value,
                             })
                           }
-                          className="size-4 accent-rose-500"
+                          aria-label={`${WEEKDAY_LABELS[day.day_of_week]} availability start`}
+                          required
+                          className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-amber-400"
                         />
-                        <span>{WEEKDAY_LABELS[day.day_of_week]}</span>
-                      </label>
-
-                      {day.is_unavailable ? (
-                        <span className="text-sm text-slate-500">
-                          Unavailable
+                        <span className="text-sm text-slate-500">to</span>
+                        <input
+                          type="time"
+                          value={day.end_time}
+                          onChange={(event) =>
+                            handleAvailabilityChange(day.day_of_week, {
+                              end_time: event.target.value,
+                            })
+                          }
+                          aria-label={`${WEEKDAY_LABELS[day.day_of_week]} availability end`}
+                          required
+                          className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-amber-400"
+                        />
+                        <span className="text-xs text-slate-500">
+                          {formatClock(day.start_time)} –{" "}
+                          {formatClock(day.end_time)}
                         </span>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="time"
-                            value={day.start_time}
-                            onChange={(event) =>
-                              handleAvailabilityChange(day.day_of_week, {
-                                start_time: event.target.value,
-                              })
-                            }
-                            aria-label={`${WEEKDAY_LABELS[day.day_of_week]} availability start`}
-                            required
-                            className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-amber-400"
-                          />
-                          <span className="text-sm text-slate-500">to</span>
-                          <input
-                            type="time"
-                            value={day.end_time}
-                            onChange={(event) =>
-                              handleAvailabilityChange(day.day_of_week, {
-                                end_time: event.target.value,
-                              })
-                            }
-                            aria-label={`${WEEKDAY_LABELS[day.day_of_week]} availability end`}
-                            required
-                            className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-amber-400"
-                          />
-                          <span className="text-xs text-slate-500">
-                            {formatClock(day.start_time)} –{" "}
-                            {formatClock(day.end_time)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {!availabilityWeeksEqual(savedAvailability, availability) && (
-                  <p className="mt-2 text-xs text-amber-300">
-                    Availability has unsaved changes.
-                  </p>
-                )}
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
 
-              {error && (
-                <div className="rounded-lg border border-red-800 bg-red-950/60 px-3 py-2 text-sm text-red-200">
-                  {error}
-                </div>
-              )}
-
-              {successMessage && (
-                <div className="rounded-lg border border-emerald-800 bg-emerald-950/60 px-3 py-2 text-sm text-emerald-200">
-                  {successMessage}
-                </div>
+              {!availabilityWeeksEqual(savedAvailability, availability) && (
+                <p className="mt-2 text-xs text-amber-300">
+                  Availability has unsaved changes.
+                </p>
               )}
             </div>
-          </Card>
-        </section>
 
-        {confirmDialog}
+            {error && (
+              <div className="rounded-lg border border-red-800 bg-red-950/60 px-3 py-2 text-sm text-red-200">
+                {error}
+              </div>
+            )}
+
+            {successMessage && (
+              <div className="rounded-lg border border-emerald-800 bg-emerald-950/60 px-3 py-2 text-sm text-emerald-200">
+                {successMessage}
+              </div>
+            )}
+          </div>
+        </Card>
+      </section>
+
+      {confirmDialog}
     </PageShell>
   );
 }

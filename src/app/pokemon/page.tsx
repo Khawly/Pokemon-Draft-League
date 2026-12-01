@@ -1415,7 +1415,7 @@ function PokemonPageContent() {
               }}
               placeholder="Find Pokemon"
               aria-label="Find Pokemon"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-amber-400 sm:w-56"
+              className="w-full shrink-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-amber-400 sm:w-56"
             />
 
             {/*
@@ -1426,7 +1426,7 @@ function PokemonPageContent() {
              * line as the width allows, so it needs the fewest rows possible
              * without scrolling sideways.
              */}
-            <div className="flex w-full flex-wrap items-center gap-0">
+            <div className="flex w-full flex-wrap items-center gap-0 sm:w-auto sm:min-w-0 sm:flex-1">
               <button
                 type="button"
                 onClick={() => {

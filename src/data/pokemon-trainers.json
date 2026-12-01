@@ -1,0 +1,9002 @@
+[
+  {
+    "slug": "aaron",
+    "name": "Aaron",
+    "credit": null,
+    "url": "/trainers/aaron.png"
+  },
+  {
+    "slug": "aarune",
+    "name": "Aarune",
+    "credit": "kyledove",
+    "url": "/trainers/aarune.png"
+  },
+  {
+    "slug": "acerola",
+    "name": "Acerola",
+    "credit": "Beliot419",
+    "url": "/trainers/acerola.png"
+  },
+  {
+    "slug": "acerola-masters",
+    "name": "Acerola Masters",
+    "credit": "kyledove",
+    "url": "/trainers/acerola-masters.png"
+  },
+  {
+    "slug": "acerola-masters2",
+    "name": "Acerola Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/acerola-masters2.png"
+  },
+  {
+    "slug": "acerola-masters3",
+    "name": "Acerola Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/acerola-masters3.png"
+  },
+  {
+    "slug": "acetrainer",
+    "name": "Acetrainer",
+    "credit": null,
+    "url": "/trainers/acetrainer.png"
+  },
+  {
+    "slug": "acetrainer-gen1",
+    "name": "Acetrainer Gen 1",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen1.png"
+  },
+  {
+    "slug": "acetrainer-gen1rb",
+    "name": "Acetrainer Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen1rb.png"
+  },
+  {
+    "slug": "acetrainer-gen2",
+    "name": "Acetrainer Gen 2",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen2.png"
+  },
+  {
+    "slug": "acetrainer-gen3",
+    "name": "Acetrainer Gen 3",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen3.png"
+  },
+  {
+    "slug": "acetrainer-gen3jp",
+    "name": "Acetrainer Gen 3 Jp",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen3jp.png"
+  },
+  {
+    "slug": "acetrainer-gen3rs",
+    "name": "Acetrainer Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen3rs.png"
+  },
+  {
+    "slug": "acetrainer-gen4",
+    "name": "Acetrainer Gen 4",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen4.png"
+  },
+  {
+    "slug": "acetrainer-gen4dp",
+    "name": "Acetrainer Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/acetrainer-gen4dp.png"
+  },
+  {
+    "slug": "acetrainer-gen6",
+    "name": "Acetrainer Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/acetrainer-gen6.png"
+  },
+  {
+    "slug": "acetrainer-gen6xy",
+    "name": "Acetrainer Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/acetrainer-gen6xy.png"
+  },
+  {
+    "slug": "acetrainer-gen7",
+    "name": "Acetrainer Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/acetrainer-gen7.png"
+  },
+  {
+    "slug": "acetrainercouple",
+    "name": "Acetrainercouple",
+    "credit": null,
+    "url": "/trainers/acetrainercouple.png"
+  },
+  {
+    "slug": "acetrainercouple-gen3",
+    "name": "Acetrainercouple Gen 3",
+    "credit": null,
+    "url": "/trainers/acetrainercouple-gen3.png"
+  },
+  {
+    "slug": "acetrainerf",
+    "name": "Acetrainerf",
+    "credit": null,
+    "url": "/trainers/acetrainerf.png"
+  },
+  {
+    "slug": "acetrainerf-gen1",
+    "name": "Acetrainerf Gen 1",
+    "credit": null,
+    "url": "/trainers/acetrainerf-gen1.png"
+  },
+  {
+    "slug": "acetrainerf-gen1rb",
+    "name": "Acetrainerf Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/acetrainerf-gen1rb.png"
+  },
+  {
+    "slug": "acetrainerf-gen2",
+    "name": "Acetrainerf Gen 2",
+    "credit": null,
+    "url": "/trainers/acetrainerf-gen2.png"
+  },
+  {
+    "slug": "acetrainerf-gen3",
+    "name": "Acetrainerf Gen 3",
+    "credit": null,
+    "url": "/trainers/acetrainerf-gen3.png"
+  },
+  {
+    "slug": "acetrainerf-gen3rs",
+    "name": "Acetrainerf Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/acetrainerf-gen3rs.png"
+  },
+  {
+    "slug": "acetrainerf-gen4",
+    "name": "Acetrainerf Gen 4",
+    "credit": null,
+    "url": "/trainers/acetrainerf-gen4.png"
+  },
+  {
+    "slug": "acetrainerf-gen4dp",
+    "name": "Acetrainerf Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/acetrainerf-gen4dp.png"
+  },
+  {
+    "slug": "acetrainerf-gen6",
+    "name": "Acetrainerf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/acetrainerf-gen6.png"
+  },
+  {
+    "slug": "acetrainerf-gen6xy",
+    "name": "Acetrainerf Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/acetrainerf-gen6xy.png"
+  },
+  {
+    "slug": "acetrainerf-gen7",
+    "name": "Acetrainerf Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/acetrainerf-gen7.png"
+  },
+  {
+    "slug": "acetrainersnow",
+    "name": "Acetrainersnow",
+    "credit": null,
+    "url": "/trainers/acetrainersnow.png"
+  },
+  {
+    "slug": "acetrainersnowf",
+    "name": "Acetrainersnowf",
+    "credit": null,
+    "url": "/trainers/acetrainersnowf.png"
+  },
+  {
+    "slug": "adaman",
+    "name": "Adaman",
+    "credit": "Brumirage",
+    "url": "/trainers/adaman.png"
+  },
+  {
+    "slug": "adaman-masters",
+    "name": "Adaman Masters",
+    "credit": "kyledove",
+    "url": "/trainers/adaman-masters.png"
+  },
+  {
+    "slug": "adaman-masters2",
+    "name": "Adaman Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/adaman-masters2.png"
+  },
+  {
+    "slug": "aetheremployee",
+    "name": "Aetheremployee",
+    "credit": "Beliot419",
+    "url": "/trainers/aetheremployee.png"
+  },
+  {
+    "slug": "aetheremployeef",
+    "name": "Aetheremployeef",
+    "credit": "Beliot419",
+    "url": "/trainers/aetheremployeef.png"
+  },
+  {
+    "slug": "aetherfoundation",
+    "name": "Aetherfoundation",
+    "credit": "Beliot419",
+    "url": "/trainers/aetherfoundation.png"
+  },
+  {
+    "slug": "aetherfoundation2",
+    "name": "Aetherfoundation 2",
+    "credit": "kyledove",
+    "url": "/trainers/aetherfoundation2.png"
+  },
+  {
+    "slug": "aetherfoundationf",
+    "name": "Aetherfoundationf",
+    "credit": "Beliot419",
+    "url": "/trainers/aetherfoundationf.png"
+  },
+  {
+    "slug": "agatha-gen1",
+    "name": "Agatha Gen 1",
+    "credit": null,
+    "url": "/trainers/agatha-gen1.png"
+  },
+  {
+    "slug": "agatha-gen1rb",
+    "name": "Agatha Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/agatha-gen1rb.png"
+  },
+  {
+    "slug": "agatha-gen3",
+    "name": "Agatha Gen 3",
+    "credit": null,
+    "url": "/trainers/agatha-gen3.png"
+  },
+  {
+    "slug": "agatha-lgpe",
+    "name": "Agatha Lgpe",
+    "credit": "Brumirage",
+    "url": "/trainers/agatha-lgpe.png"
+  },
+  {
+    "slug": "akari",
+    "name": "Akari",
+    "credit": "Brumirage",
+    "url": "/trainers/akari.png"
+  },
+  {
+    "slug": "akari-isekai",
+    "name": "Akari Isekai",
+    "credit": "kyledove",
+    "url": "/trainers/akari-isekai.png"
+  },
+  {
+    "slug": "alain",
+    "name": "Alain",
+    "credit": "ZacWeavile",
+    "url": "/trainers/alain.png"
+  },
+  {
+    "slug": "alder",
+    "name": "Alder",
+    "credit": null,
+    "url": "/trainers/alder.png"
+  },
+  {
+    "slug": "alec-anime",
+    "name": "Alec Anime",
+    "credit": "kyledove",
+    "url": "/trainers/alec-anime.png"
+  },
+  {
+    "slug": "allister",
+    "name": "Allister",
+    "credit": "Brumirage",
+    "url": "/trainers/allister.png"
+  },
+  {
+    "slug": "allister-masters",
+    "name": "Allister Masters",
+    "credit": "kyledove",
+    "url": "/trainers/allister-masters.png"
+  },
+  {
+    "slug": "allister-unmasked",
+    "name": "Allister Unmasked",
+    "credit": "kyledove",
+    "url": "/trainers/allister-unmasked.png"
+  },
+  {
+    "slug": "amarys",
+    "name": "Amarys",
+    "credit": "kyledove",
+    "url": "/trainers/amarys.png"
+  },
+  {
+    "slug": "amelia-shuffle",
+    "name": "Amelia Shuffle",
+    "credit": "kyledove",
+    "url": "/trainers/amelia-shuffle.png"
+  },
+  {
+    "slug": "anabel",
+    "name": "Anabel",
+    "credit": "kyledove",
+    "url": "/trainers/anabel.png"
+  },
+  {
+    "slug": "anabel-gen3",
+    "name": "Anabel Gen 3",
+    "credit": null,
+    "url": "/trainers/anabel-gen3.png"
+  },
+  {
+    "slug": "anabel-gen7",
+    "name": "Anabel Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/anabel-gen7.png"
+  },
+  {
+    "slug": "ansha",
+    "name": "Ansha",
+    "credit": "kyledove",
+    "url": "/trainers/ansha.png"
+  },
+  {
+    "slug": "ansha-cook",
+    "name": "Ansha Cook",
+    "credit": "kyledove",
+    "url": "/trainers/ansha-cook.png"
+  },
+  {
+    "slug": "anthe",
+    "name": "Anthe",
+    "credit": "kyledove",
+    "url": "/trainers/anthe.png"
+  },
+  {
+    "slug": "anthea",
+    "name": "Anthea",
+    "credit": "kyledove",
+    "url": "/trainers/anthea.png"
+  },
+  {
+    "slug": "anvin",
+    "name": "Anvin",
+    "credit": "kyledove",
+    "url": "/trainers/anvin.png"
+  },
+  {
+    "slug": "aquagrunt",
+    "name": "Aquagrunt",
+    "credit": "kyledove",
+    "url": "/trainers/aquagrunt.png"
+  },
+  {
+    "slug": "aquagrunt-rse",
+    "name": "Aquagrunt Rse",
+    "credit": "kyledove",
+    "url": "/trainers/aquagrunt-rse.png"
+  },
+  {
+    "slug": "aquagruntf",
+    "name": "Aquagruntf",
+    "credit": "kyledove",
+    "url": "/trainers/aquagruntf.png"
+  },
+  {
+    "slug": "aquagruntf-rse",
+    "name": "Aquagruntf Rse",
+    "credit": "kyledove",
+    "url": "/trainers/aquagruntf-rse.png"
+  },
+  {
+    "slug": "aquasuit",
+    "name": "Aquasuit",
+    "credit": "kyledove",
+    "url": "/trainers/aquasuit.png"
+  },
+  {
+    "slug": "archer",
+    "name": "Archer",
+    "credit": null,
+    "url": "/trainers/archer.png"
+  },
+  {
+    "slug": "archie-gen3",
+    "name": "Archie Gen 3",
+    "credit": null,
+    "url": "/trainers/archie-gen3.png"
+  },
+  {
+    "slug": "archie-gen6",
+    "name": "Archie Gen 6",
+    "credit": "Brumirage",
+    "url": "/trainers/archie-gen6.png"
+  },
+  {
+    "slug": "archie-usum",
+    "name": "Archie Usum",
+    "credit": "kyledove",
+    "url": "/trainers/archie-usum.png"
+  },
+  {
+    "slug": "arezu",
+    "name": "Arezu",
+    "credit": "Brumirage",
+    "url": "/trainers/arezu.png"
+  },
+  {
+    "slug": "argenta",
+    "name": "Argenta",
+    "credit": null,
+    "url": "/trainers/argenta.png"
+  },
+  {
+    "slug": "ariana",
+    "name": "Ariana",
+    "credit": null,
+    "url": "/trainers/ariana.png"
+  },
+  {
+    "slug": "arlo",
+    "name": "Arlo",
+    "credit": "kyledove",
+    "url": "/trainers/arlo.png"
+  },
+  {
+    "slug": "aromalady",
+    "name": "Aromalady",
+    "credit": null,
+    "url": "/trainers/aromalady.png"
+  },
+  {
+    "slug": "aromalady-gen3",
+    "name": "Aromalady Gen 3",
+    "credit": null,
+    "url": "/trainers/aromalady-gen3.png"
+  },
+  {
+    "slug": "aromalady-gen3rs",
+    "name": "Aromalady Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/aromalady-gen3rs.png"
+  },
+  {
+    "slug": "aromalady-gen6",
+    "name": "Aromalady Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/aromalady-gen6.png"
+  },
+  {
+    "slug": "artist",
+    "name": "Artist",
+    "credit": null,
+    "url": "/trainers/artist.png"
+  },
+  {
+    "slug": "artist-gen4",
+    "name": "Artist Gen 4",
+    "credit": null,
+    "url": "/trainers/artist-gen4.png"
+  },
+  {
+    "slug": "artist-gen6",
+    "name": "Artist Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/artist-gen6.png"
+  },
+  {
+    "slug": "artist-gen8",
+    "name": "Artist Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/artist-gen8.png"
+  },
+  {
+    "slug": "artist-gen9",
+    "name": "Artist Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/artist-gen9.png"
+  },
+  {
+    "slug": "artistf-gen6",
+    "name": "Artistf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/artistf-gen6.png"
+  },
+  {
+    "slug": "arven-masters",
+    "name": "Arven Masters",
+    "credit": "kyledove",
+    "url": "/trainers/arven-masters.png"
+  },
+  {
+    "slug": "arven-s",
+    "name": "Arven S",
+    "credit": "kyledove",
+    "url": "/trainers/arven-s.png"
+  },
+  {
+    "slug": "arven-v",
+    "name": "Arven V",
+    "credit": "ZacWeavile",
+    "url": "/trainers/arven-v.png"
+  },
+  {
+    "slug": "ash",
+    "name": "Ash",
+    "credit": null,
+    "url": "/trainers/ash.png"
+  },
+  {
+    "slug": "ash-alola",
+    "name": "Ash Alola",
+    "credit": null,
+    "url": "/trainers/ash-alola.png"
+  },
+  {
+    "slug": "ash-capbackward",
+    "name": "Ash Capbackward",
+    "credit": null,
+    "url": "/trainers/ash-capbackward.png"
+  },
+  {
+    "slug": "ash-hoenn",
+    "name": "Ash Hoenn",
+    "credit": null,
+    "url": "/trainers/ash-hoenn.png"
+  },
+  {
+    "slug": "ash-johto",
+    "name": "Ash Johto",
+    "credit": null,
+    "url": "/trainers/ash-johto.png"
+  },
+  {
+    "slug": "ash-kalos",
+    "name": "Ash Kalos",
+    "credit": null,
+    "url": "/trainers/ash-kalos.png"
+  },
+  {
+    "slug": "ash-sinnoh",
+    "name": "Ash Sinnoh",
+    "credit": null,
+    "url": "/trainers/ash-sinnoh.png"
+  },
+  {
+    "slug": "ash-unova",
+    "name": "Ash Unova",
+    "credit": null,
+    "url": "/trainers/ash-unova.png"
+  },
+  {
+    "slug": "atticus",
+    "name": "Atticus",
+    "credit": "ZacWeavile",
+    "url": "/trainers/atticus.png"
+  },
+  {
+    "slug": "avery",
+    "name": "Avery",
+    "credit": "Brumirage",
+    "url": "/trainers/avery.png"
+  },
+  {
+    "slug": "az",
+    "name": "Az",
+    "credit": "Gnomowladny",
+    "url": "/trainers/az.png"
+  },
+  {
+    "slug": "az-lza",
+    "name": "Az Lza",
+    "credit": "kyledove",
+    "url": "/trainers/az-lza.png"
+  },
+  {
+    "slug": "backers",
+    "name": "Backers",
+    "credit": null,
+    "url": "/trainers/backers.png"
+  },
+  {
+    "slug": "backersf",
+    "name": "Backersf",
+    "credit": null,
+    "url": "/trainers/backersf.png"
+  },
+  {
+    "slug": "backpacker",
+    "name": "Backpacker",
+    "credit": null,
+    "url": "/trainers/backpacker.png"
+  },
+  {
+    "slug": "backpacker-gen6",
+    "name": "Backpacker Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/backpacker-gen6.png"
+  },
+  {
+    "slug": "backpacker-gen8",
+    "name": "Backpacker Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/backpacker-gen8.png"
+  },
+  {
+    "slug": "backpacker-gen9",
+    "name": "Backpacker Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/backpacker-gen9.png"
+  },
+  {
+    "slug": "backpackerf",
+    "name": "Backpackerf",
+    "credit": null,
+    "url": "/trainers/backpackerf.png"
+  },
+  {
+    "slug": "baker",
+    "name": "Baker",
+    "credit": null,
+    "url": "/trainers/baker.png"
+  },
+  {
+    "slug": "ballguy",
+    "name": "Ballguy",
+    "credit": "Brumirage",
+    "url": "/trainers/ballguy.png"
+  },
+  {
+    "slug": "ballguy-masters",
+    "name": "Ballguy Masters",
+    "credit": "kyledove",
+    "url": "/trainers/ballguy-masters.png"
+  },
+  {
+    "slug": "baoba",
+    "name": "Baoba",
+    "credit": "kyledove",
+    "url": "/trainers/baoba.png"
+  },
+  {
+    "slug": "barry",
+    "name": "Barry",
+    "credit": null,
+    "url": "/trainers/barry.png"
+  },
+  {
+    "slug": "barry-masters",
+    "name": "Barry Masters",
+    "credit": "kyledove",
+    "url": "/trainers/barry-masters.png"
+  },
+  {
+    "slug": "battlegirl",
+    "name": "Battlegirl",
+    "credit": null,
+    "url": "/trainers/battlegirl.png"
+  },
+  {
+    "slug": "battlegirl-gen3",
+    "name": "Battlegirl Gen 3",
+    "credit": null,
+    "url": "/trainers/battlegirl-gen3.png"
+  },
+  {
+    "slug": "battlegirl-gen4",
+    "name": "Battlegirl Gen 4",
+    "credit": null,
+    "url": "/trainers/battlegirl-gen4.png"
+  },
+  {
+    "slug": "battlegirl-gen6",
+    "name": "Battlegirl Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/battlegirl-gen6.png"
+  },
+  {
+    "slug": "battlegirl-gen6xy",
+    "name": "Battlegirl Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/battlegirl-gen6xy.png"
+  },
+  {
+    "slug": "bea",
+    "name": "Bea",
+    "credit": "Brumirage",
+    "url": "/trainers/bea.png"
+  },
+  {
+    "slug": "bea-masters",
+    "name": "Bea Masters",
+    "credit": "kyledove",
+    "url": "/trainers/bea-masters.png"
+  },
+  {
+    "slug": "beauty",
+    "name": "Beauty",
+    "credit": null,
+    "url": "/trainers/beauty.png"
+  },
+  {
+    "slug": "beauty-gen1",
+    "name": "Beauty Gen 1",
+    "credit": null,
+    "url": "/trainers/beauty-gen1.png"
+  },
+  {
+    "slug": "beauty-gen1rb",
+    "name": "Beauty Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/beauty-gen1rb.png"
+  },
+  {
+    "slug": "beauty-gen2",
+    "name": "Beauty Gen 2",
+    "credit": null,
+    "url": "/trainers/beauty-gen2.png"
+  },
+  {
+    "slug": "beauty-gen2jp",
+    "name": "Beauty Gen 2 Jp",
+    "credit": null,
+    "url": "/trainers/beauty-gen2jp.png"
+  },
+  {
+    "slug": "beauty-gen3",
+    "name": "Beauty Gen 3",
+    "credit": null,
+    "url": "/trainers/beauty-gen3.png"
+  },
+  {
+    "slug": "beauty-gen3rs",
+    "name": "Beauty Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/beauty-gen3rs.png"
+  },
+  {
+    "slug": "beauty-gen4dp",
+    "name": "Beauty Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/beauty-gen4dp.png"
+  },
+  {
+    "slug": "beauty-gen5bw2",
+    "name": "Beauty Gen 5 Bw 2",
+    "credit": null,
+    "url": "/trainers/beauty-gen5bw2.png"
+  },
+  {
+    "slug": "beauty-gen6",
+    "name": "Beauty Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/beauty-gen6.png"
+  },
+  {
+    "slug": "beauty-gen6xy",
+    "name": "Beauty Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/beauty-gen6xy.png"
+  },
+  {
+    "slug": "beauty-gen7",
+    "name": "Beauty Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/beauty-gen7.png"
+  },
+  {
+    "slug": "beauty-gen8",
+    "name": "Beauty Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/beauty-gen8.png"
+  },
+  {
+    "slug": "beauty-gen9",
+    "name": "Beauty Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/beauty-gen9.png"
+  },
+  {
+    "slug": "beauty-masters",
+    "name": "Beauty Masters",
+    "credit": "kyledove",
+    "url": "/trainers/beauty-masters.png"
+  },
+  {
+    "slug": "becca",
+    "name": "Becca",
+    "credit": "kyledove",
+    "url": "/trainers/becca.png"
+  },
+  {
+    "slug": "bede",
+    "name": "Bede",
+    "credit": "Brumirage",
+    "url": "/trainers/bede.png"
+  },
+  {
+    "slug": "bede-leader",
+    "name": "Bede Leader",
+    "credit": "Brumirage",
+    "url": "/trainers/bede-leader.png"
+  },
+  {
+    "slug": "bede-masters",
+    "name": "Bede Masters",
+    "credit": "kyledove",
+    "url": "/trainers/bede-masters.png"
+  },
+  {
+    "slug": "bede-masters2",
+    "name": "Bede Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/bede-masters2.png"
+  },
+  {
+    "slug": "bellelba",
+    "name": "Bellelba",
+    "credit": null,
+    "url": "/trainers/bellelba.png"
+  },
+  {
+    "slug": "bellepa",
+    "name": "Bellepa",
+    "credit": null,
+    "url": "/trainers/bellepa.png"
+  },
+  {
+    "slug": "bellhop",
+    "name": "Bellhop",
+    "credit": "kyledove",
+    "url": "/trainers/bellhop.png"
+  },
+  {
+    "slug": "bellis",
+    "name": "Bellis",
+    "credit": "kyledove",
+    "url": "/trainers/bellis.png"
+  },
+  {
+    "slug": "benga",
+    "name": "Benga",
+    "credit": null,
+    "url": "/trainers/benga.png"
+  },
+  {
+    "slug": "beni",
+    "name": "Beni",
+    "credit": "kyledove",
+    "url": "/trainers/beni.png"
+  },
+  {
+    "slug": "beni-ninja",
+    "name": "Beni Ninja",
+    "credit": "kyledove",
+    "url": "/trainers/beni-ninja.png"
+  },
+  {
+    "slug": "bertha",
+    "name": "Bertha",
+    "credit": null,
+    "url": "/trainers/bertha.png"
+  },
+  {
+    "slug": "bianca",
+    "name": "Bianca",
+    "credit": null,
+    "url": "/trainers/bianca.png"
+  },
+  {
+    "slug": "bianca-masters",
+    "name": "Bianca Masters",
+    "credit": "kyledove",
+    "url": "/trainers/bianca-masters.png"
+  },
+  {
+    "slug": "bianca-pwt",
+    "name": "Bianca Pwt",
+    "credit": null,
+    "url": "/trainers/bianca-pwt.png"
+  },
+  {
+    "slug": "biker",
+    "name": "Biker",
+    "credit": null,
+    "url": "/trainers/biker.png"
+  },
+  {
+    "slug": "biker-gen1",
+    "name": "Biker Gen 1",
+    "credit": null,
+    "url": "/trainers/biker-gen1.png"
+  },
+  {
+    "slug": "biker-gen1rb",
+    "name": "Biker Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/biker-gen1rb.png"
+  },
+  {
+    "slug": "biker-gen2",
+    "name": "Biker Gen 2",
+    "credit": null,
+    "url": "/trainers/biker-gen2.png"
+  },
+  {
+    "slug": "biker-gen3",
+    "name": "Biker Gen 3",
+    "credit": null,
+    "url": "/trainers/biker-gen3.png"
+  },
+  {
+    "slug": "biker-gen4",
+    "name": "Biker Gen 4",
+    "credit": null,
+    "url": "/trainers/biker-gen4.png"
+  },
+  {
+    "slug": "bill",
+    "name": "Bill",
+    "credit": "kyledove",
+    "url": "/trainers/bill.png"
+  },
+  {
+    "slug": "bill-gen3",
+    "name": "Bill Gen 3",
+    "credit": null,
+    "url": "/trainers/bill-gen3.png"
+  },
+  {
+    "slug": "birch",
+    "name": "Birch",
+    "credit": "kyledove",
+    "url": "/trainers/birch.png"
+  },
+  {
+    "slug": "birch-gen3",
+    "name": "Birch Gen 3",
+    "credit": null,
+    "url": "/trainers/birch-gen3.png"
+  },
+  {
+    "slug": "birdkeeper",
+    "name": "Birdkeeper",
+    "credit": null,
+    "url": "/trainers/birdkeeper.png"
+  },
+  {
+    "slug": "birdkeeper-gen1",
+    "name": "Birdkeeper Gen 1",
+    "credit": null,
+    "url": "/trainers/birdkeeper-gen1.png"
+  },
+  {
+    "slug": "birdkeeper-gen1rb",
+    "name": "Birdkeeper Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/birdkeeper-gen1rb.png"
+  },
+  {
+    "slug": "birdkeeper-gen2",
+    "name": "Birdkeeper Gen 2",
+    "credit": null,
+    "url": "/trainers/birdkeeper-gen2.png"
+  },
+  {
+    "slug": "birdkeeper-gen3",
+    "name": "Birdkeeper Gen 3",
+    "credit": null,
+    "url": "/trainers/birdkeeper-gen3.png"
+  },
+  {
+    "slug": "birdkeeper-gen3rs",
+    "name": "Birdkeeper Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/birdkeeper-gen3rs.png"
+  },
+  {
+    "slug": "birdkeeper-gen4dp",
+    "name": "Birdkeeper Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/birdkeeper-gen4dp.png"
+  },
+  {
+    "slug": "birdkeeper-gen6",
+    "name": "Birdkeeper Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/birdkeeper-gen6.png"
+  },
+  {
+    "slug": "blackbelt",
+    "name": "Blackbelt",
+    "credit": null,
+    "url": "/trainers/blackbelt.png"
+  },
+  {
+    "slug": "blackbelt-gen1",
+    "name": "Blackbelt Gen 1",
+    "credit": null,
+    "url": "/trainers/blackbelt-gen1.png"
+  },
+  {
+    "slug": "blackbelt-gen1rb",
+    "name": "Blackbelt Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/blackbelt-gen1rb.png"
+  },
+  {
+    "slug": "blackbelt-gen2",
+    "name": "Blackbelt Gen 2",
+    "credit": null,
+    "url": "/trainers/blackbelt-gen2.png"
+  },
+  {
+    "slug": "blackbelt-gen3",
+    "name": "Blackbelt Gen 3",
+    "credit": null,
+    "url": "/trainers/blackbelt-gen3.png"
+  },
+  {
+    "slug": "blackbelt-gen3rs",
+    "name": "Blackbelt Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/blackbelt-gen3rs.png"
+  },
+  {
+    "slug": "blackbelt-gen4",
+    "name": "Blackbelt Gen 4",
+    "credit": null,
+    "url": "/trainers/blackbelt-gen4.png"
+  },
+  {
+    "slug": "blackbelt-gen4dp",
+    "name": "Blackbelt Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/blackbelt-gen4dp.png"
+  },
+  {
+    "slug": "blackbelt-gen6",
+    "name": "Blackbelt Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/blackbelt-gen6.png"
+  },
+  {
+    "slug": "blackbelt-gen7",
+    "name": "Blackbelt Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/blackbelt-gen7.png"
+  },
+  {
+    "slug": "blackbelt-gen8",
+    "name": "Blackbelt Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/blackbelt-gen8.png"
+  },
+  {
+    "slug": "blackbelt-gen9",
+    "name": "Blackbelt Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/blackbelt-gen9.png"
+  },
+  {
+    "slug": "blaine",
+    "name": "Blaine",
+    "credit": null,
+    "url": "/trainers/blaine.png"
+  },
+  {
+    "slug": "blaine-gen1",
+    "name": "Blaine Gen 1",
+    "credit": null,
+    "url": "/trainers/blaine-gen1.png"
+  },
+  {
+    "slug": "blaine-gen1rb",
+    "name": "Blaine Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/blaine-gen1rb.png"
+  },
+  {
+    "slug": "blaine-gen2",
+    "name": "Blaine Gen 2",
+    "credit": null,
+    "url": "/trainers/blaine-gen2.png"
+  },
+  {
+    "slug": "blaine-gen3",
+    "name": "Blaine Gen 3",
+    "credit": null,
+    "url": "/trainers/blaine-gen3.png"
+  },
+  {
+    "slug": "blaine-lgpe",
+    "name": "Blaine Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/blaine-lgpe.png"
+  },
+  {
+    "slug": "blanche",
+    "name": "Blanche",
+    "credit": "kyledove",
+    "url": "/trainers/blanche.png"
+  },
+  {
+    "slug": "blanche-casual",
+    "name": "Blanche Casual",
+    "credit": "kyledove",
+    "url": "/trainers/blanche-casual.png"
+  },
+  {
+    "slug": "blue",
+    "name": "Blue",
+    "credit": null,
+    "url": "/trainers/blue.png"
+  },
+  {
+    "slug": "blue-gen1",
+    "name": "Blue Gen 1",
+    "credit": null,
+    "url": "/trainers/blue-gen1.png"
+  },
+  {
+    "slug": "blue-gen1champion",
+    "name": "Blue Gen 1 Champion",
+    "credit": null,
+    "url": "/trainers/blue-gen1champion.png"
+  },
+  {
+    "slug": "blue-gen1rb",
+    "name": "Blue Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/blue-gen1rb.png"
+  },
+  {
+    "slug": "blue-gen1rbchampion",
+    "name": "Blue Gen 1 Rbchampion",
+    "credit": null,
+    "url": "/trainers/blue-gen1rbchampion.png"
+  },
+  {
+    "slug": "blue-gen1rbtwo",
+    "name": "Blue Gen 1 Rbtwo",
+    "credit": null,
+    "url": "/trainers/blue-gen1rbtwo.png"
+  },
+  {
+    "slug": "blue-gen1two",
+    "name": "Blue Gen 1 Two",
+    "credit": null,
+    "url": "/trainers/blue-gen1two.png"
+  },
+  {
+    "slug": "blue-gen2",
+    "name": "Blue Gen 2",
+    "credit": null,
+    "url": "/trainers/blue-gen2.png"
+  },
+  {
+    "slug": "blue-gen3",
+    "name": "Blue Gen 3",
+    "credit": null,
+    "url": "/trainers/blue-gen3.png"
+  },
+  {
+    "slug": "blue-gen3champion",
+    "name": "Blue Gen 3 Champion",
+    "credit": null,
+    "url": "/trainers/blue-gen3champion.png"
+  },
+  {
+    "slug": "blue-gen3two",
+    "name": "Blue Gen 3 Two",
+    "credit": null,
+    "url": "/trainers/blue-gen3two.png"
+  },
+  {
+    "slug": "blue-gen7",
+    "name": "Blue Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/blue-gen7.png"
+  },
+  {
+    "slug": "blue-lgpe",
+    "name": "Blue Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/blue-lgpe.png"
+  },
+  {
+    "slug": "blue-masters",
+    "name": "Blue Masters",
+    "credit": "kyledove",
+    "url": "/trainers/blue-masters.png"
+  },
+  {
+    "slug": "blue-masters2",
+    "name": "Blue Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/blue-masters2.png"
+  },
+  {
+    "slug": "boarder",
+    "name": "Boarder",
+    "credit": null,
+    "url": "/trainers/boarder.png"
+  },
+  {
+    "slug": "boarder-gen2",
+    "name": "Boarder Gen 2",
+    "credit": null,
+    "url": "/trainers/boarder-gen2.png"
+  },
+  {
+    "slug": "bodybuilder-gen9",
+    "name": "Bodybuilder Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/bodybuilder-gen9.png"
+  },
+  {
+    "slug": "bodybuilderf-gen9",
+    "name": "Bodybuilderf Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/bodybuilderf-gen9.png"
+  },
+  {
+    "slug": "brandon",
+    "name": "Brandon",
+    "credit": "kyledove",
+    "url": "/trainers/brandon.png"
+  },
+  {
+    "slug": "brandon-gen3",
+    "name": "Brandon Gen 3",
+    "credit": null,
+    "url": "/trainers/brandon-gen3.png"
+  },
+  {
+    "slug": "brassius",
+    "name": "Brassius",
+    "credit": "kyledove",
+    "url": "/trainers/brassius.png"
+  },
+  {
+    "slug": "brawly",
+    "name": "Brawly",
+    "credit": null,
+    "url": "/trainers/brawly.png"
+  },
+  {
+    "slug": "brawly-gen3",
+    "name": "Brawly Gen 3",
+    "credit": null,
+    "url": "/trainers/brawly-gen3.png"
+  },
+  {
+    "slug": "brawly-gen6",
+    "name": "Brawly Gen 6",
+    "credit": "Gnomowladny",
+    "url": "/trainers/brawly-gen6.png"
+  },
+  {
+    "slug": "brendan",
+    "name": "Brendan",
+    "credit": "hyo-oppa",
+    "url": "/trainers/brendan.png"
+  },
+  {
+    "slug": "brendan-contest",
+    "name": "Brendan Contest",
+    "credit": "Brumirage",
+    "url": "/trainers/brendan-contest.png"
+  },
+  {
+    "slug": "brendan-e",
+    "name": "Brendan E",
+    "credit": "hyo-oppa",
+    "url": "/trainers/brendan-e.png"
+  },
+  {
+    "slug": "brendan-gen3",
+    "name": "Brendan Gen 3",
+    "credit": null,
+    "url": "/trainers/brendan-gen3.png"
+  },
+  {
+    "slug": "brendan-gen3rs",
+    "name": "Brendan Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/brendan-gen3rs.png"
+  },
+  {
+    "slug": "brendan-masters",
+    "name": "Brendan Masters",
+    "credit": "kyledove",
+    "url": "/trainers/brendan-masters.png"
+  },
+  {
+    "slug": "brendan-masters2",
+    "name": "Brendan Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/brendan-masters2.png"
+  },
+  {
+    "slug": "brendan-masters3",
+    "name": "Brendan Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/brendan-masters3.png"
+  },
+  {
+    "slug": "brendan-rs",
+    "name": "Brendan Rs",
+    "credit": "kyledove",
+    "url": "/trainers/brendan-rs.png"
+  },
+  {
+    "slug": "briar",
+    "name": "Briar",
+    "credit": "kyledove",
+    "url": "/trainers/briar.png"
+  },
+  {
+    "slug": "brigette",
+    "name": "Brigette",
+    "credit": "kyledove",
+    "url": "/trainers/brigette.png"
+  },
+  {
+    "slug": "brock",
+    "name": "Brock",
+    "credit": null,
+    "url": "/trainers/brock.png"
+  },
+  {
+    "slug": "brock-gen1",
+    "name": "Brock Gen 1",
+    "credit": null,
+    "url": "/trainers/brock-gen1.png"
+  },
+  {
+    "slug": "brock-gen1rb",
+    "name": "Brock Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/brock-gen1rb.png"
+  },
+  {
+    "slug": "brock-gen2",
+    "name": "Brock Gen 2",
+    "credit": null,
+    "url": "/trainers/brock-gen2.png"
+  },
+  {
+    "slug": "brock-gen3",
+    "name": "Brock Gen 3",
+    "credit": null,
+    "url": "/trainers/brock-gen3.png"
+  },
+  {
+    "slug": "brock-lgpe",
+    "name": "Brock Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/brock-lgpe.png"
+  },
+  {
+    "slug": "brock-masters",
+    "name": "Brock Masters",
+    "credit": "kyledove",
+    "url": "/trainers/brock-masters.png"
+  },
+  {
+    "slug": "bruno",
+    "name": "Bruno",
+    "credit": null,
+    "url": "/trainers/bruno.png"
+  },
+  {
+    "slug": "bruno-gen1",
+    "name": "Bruno Gen 1",
+    "credit": null,
+    "url": "/trainers/bruno-gen1.png"
+  },
+  {
+    "slug": "bruno-gen1rb",
+    "name": "Bruno Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/bruno-gen1rb.png"
+  },
+  {
+    "slug": "bruno-gen2",
+    "name": "Bruno Gen 2",
+    "credit": null,
+    "url": "/trainers/bruno-gen2.png"
+  },
+  {
+    "slug": "bruno-gen3",
+    "name": "Bruno Gen 3",
+    "credit": null,
+    "url": "/trainers/bruno-gen3.png"
+  },
+  {
+    "slug": "brycen",
+    "name": "Brycen",
+    "credit": null,
+    "url": "/trainers/brycen.png"
+  },
+  {
+    "slug": "brycenman",
+    "name": "Brycenman",
+    "credit": null,
+    "url": "/trainers/brycenman.png"
+  },
+  {
+    "slug": "bryony",
+    "name": "Bryony",
+    "credit": "Gnomowladny",
+    "url": "/trainers/bryony.png"
+  },
+  {
+    "slug": "buck",
+    "name": "Buck",
+    "credit": null,
+    "url": "/trainers/buck.png"
+  },
+  {
+    "slug": "bugcatcher",
+    "name": "Bugcatcher",
+    "credit": null,
+    "url": "/trainers/bugcatcher.png"
+  },
+  {
+    "slug": "bugcatcher-gen1",
+    "name": "Bugcatcher Gen 1",
+    "credit": null,
+    "url": "/trainers/bugcatcher-gen1.png"
+  },
+  {
+    "slug": "bugcatcher-gen1rb",
+    "name": "Bugcatcher Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/bugcatcher-gen1rb.png"
+  },
+  {
+    "slug": "bugcatcher-gen2",
+    "name": "Bugcatcher Gen 2",
+    "credit": null,
+    "url": "/trainers/bugcatcher-gen2.png"
+  },
+  {
+    "slug": "bugcatcher-gen3",
+    "name": "Bugcatcher Gen 3",
+    "credit": null,
+    "url": "/trainers/bugcatcher-gen3.png"
+  },
+  {
+    "slug": "bugcatcher-gen3rs",
+    "name": "Bugcatcher Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/bugcatcher-gen3rs.png"
+  },
+  {
+    "slug": "bugcatcher-gen4dp",
+    "name": "Bugcatcher Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/bugcatcher-gen4dp.png"
+  },
+  {
+    "slug": "bugcatcher-gen6",
+    "name": "Bugcatcher Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/bugcatcher-gen6.png"
+  },
+  {
+    "slug": "bugmaniac-gen3",
+    "name": "Bugmaniac Gen 3",
+    "credit": null,
+    "url": "/trainers/bugmaniac-gen3.png"
+  },
+  {
+    "slug": "bugmaniac-gen6",
+    "name": "Bugmaniac Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/bugmaniac-gen6.png"
+  },
+  {
+    "slug": "bugsy",
+    "name": "Bugsy",
+    "credit": null,
+    "url": "/trainers/bugsy.png"
+  },
+  {
+    "slug": "bugsy-gen2",
+    "name": "Bugsy Gen 2",
+    "credit": null,
+    "url": "/trainers/bugsy-gen2.png"
+  },
+  {
+    "slug": "bugsy-masters",
+    "name": "Bugsy Masters",
+    "credit": "kyledove",
+    "url": "/trainers/bugsy-masters.png"
+  },
+  {
+    "slug": "burgh",
+    "name": "Burgh",
+    "credit": null,
+    "url": "/trainers/burgh.png"
+  },
+  {
+    "slug": "burgh-masters",
+    "name": "Burgh Masters",
+    "credit": "kyledove",
+    "url": "/trainers/burgh-masters.png"
+  },
+  {
+    "slug": "burglar",
+    "name": "Burglar",
+    "credit": null,
+    "url": "/trainers/burglar.png"
+  },
+  {
+    "slug": "burglar-gen1",
+    "name": "Burglar Gen 1",
+    "credit": null,
+    "url": "/trainers/burglar-gen1.png"
+  },
+  {
+    "slug": "burglar-gen1rb",
+    "name": "Burglar Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/burglar-gen1rb.png"
+  },
+  {
+    "slug": "burglar-gen2",
+    "name": "Burglar Gen 2",
+    "credit": null,
+    "url": "/trainers/burglar-gen2.png"
+  },
+  {
+    "slug": "burglar-gen3",
+    "name": "Burglar Gen 3",
+    "credit": null,
+    "url": "/trainers/burglar-gen3.png"
+  },
+  {
+    "slug": "burglar-lgpe",
+    "name": "Burglar Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/burglar-lgpe.png"
+  },
+  {
+    "slug": "burnet",
+    "name": "Burnet",
+    "credit": "Beliot419",
+    "url": "/trainers/burnet.png"
+  },
+  {
+    "slug": "burnet-radar",
+    "name": "Burnet Radar",
+    "credit": "Brumirage",
+    "url": "/trainers/burnet-radar.png"
+  },
+  {
+    "slug": "butler",
+    "name": "Butler",
+    "credit": "kyledove",
+    "url": "/trainers/butler.png"
+  },
+  {
+    "slug": "byron",
+    "name": "Byron",
+    "credit": null,
+    "url": "/trainers/byron.png"
+  },
+  {
+    "slug": "cabbie",
+    "name": "Cabbie",
+    "credit": "kyledove",
+    "url": "/trainers/cabbie.png"
+  },
+  {
+    "slug": "cabbie-gen9",
+    "name": "Cabbie Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/cabbie-gen9.png"
+  },
+  {
+    "slug": "cafemaster",
+    "name": "Cafemaster",
+    "credit": "kyledove",
+    "url": "/trainers/cafemaster.png"
+  },
+  {
+    "slug": "caitlin",
+    "name": "Caitlin",
+    "credit": null,
+    "url": "/trainers/caitlin.png"
+  },
+  {
+    "slug": "caitlin-gen4",
+    "name": "Caitlin Gen 4",
+    "credit": null,
+    "url": "/trainers/caitlin-gen4.png"
+  },
+  {
+    "slug": "caitlin-masters",
+    "name": "Caitlin Masters",
+    "credit": "kyledove",
+    "url": "/trainers/caitlin-masters.png"
+  },
+  {
+    "slug": "calaba",
+    "name": "Calaba",
+    "credit": "Brumirage",
+    "url": "/trainers/calaba.png"
+  },
+  {
+    "slug": "calem",
+    "name": "Calem",
+    "credit": "Brumirage",
+    "url": "/trainers/calem.png"
+  },
+  {
+    "slug": "calem-masters",
+    "name": "Calem Masters",
+    "credit": "kyledove",
+    "url": "/trainers/calem-masters.png"
+  },
+  {
+    "slug": "cameraman",
+    "name": "Cameraman",
+    "credit": null,
+    "url": "/trainers/cameraman.png"
+  },
+  {
+    "slug": "cameraman-gen6",
+    "name": "Cameraman Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/cameraman-gen6.png"
+  },
+  {
+    "slug": "cameraman-gen8",
+    "name": "Cameraman Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/cameraman-gen8.png"
+  },
+  {
+    "slug": "camper",
+    "name": "Camper",
+    "credit": null,
+    "url": "/trainers/camper.png"
+  },
+  {
+    "slug": "camper-gen2",
+    "name": "Camper Gen 2",
+    "credit": null,
+    "url": "/trainers/camper-gen2.png"
+  },
+  {
+    "slug": "camper-gen3",
+    "name": "Camper Gen 3",
+    "credit": null,
+    "url": "/trainers/camper-gen3.png"
+  },
+  {
+    "slug": "camper-gen3rs",
+    "name": "Camper Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/camper-gen3rs.png"
+  },
+  {
+    "slug": "camper-gen6",
+    "name": "Camper Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/camper-gen6.png"
+  },
+  {
+    "slug": "canari",
+    "name": "Canari",
+    "credit": "kyledove",
+    "url": "/trainers/canari.png"
+  },
+  {
+    "slug": "candela",
+    "name": "Candela",
+    "credit": "kyledove",
+    "url": "/trainers/candela.png"
+  },
+  {
+    "slug": "candela-casual",
+    "name": "Candela Casual",
+    "credit": "kyledove",
+    "url": "/trainers/candela-casual.png"
+  },
+  {
+    "slug": "candice",
+    "name": "Candice",
+    "credit": null,
+    "url": "/trainers/candice.png"
+  },
+  {
+    "slug": "candice-masters",
+    "name": "Candice Masters",
+    "credit": "kyledove",
+    "url": "/trainers/candice-masters.png"
+  },
+  {
+    "slug": "caraliss",
+    "name": "Caraliss",
+    "credit": "kyledove",
+    "url": "/trainers/caraliss.png"
+  },
+  {
+    "slug": "caretaker",
+    "name": "Caretaker",
+    "credit": "kyledove",
+    "url": "/trainers/caretaker.png"
+  },
+  {
+    "slug": "carmine",
+    "name": "Carmine",
+    "credit": "kyledove",
+    "url": "/trainers/carmine.png"
+  },
+  {
+    "slug": "carmine-festival",
+    "name": "Carmine Festival",
+    "credit": "kyledove",
+    "url": "/trainers/carmine-festival.png"
+  },
+  {
+    "slug": "carmine-masters",
+    "name": "Carmine Masters",
+    "credit": "kyledove",
+    "url": "/trainers/carmine-masters.png"
+  },
+  {
+    "slug": "cedricjuniper",
+    "name": "Cedricjuniper",
+    "credit": "kyledove",
+    "url": "/trainers/cedricjuniper.png"
+  },
+  {
+    "slug": "celio",
+    "name": "Celio",
+    "credit": "kyledove",
+    "url": "/trainers/celio.png"
+  },
+  {
+    "slug": "channeler-gen1",
+    "name": "Channeler Gen 1",
+    "credit": null,
+    "url": "/trainers/channeler-gen1.png"
+  },
+  {
+    "slug": "channeler-gen1rb",
+    "name": "Channeler Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/channeler-gen1rb.png"
+  },
+  {
+    "slug": "channeler-gen3",
+    "name": "Channeler Gen 3",
+    "credit": null,
+    "url": "/trainers/channeler-gen3.png"
+  },
+  {
+    "slug": "channeler-lgpe",
+    "name": "Channeler Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/channeler-lgpe.png"
+  },
+  {
+    "slug": "charm",
+    "name": "Charm",
+    "credit": "ZacWeavile",
+    "url": "/trainers/charm.png"
+  },
+  {
+    "slug": "charon",
+    "name": "Charon",
+    "credit": "kyledove",
+    "url": "/trainers/charon.png"
+  },
+  {
+    "slug": "chase",
+    "name": "Chase",
+    "credit": "Brumirage",
+    "url": "/trainers/chase.png"
+  },
+  {
+    "slug": "chef",
+    "name": "Chef",
+    "credit": "kyledove",
+    "url": "/trainers/chef.png"
+  },
+  {
+    "slug": "cheren",
+    "name": "Cheren",
+    "credit": null,
+    "url": "/trainers/cheren.png"
+  },
+  {
+    "slug": "cheren-gen5bw2",
+    "name": "Cheren Gen 5 Bw 2",
+    "credit": null,
+    "url": "/trainers/cheren-gen5bw2.png"
+  },
+  {
+    "slug": "cheren-masters",
+    "name": "Cheren Masters",
+    "credit": "kyledove",
+    "url": "/trainers/cheren-masters.png"
+  },
+  {
+    "slug": "cheryl",
+    "name": "Cheryl",
+    "credit": null,
+    "url": "/trainers/cheryl.png"
+  },
+  {
+    "slug": "chili",
+    "name": "Chili",
+    "credit": null,
+    "url": "/trainers/chili.png"
+  },
+  {
+    "slug": "choy",
+    "name": "Choy",
+    "credit": "kyledove",
+    "url": "/trainers/choy.png"
+  },
+  {
+    "slug": "christoph",
+    "name": "Christoph",
+    "credit": "kyledove",
+    "url": "/trainers/christoph.png"
+  },
+  {
+    "slug": "chuck",
+    "name": "Chuck",
+    "credit": null,
+    "url": "/trainers/chuck.png"
+  },
+  {
+    "slug": "chuck-gen2",
+    "name": "Chuck Gen 2",
+    "credit": null,
+    "url": "/trainers/chuck-gen2.png"
+  },
+  {
+    "slug": "cilan",
+    "name": "Cilan",
+    "credit": null,
+    "url": "/trainers/cilan.png"
+  },
+  {
+    "slug": "clair",
+    "name": "Clair",
+    "credit": null,
+    "url": "/trainers/clair.png"
+  },
+  {
+    "slug": "clair-gen2",
+    "name": "Clair Gen 2",
+    "credit": null,
+    "url": "/trainers/clair-gen2.png"
+  },
+  {
+    "slug": "clair-masters",
+    "name": "Clair Masters",
+    "credit": "kyledove",
+    "url": "/trainers/clair-masters.png"
+  },
+  {
+    "slug": "clavell-s",
+    "name": "Clavell S",
+    "credit": "kyledove",
+    "url": "/trainers/clavell-s.png"
+  },
+  {
+    "slug": "clay",
+    "name": "Clay",
+    "credit": null,
+    "url": "/trainers/clay.png"
+  },
+  {
+    "slug": "clemont",
+    "name": "Clemont",
+    "credit": null,
+    "url": "/trainers/clemont.png"
+  },
+  {
+    "slug": "clerk",
+    "name": "Clerk",
+    "credit": null,
+    "url": "/trainers/clerk.png"
+  },
+  {
+    "slug": "clerk-boss",
+    "name": "Clerk Boss",
+    "credit": null,
+    "url": "/trainers/clerk-boss.png"
+  },
+  {
+    "slug": "clerk-gen8",
+    "name": "Clerk Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/clerk-gen8.png"
+  },
+  {
+    "slug": "clerk-unite",
+    "name": "Clerk Unite",
+    "credit": "kyledove",
+    "url": "/trainers/clerk-unite.png"
+  },
+  {
+    "slug": "clerkf",
+    "name": "Clerkf",
+    "credit": null,
+    "url": "/trainers/clerkf.png"
+  },
+  {
+    "slug": "clerkf-gen8",
+    "name": "Clerkf Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/clerkf-gen8.png"
+  },
+  {
+    "slug": "cliff",
+    "name": "Cliff",
+    "credit": "kyledove",
+    "url": "/trainers/cliff.png"
+  },
+  {
+    "slug": "clive-v",
+    "name": "Clive V",
+    "credit": "kyledove",
+    "url": "/trainers/clive-v.png"
+  },
+  {
+    "slug": "clover",
+    "name": "Clover",
+    "credit": "kyledove",
+    "url": "/trainers/clover.png"
+  },
+  {
+    "slug": "clown",
+    "name": "Clown",
+    "credit": null,
+    "url": "/trainers/clown.png"
+  },
+  {
+    "slug": "cogita",
+    "name": "Cogita",
+    "credit": "Brumirage",
+    "url": "/trainers/cogita.png"
+  },
+  {
+    "slug": "coin",
+    "name": "Coin",
+    "credit": "ZacWeavile",
+    "url": "/trainers/coin.png"
+  },
+  {
+    "slug": "collector",
+    "name": "Collector",
+    "credit": null,
+    "url": "/trainers/collector.png"
+  },
+  {
+    "slug": "collector-gen3",
+    "name": "Collector Gen 3",
+    "credit": null,
+    "url": "/trainers/collector-gen3.png"
+  },
+  {
+    "slug": "collector-gen6",
+    "name": "Collector Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/collector-gen6.png"
+  },
+  {
+    "slug": "collector-gen7",
+    "name": "Collector Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/collector-gen7.png"
+  },
+  {
+    "slug": "collector-masters",
+    "name": "Collector Masters",
+    "credit": "kyledove",
+    "url": "/trainers/collector-masters.png"
+  },
+  {
+    "slug": "colress",
+    "name": "Colress",
+    "credit": null,
+    "url": "/trainers/colress.png"
+  },
+  {
+    "slug": "colress-gen7",
+    "name": "Colress Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/colress-gen7.png"
+  },
+  {
+    "slug": "colza",
+    "name": "Colza",
+    "credit": "kyledove",
+    "url": "/trainers/colza.png"
+  },
+  {
+    "slug": "concordia",
+    "name": "Concordia",
+    "credit": "kyledove",
+    "url": "/trainers/concordia.png"
+  },
+  {
+    "slug": "cook",
+    "name": "Cook",
+    "credit": "kyledove",
+    "url": "/trainers/cook.png"
+  },
+  {
+    "slug": "cook-gen7",
+    "name": "Cook Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/cook-gen7.png"
+  },
+  {
+    "slug": "cook-gen9",
+    "name": "Cook Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/cook-gen9.png"
+  },
+  {
+    "slug": "corbeau",
+    "name": "Corbeau",
+    "credit": "kyledove",
+    "url": "/trainers/corbeau.png"
+  },
+  {
+    "slug": "courier",
+    "name": "Courier",
+    "credit": "kyledove",
+    "url": "/trainers/courier.png"
+  },
+  {
+    "slug": "courtney",
+    "name": "Courtney",
+    "credit": "ZacWeavile",
+    "url": "/trainers/courtney.png"
+  },
+  {
+    "slug": "courtney-gen3",
+    "name": "Courtney Gen 3",
+    "credit": null,
+    "url": "/trainers/courtney-gen3.png"
+  },
+  {
+    "slug": "cowgirl",
+    "name": "Cowgirl",
+    "credit": null,
+    "url": "/trainers/cowgirl.png"
+  },
+  {
+    "slug": "crasherwake",
+    "name": "Crasherwake",
+    "credit": null,
+    "url": "/trainers/crasherwake.png"
+  },
+  {
+    "slug": "cress",
+    "name": "Cress",
+    "credit": null,
+    "url": "/trainers/cress.png"
+  },
+  {
+    "slug": "crispin",
+    "name": "Crispin",
+    "credit": "kyledove",
+    "url": "/trainers/crispin.png"
+  },
+  {
+    "slug": "crushgirl-gen3",
+    "name": "Crushgirl Gen 3",
+    "credit": null,
+    "url": "/trainers/crushgirl-gen3.png"
+  },
+  {
+    "slug": "crushkin-gen3",
+    "name": "Crushkin Gen 3",
+    "credit": null,
+    "url": "/trainers/crushkin-gen3.png"
+  },
+  {
+    "slug": "cueball-gen1",
+    "name": "Cueball Gen 1",
+    "credit": null,
+    "url": "/trainers/cueball-gen1.png"
+  },
+  {
+    "slug": "cueball-gen1rb",
+    "name": "Cueball Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/cueball-gen1rb.png"
+  },
+  {
+    "slug": "cueball-gen3",
+    "name": "Cueball Gen 3",
+    "credit": null,
+    "url": "/trainers/cueball-gen3.png"
+  },
+  {
+    "slug": "curtis",
+    "name": "Curtis",
+    "credit": "kyledove",
+    "url": "/trainers/curtis.png"
+  },
+  {
+    "slug": "cyclist",
+    "name": "Cyclist",
+    "credit": null,
+    "url": "/trainers/cyclist.png"
+  },
+  {
+    "slug": "cyclist-gen4",
+    "name": "Cyclist Gen 4",
+    "credit": null,
+    "url": "/trainers/cyclist-gen4.png"
+  },
+  {
+    "slug": "cyclistf",
+    "name": "Cyclistf",
+    "credit": null,
+    "url": "/trainers/cyclistf.png"
+  },
+  {
+    "slug": "cyclistf-gen4",
+    "name": "Cyclistf Gen 4",
+    "credit": null,
+    "url": "/trainers/cyclistf-gen4.png"
+  },
+  {
+    "slug": "cyllene",
+    "name": "Cyllene",
+    "credit": "kyledove",
+    "url": "/trainers/cyllene.png"
+  },
+  {
+    "slug": "cynthia",
+    "name": "Cynthia",
+    "credit": null,
+    "url": "/trainers/cynthia.png"
+  },
+  {
+    "slug": "cynthia-anime",
+    "name": "Cynthia Anime",
+    "credit": "kyledove",
+    "url": "/trainers/cynthia-anime.png"
+  },
+  {
+    "slug": "cynthia-anime2",
+    "name": "Cynthia Anime 2",
+    "credit": "kyledove",
+    "url": "/trainers/cynthia-anime2.png"
+  },
+  {
+    "slug": "cynthia-gen4",
+    "name": "Cynthia Gen 4",
+    "credit": null,
+    "url": "/trainers/cynthia-gen4.png"
+  },
+  {
+    "slug": "cynthia-gen7",
+    "name": "Cynthia Gen 7",
+    "credit": "Brumirage",
+    "url": "/trainers/cynthia-gen7.png"
+  },
+  {
+    "slug": "cynthia-masters",
+    "name": "Cynthia Masters",
+    "credit": "Brumirage",
+    "url": "/trainers/cynthia-masters.png"
+  },
+  {
+    "slug": "cynthia-masters2",
+    "name": "Cynthia Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/cynthia-masters2.png"
+  },
+  {
+    "slug": "cynthia-masters3",
+    "name": "Cynthia Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/cynthia-masters3.png"
+  },
+  {
+    "slug": "cynthia-masters4",
+    "name": "Cynthia Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/cynthia-masters4.png"
+  },
+  {
+    "slug": "cynthia-masters5",
+    "name": "Cynthia Masters 5",
+    "credit": "kyledove",
+    "url": "/trainers/cynthia-masters5.png"
+  },
+  {
+    "slug": "cyrano",
+    "name": "Cyrano",
+    "credit": "kyledove",
+    "url": "/trainers/cyrano.png"
+  },
+  {
+    "slug": "cyrus",
+    "name": "Cyrus",
+    "credit": null,
+    "url": "/trainers/cyrus.png"
+  },
+  {
+    "slug": "cyrus-masters",
+    "name": "Cyrus Masters",
+    "credit": "kyledove",
+    "url": "/trainers/cyrus-masters.png"
+  },
+  {
+    "slug": "dagero",
+    "name": "Dagero",
+    "credit": "kyledove",
+    "url": "/trainers/dagero.png"
+  },
+  {
+    "slug": "dahlia",
+    "name": "Dahlia",
+    "credit": null,
+    "url": "/trainers/dahlia.png"
+  },
+  {
+    "slug": "daisy",
+    "name": "Daisy",
+    "credit": "kyledove",
+    "url": "/trainers/daisy.png"
+  },
+  {
+    "slug": "daisy-gen3",
+    "name": "Daisy Gen 3",
+    "credit": null,
+    "url": "/trainers/daisy-gen3.png"
+  },
+  {
+    "slug": "dana",
+    "name": "Dana",
+    "credit": "kyledove",
+    "url": "/trainers/dana.png"
+  },
+  {
+    "slug": "dancer",
+    "name": "Dancer",
+    "credit": null,
+    "url": "/trainers/dancer.png"
+  },
+  {
+    "slug": "dancer-gen7",
+    "name": "Dancer Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/dancer-gen7.png"
+  },
+  {
+    "slug": "dancer-gen8",
+    "name": "Dancer Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/dancer-gen8.png"
+  },
+  {
+    "slug": "darach",
+    "name": "Darach",
+    "credit": null,
+    "url": "/trainers/darach.png"
+  },
+  {
+    "slug": "darach-caitlin",
+    "name": "Darach Caitlin",
+    "credit": null,
+    "url": "/trainers/darach-caitlin.png"
+  },
+  {
+    "slug": "dawn",
+    "name": "Dawn",
+    "credit": null,
+    "url": "/trainers/dawn.png"
+  },
+  {
+    "slug": "dawn-contest",
+    "name": "Dawn Contest",
+    "credit": "kyledove",
+    "url": "/trainers/dawn-contest.png"
+  },
+  {
+    "slug": "dawn-gen4pt",
+    "name": "Dawn Gen 4 Pt",
+    "credit": null,
+    "url": "/trainers/dawn-gen4pt.png"
+  },
+  {
+    "slug": "dawn-masters",
+    "name": "Dawn Masters",
+    "credit": "kyledove",
+    "url": "/trainers/dawn-masters.png"
+  },
+  {
+    "slug": "dawn-masters2",
+    "name": "Dawn Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/dawn-masters2.png"
+  },
+  {
+    "slug": "dawn-masters3",
+    "name": "Dawn Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/dawn-masters3.png"
+  },
+  {
+    "slug": "delinquent",
+    "name": "Delinquent",
+    "credit": "kyledove",
+    "url": "/trainers/delinquent.png"
+  },
+  {
+    "slug": "delinquent-gen9",
+    "name": "Delinquent Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/delinquent-gen9.png"
+  },
+  {
+    "slug": "delinquentf2-gen9",
+    "name": "Delinquentf 2 Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/delinquentf2-gen9.png"
+  },
+  {
+    "slug": "delinquentf-gen9",
+    "name": "Delinquentf Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/delinquentf-gen9.png"
+  },
+  {
+    "slug": "dendra",
+    "name": "Dendra",
+    "credit": "kyledove",
+    "url": "/trainers/dendra.png"
+  },
+  {
+    "slug": "depotagent",
+    "name": "Depotagent",
+    "credit": null,
+    "url": "/trainers/depotagent.png"
+  },
+  {
+    "slug": "dexio",
+    "name": "Dexio",
+    "credit": "Beliot419",
+    "url": "/trainers/dexio.png"
+  },
+  {
+    "slug": "dexio-gen6",
+    "name": "Dexio Gen 6",
+    "credit": "ZacWeavile",
+    "url": "/trainers/dexio-gen6.png"
+  },
+  {
+    "slug": "diamondclanmember",
+    "name": "Diamondclanmember",
+    "credit": "kyledove",
+    "url": "/trainers/diamondclanmember.png"
+  },
+  {
+    "slug": "diantha",
+    "name": "Diantha",
+    "credit": "Brumirage",
+    "url": "/trainers/diantha.png"
+  },
+  {
+    "slug": "diantha-masters",
+    "name": "Diantha Masters",
+    "credit": "kyledove",
+    "url": "/trainers/diantha-masters.png"
+  },
+  {
+    "slug": "diantha-masters2",
+    "name": "Diantha Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/diantha-masters2.png"
+  },
+  {
+    "slug": "doctor",
+    "name": "Doctor",
+    "credit": null,
+    "url": "/trainers/doctor.png"
+  },
+  {
+    "slug": "doctor-gen8",
+    "name": "Doctor Gen 8",
+    "credit": "Brumirage",
+    "url": "/trainers/doctor-gen8.png"
+  },
+  {
+    "slug": "doctorf-gen8",
+    "name": "Doctorf Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/doctorf-gen8.png"
+  },
+  {
+    "slug": "doubleteam",
+    "name": "Doubleteam",
+    "credit": null,
+    "url": "/trainers/doubleteam.png"
+  },
+  {
+    "slug": "dragontamer",
+    "name": "Dragontamer",
+    "credit": null,
+    "url": "/trainers/dragontamer.png"
+  },
+  {
+    "slug": "dragontamer-gen3",
+    "name": "Dragontamer Gen 3",
+    "credit": null,
+    "url": "/trainers/dragontamer-gen3.png"
+  },
+  {
+    "slug": "dragontamer-gen6",
+    "name": "Dragontamer Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/dragontamer-gen6.png"
+  },
+  {
+    "slug": "dragontamer-gen9",
+    "name": "Dragontamer Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/dragontamer-gen9.png"
+  },
+  {
+    "slug": "drake-gen3",
+    "name": "Drake Gen 3",
+    "credit": null,
+    "url": "/trainers/drake-gen3.png"
+  },
+  {
+    "slug": "drasna",
+    "name": "Drasna",
+    "credit": "Gnomowladny",
+    "url": "/trainers/drasna.png"
+  },
+  {
+    "slug": "drayden",
+    "name": "Drayden",
+    "credit": null,
+    "url": "/trainers/drayden.png"
+  },
+  {
+    "slug": "drayton",
+    "name": "Drayton",
+    "credit": "kyledove",
+    "url": "/trainers/drayton.png"
+  },
+  {
+    "slug": "dulse",
+    "name": "Dulse",
+    "credit": "ZacWeavile",
+    "url": "/trainers/dulse.png"
+  },
+  {
+    "slug": "elaine",
+    "name": "Elaine",
+    "credit": "Brumirage",
+    "url": "/trainers/elaine.png"
+  },
+  {
+    "slug": "elesa",
+    "name": "Elesa",
+    "credit": null,
+    "url": "/trainers/elesa.png"
+  },
+  {
+    "slug": "elesa-gen5bw2",
+    "name": "Elesa Gen 5 Bw 2",
+    "credit": null,
+    "url": "/trainers/elesa-gen5bw2.png"
+  },
+  {
+    "slug": "elesa-masters",
+    "name": "Elesa Masters",
+    "credit": "kyledove",
+    "url": "/trainers/elesa-masters.png"
+  },
+  {
+    "slug": "elesa-masters2",
+    "name": "Elesa Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/elesa-masters2.png"
+  },
+  {
+    "slug": "elesa-masters3",
+    "name": "Elesa Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/elesa-masters3.png"
+  },
+  {
+    "slug": "elio",
+    "name": "Elio",
+    "credit": "Beliot419",
+    "url": "/trainers/elio.png"
+  },
+  {
+    "slug": "elio-masters",
+    "name": "Elio Masters",
+    "credit": "kyledove",
+    "url": "/trainers/elio-masters.png"
+  },
+  {
+    "slug": "elio-usum",
+    "name": "Elio Usum",
+    "credit": "ZacWeavile",
+    "url": "/trainers/elio-usum.png"
+  },
+  {
+    "slug": "elm",
+    "name": "Elm",
+    "credit": "kyledove",
+    "url": "/trainers/elm.png"
+  },
+  {
+    "slug": "emma",
+    "name": "Emma",
+    "credit": "ZacWeavile",
+    "url": "/trainers/emma.png"
+  },
+  {
+    "slug": "emma-lza",
+    "name": "Emma Lza",
+    "credit": "Horo",
+    "url": "/trainers/emma-lza.png"
+  },
+  {
+    "slug": "emmet",
+    "name": "Emmet",
+    "credit": null,
+    "url": "/trainers/emmet.png"
+  },
+  {
+    "slug": "emmet-masters",
+    "name": "Emmet Masters",
+    "credit": "kyledove",
+    "url": "/trainers/emmet-masters.png"
+  },
+  {
+    "slug": "engineer-gen1",
+    "name": "Engineer Gen 1",
+    "credit": null,
+    "url": "/trainers/engineer-gen1.png"
+  },
+  {
+    "slug": "engineer-gen1rb",
+    "name": "Engineer Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/engineer-gen1rb.png"
+  },
+  {
+    "slug": "engineer-gen3",
+    "name": "Engineer Gen 3",
+    "credit": null,
+    "url": "/trainers/engineer-gen3.png"
+  },
+  {
+    "slug": "erbie-unite",
+    "name": "Erbie Unite",
+    "credit": "kyledove",
+    "url": "/trainers/erbie-unite.png"
+  },
+  {
+    "slug": "eri",
+    "name": "Eri",
+    "credit": "ZacWeavile",
+    "url": "/trainers/eri.png"
+  },
+  {
+    "slug": "erika",
+    "name": "Erika",
+    "credit": null,
+    "url": "/trainers/erika.png"
+  },
+  {
+    "slug": "erika-gen1",
+    "name": "Erika Gen 1",
+    "credit": null,
+    "url": "/trainers/erika-gen1.png"
+  },
+  {
+    "slug": "erika-gen1rb",
+    "name": "Erika Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/erika-gen1rb.png"
+  },
+  {
+    "slug": "erika-gen2",
+    "name": "Erika Gen 2",
+    "credit": null,
+    "url": "/trainers/erika-gen2.png"
+  },
+  {
+    "slug": "erika-gen3",
+    "name": "Erika Gen 3",
+    "credit": null,
+    "url": "/trainers/erika-gen3.png"
+  },
+  {
+    "slug": "erika-lgpe",
+    "name": "Erika Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/erika-lgpe.png"
+  },
+  {
+    "slug": "erika-masters",
+    "name": "Erika Masters",
+    "credit": "kyledove",
+    "url": "/trainers/erika-masters.png"
+  },
+  {
+    "slug": "erika-masters2",
+    "name": "Erika Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/erika-masters2.png"
+  },
+  {
+    "slug": "erika-masters3",
+    "name": "Erika Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/erika-masters3.png"
+  },
+  {
+    "slug": "essentia",
+    "name": "Essentia",
+    "credit": "ZacWeavile",
+    "url": "/trainers/essentia.png"
+  },
+  {
+    "slug": "ethan",
+    "name": "Ethan",
+    "credit": null,
+    "url": "/trainers/ethan.png"
+  },
+  {
+    "slug": "ethan-gen2",
+    "name": "Ethan Gen 2",
+    "credit": null,
+    "url": "/trainers/ethan-gen2.png"
+  },
+  {
+    "slug": "ethan-gen2c",
+    "name": "Ethan Gen 2 C",
+    "credit": null,
+    "url": "/trainers/ethan-gen2c.png"
+  },
+  {
+    "slug": "ethan-masters",
+    "name": "Ethan Masters",
+    "credit": "kyledove",
+    "url": "/trainers/ethan-masters.png"
+  },
+  {
+    "slug": "ethan-pokeathlon",
+    "name": "Ethan Pokeathlon",
+    "credit": null,
+    "url": "/trainers/ethan-pokeathlon.png"
+  },
+  {
+    "slug": "eusine",
+    "name": "Eusine",
+    "credit": null,
+    "url": "/trainers/eusine.png"
+  },
+  {
+    "slug": "eusine-gen2",
+    "name": "Eusine Gen 2",
+    "credit": null,
+    "url": "/trainers/eusine-gen2.png"
+  },
+  {
+    "slug": "evelyn",
+    "name": "Evelyn",
+    "credit": "Gnomowladny",
+    "url": "/trainers/evelyn.png"
+  },
+  {
+    "slug": "expert-gen3",
+    "name": "Expert Gen 3",
+    "credit": null,
+    "url": "/trainers/expert-gen3.png"
+  },
+  {
+    "slug": "expert-gen6",
+    "name": "Expert Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/expert-gen6.png"
+  },
+  {
+    "slug": "expertf-gen3",
+    "name": "Expertf Gen 3",
+    "credit": null,
+    "url": "/trainers/expertf-gen3.png"
+  },
+  {
+    "slug": "expertf-gen6",
+    "name": "Expertf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/expertf-gen6.png"
+  },
+  {
+    "slug": "faba",
+    "name": "Faba",
+    "credit": "Beliot419",
+    "url": "/trainers/faba.png"
+  },
+  {
+    "slug": "fairytalegirl",
+    "name": "Fairytalegirl",
+    "credit": "kyledove",
+    "url": "/trainers/fairytalegirl.png"
+  },
+  {
+    "slug": "falkner",
+    "name": "Falkner",
+    "credit": null,
+    "url": "/trainers/falkner.png"
+  },
+  {
+    "slug": "falkner-gen2",
+    "name": "Falkner Gen 2",
+    "credit": null,
+    "url": "/trainers/falkner-gen2.png"
+  },
+  {
+    "slug": "fantina",
+    "name": "Fantina",
+    "credit": null,
+    "url": "/trainers/fantina.png"
+  },
+  {
+    "slug": "fennel",
+    "name": "Fennel",
+    "credit": "kyledove",
+    "url": "/trainers/fennel.png"
+  },
+  {
+    "slug": "firebreather",
+    "name": "Firebreather",
+    "credit": null,
+    "url": "/trainers/firebreather.png"
+  },
+  {
+    "slug": "firebreather-gen2",
+    "name": "Firebreather Gen 2",
+    "credit": null,
+    "url": "/trainers/firebreather-gen2.png"
+  },
+  {
+    "slug": "firefighter",
+    "name": "Firefighter",
+    "credit": "kyledove",
+    "url": "/trainers/firefighter.png"
+  },
+  {
+    "slug": "fisher-gen8",
+    "name": "Fisher Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/fisher-gen8.png"
+  },
+  {
+    "slug": "fisherman",
+    "name": "Fisherman",
+    "credit": null,
+    "url": "/trainers/fisherman.png"
+  },
+  {
+    "slug": "fisherman-gen1",
+    "name": "Fisherman Gen 1",
+    "credit": null,
+    "url": "/trainers/fisherman-gen1.png"
+  },
+  {
+    "slug": "fisherman-gen1rb",
+    "name": "Fisherman Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/fisherman-gen1rb.png"
+  },
+  {
+    "slug": "fisherman-gen2jp",
+    "name": "Fisherman Gen 2 Jp",
+    "credit": null,
+    "url": "/trainers/fisherman-gen2jp.png"
+  },
+  {
+    "slug": "fisherman-gen3",
+    "name": "Fisherman Gen 3",
+    "credit": null,
+    "url": "/trainers/fisherman-gen3.png"
+  },
+  {
+    "slug": "fisherman-gen3rs",
+    "name": "Fisherman Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/fisherman-gen3rs.png"
+  },
+  {
+    "slug": "fisherman-gen4",
+    "name": "Fisherman Gen 4",
+    "credit": null,
+    "url": "/trainers/fisherman-gen4.png"
+  },
+  {
+    "slug": "fisherman-gen6",
+    "name": "Fisherman Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/fisherman-gen6.png"
+  },
+  {
+    "slug": "fisherman-gen6xy",
+    "name": "Fisherman Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/fisherman-gen6xy.png"
+  },
+  {
+    "slug": "fisherman-gen7",
+    "name": "Fisherman Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/fisherman-gen7.png"
+  },
+  {
+    "slug": "flannery",
+    "name": "Flannery",
+    "credit": null,
+    "url": "/trainers/flannery.png"
+  },
+  {
+    "slug": "flannery-gen3",
+    "name": "Flannery Gen 3",
+    "credit": null,
+    "url": "/trainers/flannery-gen3.png"
+  },
+  {
+    "slug": "flannery-gen6",
+    "name": "Flannery Gen 6",
+    "credit": "ZacWeavile",
+    "url": "/trainers/flannery-gen6.png"
+  },
+  {
+    "slug": "flaregrunt",
+    "name": "Flaregrunt",
+    "credit": "kyledove",
+    "url": "/trainers/flaregrunt.png"
+  },
+  {
+    "slug": "flaregruntf",
+    "name": "Flaregruntf",
+    "credit": "kyledove",
+    "url": "/trainers/flaregruntf.png"
+  },
+  {
+    "slug": "flint",
+    "name": "Flint",
+    "credit": null,
+    "url": "/trainers/flint.png"
+  },
+  {
+    "slug": "florian-bb",
+    "name": "Florian Bb",
+    "credit": "Horo",
+    "url": "/trainers/florian-bb.png"
+  },
+  {
+    "slug": "florian-festival",
+    "name": "Florian Festival",
+    "credit": "kyledove",
+    "url": "/trainers/florian-festival.png"
+  },
+  {
+    "slug": "florian-masters",
+    "name": "Florian Masters",
+    "credit": "kyledove",
+    "url": "/trainers/florian-masters.png"
+  },
+  {
+    "slug": "florian-s",
+    "name": "Florian S",
+    "credit": "kyledove",
+    "url": "/trainers/florian-s.png"
+  },
+  {
+    "slug": "freediver",
+    "name": "Freediver",
+    "credit": "kyledove",
+    "url": "/trainers/freediver.png"
+  },
+  {
+    "slug": "furisodegirl-black",
+    "name": "Furisodegirl Black",
+    "credit": "Gnomowladny",
+    "url": "/trainers/furisodegirl-black.png"
+  },
+  {
+    "slug": "furisodegirl-blue",
+    "name": "Furisodegirl Blue",
+    "credit": "kyledove",
+    "url": "/trainers/furisodegirl-blue.png"
+  },
+  {
+    "slug": "furisodegirl-pink",
+    "name": "Furisodegirl Pink",
+    "credit": "Gnomowladny",
+    "url": "/trainers/furisodegirl-pink.png"
+  },
+  {
+    "slug": "furisodegirl-white",
+    "name": "Furisodegirl White",
+    "credit": "kyledove",
+    "url": "/trainers/furisodegirl-white.png"
+  },
+  {
+    "slug": "gaeric",
+    "name": "Gaeric",
+    "credit": "kyledove",
+    "url": "/trainers/gaeric.png"
+  },
+  {
+    "slug": "galacticgrunt",
+    "name": "Galacticgrunt",
+    "credit": null,
+    "url": "/trainers/galacticgrunt.png"
+  },
+  {
+    "slug": "galacticgruntf",
+    "name": "Galacticgruntf",
+    "credit": null,
+    "url": "/trainers/galacticgruntf.png"
+  },
+  {
+    "slug": "gambler",
+    "name": "Gambler",
+    "credit": null,
+    "url": "/trainers/gambler.png"
+  },
+  {
+    "slug": "gambler-gen1",
+    "name": "Gambler Gen 1",
+    "credit": null,
+    "url": "/trainers/gambler-gen1.png"
+  },
+  {
+    "slug": "gambler-gen1rb",
+    "name": "Gambler Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/gambler-gen1rb.png"
+  },
+  {
+    "slug": "gamer-gen3",
+    "name": "Gamer Gen 3",
+    "credit": null,
+    "url": "/trainers/gamer-gen3.png"
+  },
+  {
+    "slug": "garcon",
+    "name": "Garcon",
+    "credit": "kyledove",
+    "url": "/trainers/garcon.png"
+  },
+  {
+    "slug": "gardener",
+    "name": "Gardener",
+    "credit": "kyledove",
+    "url": "/trainers/gardener.png"
+  },
+  {
+    "slug": "gardenia",
+    "name": "Gardenia",
+    "credit": null,
+    "url": "/trainers/gardenia.png"
+  },
+  {
+    "slug": "gardenia-masters",
+    "name": "Gardenia Masters",
+    "credit": "kyledove",
+    "url": "/trainers/gardenia-masters.png"
+  },
+  {
+    "slug": "geeta",
+    "name": "Geeta",
+    "credit": "kyledove",
+    "url": "/trainers/geeta.png"
+  },
+  {
+    "slug": "gentleman",
+    "name": "Gentleman",
+    "credit": null,
+    "url": "/trainers/gentleman.png"
+  },
+  {
+    "slug": "gentleman-gen1",
+    "name": "Gentleman Gen 1",
+    "credit": null,
+    "url": "/trainers/gentleman-gen1.png"
+  },
+  {
+    "slug": "gentleman-gen1rb",
+    "name": "Gentleman Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/gentleman-gen1rb.png"
+  },
+  {
+    "slug": "gentleman-gen2",
+    "name": "Gentleman Gen 2",
+    "credit": null,
+    "url": "/trainers/gentleman-gen2.png"
+  },
+  {
+    "slug": "gentleman-gen3",
+    "name": "Gentleman Gen 3",
+    "credit": null,
+    "url": "/trainers/gentleman-gen3.png"
+  },
+  {
+    "slug": "gentleman-gen3rs",
+    "name": "Gentleman Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/gentleman-gen3rs.png"
+  },
+  {
+    "slug": "gentleman-gen4",
+    "name": "Gentleman Gen 4",
+    "credit": null,
+    "url": "/trainers/gentleman-gen4.png"
+  },
+  {
+    "slug": "gentleman-gen4dp",
+    "name": "Gentleman Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/gentleman-gen4dp.png"
+  },
+  {
+    "slug": "gentleman-gen6",
+    "name": "Gentleman Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/gentleman-gen6.png"
+  },
+  {
+    "slug": "gentleman-gen6xy",
+    "name": "Gentleman Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/gentleman-gen6xy.png"
+  },
+  {
+    "slug": "gentleman-gen7",
+    "name": "Gentleman Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/gentleman-gen7.png"
+  },
+  {
+    "slug": "gentleman-gen8",
+    "name": "Gentleman Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/gentleman-gen8.png"
+  },
+  {
+    "slug": "gentleman-lgpe",
+    "name": "Gentleman Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/gentleman-lgpe.png"
+  },
+  {
+    "slug": "ghetsis",
+    "name": "Ghetsis",
+    "credit": null,
+    "url": "/trainers/ghetsis.png"
+  },
+  {
+    "slug": "ghetsis-gen5bw",
+    "name": "Ghetsis Gen 5 Bw",
+    "credit": null,
+    "url": "/trainers/ghetsis-gen5bw.png"
+  },
+  {
+    "slug": "giacomo",
+    "name": "Giacomo",
+    "credit": "ZacWeavile",
+    "url": "/trainers/giacomo.png"
+  },
+  {
+    "slug": "ginchiyo-conquest",
+    "name": "Ginchiyo Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/ginchiyo-conquest.png"
+  },
+  {
+    "slug": "ginter",
+    "name": "Ginter",
+    "credit": "kyledove",
+    "url": "/trainers/ginter.png"
+  },
+  {
+    "slug": "giovanni",
+    "name": "Giovanni",
+    "credit": null,
+    "url": "/trainers/giovanni.png"
+  },
+  {
+    "slug": "giovanni-gen1",
+    "name": "Giovanni Gen 1",
+    "credit": null,
+    "url": "/trainers/giovanni-gen1.png"
+  },
+  {
+    "slug": "giovanni-gen1rb",
+    "name": "Giovanni Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/giovanni-gen1rb.png"
+  },
+  {
+    "slug": "giovanni-gen3",
+    "name": "Giovanni Gen 3",
+    "credit": null,
+    "url": "/trainers/giovanni-gen3.png"
+  },
+  {
+    "slug": "giovanni-lgpe",
+    "name": "Giovanni Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/giovanni-lgpe.png"
+  },
+  {
+    "slug": "giovanni-masters",
+    "name": "Giovanni Masters",
+    "credit": "kyledove",
+    "url": "/trainers/giovanni-masters.png"
+  },
+  {
+    "slug": "giovanni-masters2",
+    "name": "Giovanni Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/giovanni-masters2.png"
+  },
+  {
+    "slug": "glacia",
+    "name": "Glacia",
+    "credit": "Grapo",
+    "url": "/trainers/glacia.png"
+  },
+  {
+    "slug": "glacia-gen3",
+    "name": "Glacia Gen 3",
+    "credit": null,
+    "url": "/trainers/glacia-gen3.png"
+  },
+  {
+    "slug": "gladion",
+    "name": "Gladion",
+    "credit": "Beliot419",
+    "url": "/trainers/gladion.png"
+  },
+  {
+    "slug": "gladion-masters",
+    "name": "Gladion Masters",
+    "credit": "kyledove",
+    "url": "/trainers/gladion-masters.png"
+  },
+  {
+    "slug": "gladion-masters2",
+    "name": "Gladion Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/gladion-masters2.png"
+  },
+  {
+    "slug": "gladion-stance",
+    "name": "Gladion Stance",
+    "credit": "Beliot419",
+    "url": "/trainers/gladion-stance.png"
+  },
+  {
+    "slug": "gloria",
+    "name": "Gloria",
+    "credit": "Brumirage",
+    "url": "/trainers/gloria.png"
+  },
+  {
+    "slug": "gloria-dojo",
+    "name": "Gloria Dojo",
+    "credit": "ZacWeavile",
+    "url": "/trainers/gloria-dojo.png"
+  },
+  {
+    "slug": "gloria-league",
+    "name": "Gloria League",
+    "credit": "kyledove",
+    "url": "/trainers/gloria-league.png"
+  },
+  {
+    "slug": "gloria-masters",
+    "name": "Gloria Masters",
+    "credit": "kyledove",
+    "url": "/trainers/gloria-masters.png"
+  },
+  {
+    "slug": "gloria-masters2",
+    "name": "Gloria Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/gloria-masters2.png"
+  },
+  {
+    "slug": "gloria-tundra",
+    "name": "Gloria Tundra",
+    "credit": "kyledove",
+    "url": "/trainers/gloria-tundra.png"
+  },
+  {
+    "slug": "golfer",
+    "name": "Golfer",
+    "credit": "kyledove",
+    "url": "/trainers/golfer.png"
+  },
+  {
+    "slug": "gordie",
+    "name": "Gordie",
+    "credit": "Brumirage",
+    "url": "/trainers/gordie.png"
+  },
+  {
+    "slug": "grace",
+    "name": "Grace",
+    "credit": "kyledove",
+    "url": "/trainers/grace.png"
+  },
+  {
+    "slug": "grant",
+    "name": "Grant",
+    "credit": "kyledove",
+    "url": "/trainers/grant.png"
+  },
+  {
+    "slug": "green",
+    "name": "Green",
+    "credit": "ZacWeavile",
+    "url": "/trainers/green.png"
+  },
+  {
+    "slug": "greta",
+    "name": "Greta",
+    "credit": "kyledove",
+    "url": "/trainers/greta.png"
+  },
+  {
+    "slug": "greta-gen3",
+    "name": "Greta Gen 3",
+    "credit": null,
+    "url": "/trainers/greta-gen3.png"
+  },
+  {
+    "slug": "grimsley",
+    "name": "Grimsley",
+    "credit": null,
+    "url": "/trainers/grimsley.png"
+  },
+  {
+    "slug": "grimsley-gen7",
+    "name": "Grimsley Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/grimsley-gen7.png"
+  },
+  {
+    "slug": "grimsley-masters",
+    "name": "Grimsley Masters",
+    "credit": "kyledove",
+    "url": "/trainers/grimsley-masters.png"
+  },
+  {
+    "slug": "grisham",
+    "name": "Grisham",
+    "credit": "kyledove",
+    "url": "/trainers/grisham.png"
+  },
+  {
+    "slug": "grusha",
+    "name": "Grusha",
+    "credit": "ZacWeavile",
+    "url": "/trainers/grusha.png"
+  },
+  {
+    "slug": "guitarist",
+    "name": "Guitarist",
+    "credit": null,
+    "url": "/trainers/guitarist.png"
+  },
+  {
+    "slug": "guitarist-gen2",
+    "name": "Guitarist Gen 2",
+    "credit": null,
+    "url": "/trainers/guitarist-gen2.png"
+  },
+  {
+    "slug": "guitarist-gen3",
+    "name": "Guitarist Gen 3",
+    "credit": null,
+    "url": "/trainers/guitarist-gen3.png"
+  },
+  {
+    "slug": "guitarist-gen4",
+    "name": "Guitarist Gen 4",
+    "credit": null,
+    "url": "/trainers/guitarist-gen4.png"
+  },
+  {
+    "slug": "guitarist-gen6",
+    "name": "Guitarist Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/guitarist-gen6.png"
+  },
+  {
+    "slug": "gurkinn",
+    "name": "Gurkinn",
+    "credit": "kyledove",
+    "url": "/trainers/gurkinn.png"
+  },
+  {
+    "slug": "guzma",
+    "name": "Guzma",
+    "credit": "Gnomowladny",
+    "url": "/trainers/guzma.png"
+  },
+  {
+    "slug": "guzma-masters",
+    "name": "Guzma Masters",
+    "credit": "kyledove",
+    "url": "/trainers/guzma-masters.png"
+  },
+  {
+    "slug": "gwynn",
+    "name": "Gwynn",
+    "credit": "kyledove",
+    "url": "/trainers/gwynn.png"
+  },
+  {
+    "slug": "hala",
+    "name": "Hala",
+    "credit": "Gnomowladny",
+    "url": "/trainers/hala.png"
+  },
+  {
+    "slug": "hanbei-conquest",
+    "name": "Hanbei Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/hanbei-conquest.png"
+  },
+  {
+    "slug": "hapu",
+    "name": "Hapu",
+    "credit": "Beliot419",
+    "url": "/trainers/hapu.png"
+  },
+  {
+    "slug": "harlequin",
+    "name": "Harlequin",
+    "credit": null,
+    "url": "/trainers/harlequin.png"
+  },
+  {
+    "slug": "harmony",
+    "name": "Harmony",
+    "credit": "kyledove",
+    "url": "/trainers/harmony.png"
+  },
+  {
+    "slug": "hassel",
+    "name": "Hassel",
+    "credit": "kyledove",
+    "url": "/trainers/hassel.png"
+  },
+  {
+    "slug": "hau",
+    "name": "Hau",
+    "credit": "Beliot419",
+    "url": "/trainers/hau.png"
+  },
+  {
+    "slug": "hau-masters",
+    "name": "Hau Masters",
+    "credit": "kyledove",
+    "url": "/trainers/hau-masters.png"
+  },
+  {
+    "slug": "hau-stance",
+    "name": "Hau Stance",
+    "credit": "Beliot419",
+    "url": "/trainers/hau-stance.png"
+  },
+  {
+    "slug": "hayley",
+    "name": "Hayley",
+    "credit": "kyledove",
+    "url": "/trainers/hayley.png"
+  },
+  {
+    "slug": "heath",
+    "name": "Heath",
+    "credit": "kyledove",
+    "url": "/trainers/heath.png"
+  },
+  {
+    "slug": "hero2-conquest",
+    "name": "Hero 2 Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/hero2-conquest.png"
+  },
+  {
+    "slug": "hero-conquest",
+    "name": "Hero Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/hero-conquest.png"
+  },
+  {
+    "slug": "heroine2-conquest",
+    "name": "Heroine 2 Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/heroine2-conquest.png"
+  },
+  {
+    "slug": "heroine-conquest",
+    "name": "Heroine Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/heroine-conquest.png"
+  },
+  {
+    "slug": "hexmaniac-gen3",
+    "name": "Hexmaniac Gen 3",
+    "credit": null,
+    "url": "/trainers/hexmaniac-gen3.png"
+  },
+  {
+    "slug": "hexmaniac-gen3jp",
+    "name": "Hexmaniac Gen 3 Jp",
+    "credit": null,
+    "url": "/trainers/hexmaniac-gen3jp.png"
+  },
+  {
+    "slug": "hexmaniac-gen6",
+    "name": "Hexmaniac Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/hexmaniac-gen6.png"
+  },
+  {
+    "slug": "hiker",
+    "name": "Hiker",
+    "credit": null,
+    "url": "/trainers/hiker.png"
+  },
+  {
+    "slug": "hiker-gen1",
+    "name": "Hiker Gen 1",
+    "credit": null,
+    "url": "/trainers/hiker-gen1.png"
+  },
+  {
+    "slug": "hiker-gen1rb",
+    "name": "Hiker Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/hiker-gen1rb.png"
+  },
+  {
+    "slug": "hiker-gen2",
+    "name": "Hiker Gen 2",
+    "credit": null,
+    "url": "/trainers/hiker-gen2.png"
+  },
+  {
+    "slug": "hiker-gen3",
+    "name": "Hiker Gen 3",
+    "credit": null,
+    "url": "/trainers/hiker-gen3.png"
+  },
+  {
+    "slug": "hiker-gen3rs",
+    "name": "Hiker Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/hiker-gen3rs.png"
+  },
+  {
+    "slug": "hiker-gen4",
+    "name": "Hiker Gen 4",
+    "credit": null,
+    "url": "/trainers/hiker-gen4.png"
+  },
+  {
+    "slug": "hiker-gen6",
+    "name": "Hiker Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/hiker-gen6.png"
+  },
+  {
+    "slug": "hiker-gen7",
+    "name": "Hiker Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/hiker-gen7.png"
+  },
+  {
+    "slug": "hiker-gen8",
+    "name": "Hiker Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/hiker-gen8.png"
+  },
+  {
+    "slug": "hiker-gen9",
+    "name": "Hiker Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/hiker-gen9.png"
+  },
+  {
+    "slug": "hilbert",
+    "name": "Hilbert",
+    "credit": null,
+    "url": "/trainers/hilbert.png"
+  },
+  {
+    "slug": "hilbert-masters",
+    "name": "Hilbert Masters",
+    "credit": "kyledove",
+    "url": "/trainers/hilbert-masters.png"
+  },
+  {
+    "slug": "hilbert-masters2",
+    "name": "Hilbert Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/hilbert-masters2.png"
+  },
+  {
+    "slug": "hilbert-masters3",
+    "name": "Hilbert Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/hilbert-masters3.png"
+  },
+  {
+    "slug": "hilbert-wonderlauncher",
+    "name": "Hilbert Wonderlauncher",
+    "credit": null,
+    "url": "/trainers/hilbert-wonderlauncher.png"
+  },
+  {
+    "slug": "hilda",
+    "name": "Hilda",
+    "credit": null,
+    "url": "/trainers/hilda.png"
+  },
+  {
+    "slug": "hilda-masters",
+    "name": "Hilda Masters",
+    "credit": "kyledove",
+    "url": "/trainers/hilda-masters.png"
+  },
+  {
+    "slug": "hilda-masters2",
+    "name": "Hilda Masters 2",
+    "credit": "Brumirage",
+    "url": "/trainers/hilda-masters2.png"
+  },
+  {
+    "slug": "hilda-masters3",
+    "name": "Hilda Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/hilda-masters3.png"
+  },
+  {
+    "slug": "hilda-masters4",
+    "name": "Hilda Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/hilda-masters4.png"
+  },
+  {
+    "slug": "hilda-wonderlauncher",
+    "name": "Hilda Wonderlauncher",
+    "credit": null,
+    "url": "/trainers/hilda-wonderlauncher.png"
+  },
+  {
+    "slug": "hooligans",
+    "name": "Hooligans",
+    "credit": null,
+    "url": "/trainers/hooligans.png"
+  },
+  {
+    "slug": "hoopster",
+    "name": "Hoopster",
+    "credit": null,
+    "url": "/trainers/hoopster.png"
+  },
+  {
+    "slug": "hop",
+    "name": "Hop",
+    "credit": "Brumirage",
+    "url": "/trainers/hop.png"
+  },
+  {
+    "slug": "hop-masters",
+    "name": "Hop Masters",
+    "credit": "kyledove",
+    "url": "/trainers/hop-masters.png"
+  },
+  {
+    "slug": "hugh",
+    "name": "Hugh",
+    "credit": null,
+    "url": "/trainers/hugh.png"
+  },
+  {
+    "slug": "hugh-masters",
+    "name": "Hugh Masters",
+    "credit": "kyledove",
+    "url": "/trainers/hugh-masters.png"
+  },
+  {
+    "slug": "hyde",
+    "name": "Hyde",
+    "credit": "kyledove",
+    "url": "/trainers/hyde.png"
+  },
+  {
+    "slug": "idol",
+    "name": "Idol",
+    "credit": null,
+    "url": "/trainers/idol.png"
+  },
+  {
+    "slug": "ilima",
+    "name": "Ilima",
+    "credit": "Beliot419",
+    "url": "/trainers/ilima.png"
+  },
+  {
+    "slug": "infielder",
+    "name": "Infielder",
+    "credit": null,
+    "url": "/trainers/infielder.png"
+  },
+  {
+    "slug": "ingo",
+    "name": "Ingo",
+    "credit": null,
+    "url": "/trainers/ingo.png"
+  },
+  {
+    "slug": "ingo-hisui",
+    "name": "Ingo Hisui",
+    "credit": "kyledove",
+    "url": "/trainers/ingo-hisui.png"
+  },
+  {
+    "slug": "ingo-masters",
+    "name": "Ingo Masters",
+    "credit": "kyledove",
+    "url": "/trainers/ingo-masters.png"
+  },
+  {
+    "slug": "interviewers",
+    "name": "Interviewers",
+    "credit": null,
+    "url": "/trainers/interviewers.png"
+  },
+  {
+    "slug": "interviewers-gen3",
+    "name": "Interviewers Gen 3",
+    "credit": null,
+    "url": "/trainers/interviewers-gen3.png"
+  },
+  {
+    "slug": "interviewers-gen6",
+    "name": "Interviewers Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/interviewers-gen6.png"
+  },
+  {
+    "slug": "iono",
+    "name": "Iono",
+    "credit": "kyledove",
+    "url": "/trainers/iono.png"
+  },
+  {
+    "slug": "iono-masters",
+    "name": "Iono Masters",
+    "credit": "kyledove",
+    "url": "/trainers/iono-masters.png"
+  },
+  {
+    "slug": "iono-masters2",
+    "name": "Iono Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/iono-masters2.png"
+  },
+  {
+    "slug": "irida",
+    "name": "Irida",
+    "credit": "Brumirage",
+    "url": "/trainers/irida.png"
+  },
+  {
+    "slug": "irida-masters",
+    "name": "Irida Masters",
+    "credit": "kyledove",
+    "url": "/trainers/irida-masters.png"
+  },
+  {
+    "slug": "irida-masters2",
+    "name": "Irida Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/irida-masters2.png"
+  },
+  {
+    "slug": "iris",
+    "name": "Iris",
+    "credit": null,
+    "url": "/trainers/iris.png"
+  },
+  {
+    "slug": "iris-gen5bw2",
+    "name": "Iris Gen 5 Bw 2",
+    "credit": null,
+    "url": "/trainers/iris-gen5bw2.png"
+  },
+  {
+    "slug": "iris-masters",
+    "name": "Iris Masters",
+    "credit": "kyledove",
+    "url": "/trainers/iris-masters.png"
+  },
+  {
+    "slug": "iris-masters2",
+    "name": "Iris Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/iris-masters2.png"
+  },
+  {
+    "slug": "iscan",
+    "name": "Iscan",
+    "credit": "kyledove",
+    "url": "/trainers/iscan.png"
+  },
+  {
+    "slug": "ivor",
+    "name": "Ivor",
+    "credit": "kyledove",
+    "url": "/trainers/ivor.png"
+  },
+  {
+    "slug": "jacinthe",
+    "name": "Jacinthe",
+    "credit": "Brumirage",
+    "url": "/trainers/jacinthe.png"
+  },
+  {
+    "slug": "jacq",
+    "name": "Jacq",
+    "credit": "kyledove",
+    "url": "/trainers/jacq.png"
+  },
+  {
+    "slug": "jamie",
+    "name": "Jamie",
+    "credit": "kyledove",
+    "url": "/trainers/jamie.png"
+  },
+  {
+    "slug": "janine",
+    "name": "Janine",
+    "credit": null,
+    "url": "/trainers/janine.png"
+  },
+  {
+    "slug": "janine-gen2",
+    "name": "Janine Gen 2",
+    "credit": null,
+    "url": "/trainers/janine-gen2.png"
+  },
+  {
+    "slug": "janitor",
+    "name": "Janitor",
+    "credit": null,
+    "url": "/trainers/janitor.png"
+  },
+  {
+    "slug": "janitor-gen7",
+    "name": "Janitor Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/janitor-gen7.png"
+  },
+  {
+    "slug": "janitor-gen9",
+    "name": "Janitor Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/janitor-gen9.png"
+  },
+  {
+    "slug": "jasmine",
+    "name": "Jasmine",
+    "credit": null,
+    "url": "/trainers/jasmine.png"
+  },
+  {
+    "slug": "jasmine-contest",
+    "name": "Jasmine Contest",
+    "credit": "kyledove",
+    "url": "/trainers/jasmine-contest.png"
+  },
+  {
+    "slug": "jasmine-gen2",
+    "name": "Jasmine Gen 2",
+    "credit": null,
+    "url": "/trainers/jasmine-gen2.png"
+  },
+  {
+    "slug": "jasmine-masters",
+    "name": "Jasmine Masters",
+    "credit": "kyledove",
+    "url": "/trainers/jasmine-masters.png"
+  },
+  {
+    "slug": "jasmine-masters2",
+    "name": "Jasmine Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/jasmine-masters2.png"
+  },
+  {
+    "slug": "jasmine-masters3",
+    "name": "Jasmine Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/jasmine-masters3.png"
+  },
+  {
+    "slug": "jessiejames-gen1",
+    "name": "Jessiejames Gen 1",
+    "credit": null,
+    "url": "/trainers/jessiejames-gen1.png"
+  },
+  {
+    "slug": "jogger",
+    "name": "Jogger",
+    "credit": null,
+    "url": "/trainers/jogger.png"
+  },
+  {
+    "slug": "johanna",
+    "name": "Johanna",
+    "credit": "kyledove",
+    "url": "/trainers/johanna.png"
+  },
+  {
+    "slug": "johanna-contest",
+    "name": "Johanna Contest",
+    "credit": "kyledove",
+    "url": "/trainers/johanna-contest.png"
+  },
+  {
+    "slug": "jrtrainer-gen1",
+    "name": "Jrtrainer Gen 1",
+    "credit": null,
+    "url": "/trainers/jrtrainer-gen1.png"
+  },
+  {
+    "slug": "jrtrainer-gen1rb",
+    "name": "Jrtrainer Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/jrtrainer-gen1rb.png"
+  },
+  {
+    "slug": "jrtrainerf-gen1",
+    "name": "Jrtrainerf Gen 1",
+    "credit": null,
+    "url": "/trainers/jrtrainerf-gen1.png"
+  },
+  {
+    "slug": "jrtrainerf-gen1rb",
+    "name": "Jrtrainerf Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/jrtrainerf-gen1rb.png"
+  },
+  {
+    "slug": "juan",
+    "name": "Juan",
+    "credit": null,
+    "url": "/trainers/juan.png"
+  },
+  {
+    "slug": "juan-gen3",
+    "name": "Juan Gen 3",
+    "credit": null,
+    "url": "/trainers/juan-gen3.png"
+  },
+  {
+    "slug": "juggler",
+    "name": "Juggler",
+    "credit": null,
+    "url": "/trainers/juggler.png"
+  },
+  {
+    "slug": "juggler-gen1",
+    "name": "Juggler Gen 1",
+    "credit": null,
+    "url": "/trainers/juggler-gen1.png"
+  },
+  {
+    "slug": "juggler-gen1rb",
+    "name": "Juggler Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/juggler-gen1rb.png"
+  },
+  {
+    "slug": "juggler-gen2",
+    "name": "Juggler Gen 2",
+    "credit": null,
+    "url": "/trainers/juggler-gen2.png"
+  },
+  {
+    "slug": "juggler-gen3",
+    "name": "Juggler Gen 3",
+    "credit": null,
+    "url": "/trainers/juggler-gen3.png"
+  },
+  {
+    "slug": "juliana-bb",
+    "name": "Juliana Bb",
+    "credit": "Horo",
+    "url": "/trainers/juliana-bb.png"
+  },
+  {
+    "slug": "juliana-festival",
+    "name": "Juliana Festival",
+    "credit": "kyledove",
+    "url": "/trainers/juliana-festival.png"
+  },
+  {
+    "slug": "juliana-masters",
+    "name": "Juliana Masters",
+    "credit": "kyledove",
+    "url": "/trainers/juliana-masters.png"
+  },
+  {
+    "slug": "juliana-s",
+    "name": "Juliana S",
+    "credit": "kyledove",
+    "url": "/trainers/juliana-s.png"
+  },
+  {
+    "slug": "juniper",
+    "name": "Juniper",
+    "credit": null,
+    "url": "/trainers/juniper.png"
+  },
+  {
+    "slug": "jupiter",
+    "name": "Jupiter",
+    "credit": null,
+    "url": "/trainers/jupiter.png"
+  },
+  {
+    "slug": "kabu",
+    "name": "Kabu",
+    "credit": "Brumirage",
+    "url": "/trainers/kabu.png"
+  },
+  {
+    "slug": "kabu-masters",
+    "name": "Kabu Masters",
+    "credit": "kyledove",
+    "url": "/trainers/kabu-masters.png"
+  },
+  {
+    "slug": "kahili",
+    "name": "Kahili",
+    "credit": "Beliot419",
+    "url": "/trainers/kahili.png"
+  },
+  {
+    "slug": "kamado",
+    "name": "Kamado",
+    "credit": "kyledove",
+    "url": "/trainers/kamado.png"
+  },
+  {
+    "slug": "kamado-armor",
+    "name": "Kamado Armor",
+    "credit": "kyledove",
+    "url": "/trainers/kamado-armor.png"
+  },
+  {
+    "slug": "karen",
+    "name": "Karen",
+    "credit": null,
+    "url": "/trainers/karen.png"
+  },
+  {
+    "slug": "karen-gen2",
+    "name": "Karen Gen 2",
+    "credit": null,
+    "url": "/trainers/karen-gen2.png"
+  },
+  {
+    "slug": "katy",
+    "name": "Katy",
+    "credit": "kyledove",
+    "url": "/trainers/katy.png"
+  },
+  {
+    "slug": "kiawe",
+    "name": "Kiawe",
+    "credit": "Beliot419",
+    "url": "/trainers/kiawe.png"
+  },
+  {
+    "slug": "kieran",
+    "name": "Kieran",
+    "credit": "kyledove",
+    "url": "/trainers/kieran.png"
+  },
+  {
+    "slug": "kieran-champion",
+    "name": "Kieran Champion",
+    "credit": "kyledove",
+    "url": "/trainers/kieran-champion.png"
+  },
+  {
+    "slug": "kieran-festival",
+    "name": "Kieran Festival",
+    "credit": "kyledove",
+    "url": "/trainers/kieran-festival.png"
+  },
+  {
+    "slug": "kieran-masters",
+    "name": "Kieran Masters",
+    "credit": "kyledove",
+    "url": "/trainers/kieran-masters.png"
+  },
+  {
+    "slug": "kimonogirl",
+    "name": "Kimonogirl",
+    "credit": null,
+    "url": "/trainers/kimonogirl.png"
+  },
+  {
+    "slug": "kimonogirl-gen2",
+    "name": "Kimonogirl Gen 2",
+    "credit": null,
+    "url": "/trainers/kimonogirl-gen2.png"
+  },
+  {
+    "slug": "kindler-gen3",
+    "name": "Kindler Gen 3",
+    "credit": null,
+    "url": "/trainers/kindler-gen3.png"
+  },
+  {
+    "slug": "kindler-gen6",
+    "name": "Kindler Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/kindler-gen6.png"
+  },
+  {
+    "slug": "klara",
+    "name": "Klara",
+    "credit": "Brumirage",
+    "url": "/trainers/klara.png"
+  },
+  {
+    "slug": "kofu",
+    "name": "Kofu",
+    "credit": "kyledove",
+    "url": "/trainers/kofu.png"
+  },
+  {
+    "slug": "koga",
+    "name": "Koga",
+    "credit": null,
+    "url": "/trainers/koga.png"
+  },
+  {
+    "slug": "koga-gen1",
+    "name": "Koga Gen 1",
+    "credit": null,
+    "url": "/trainers/koga-gen1.png"
+  },
+  {
+    "slug": "koga-gen1rb",
+    "name": "Koga Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/koga-gen1rb.png"
+  },
+  {
+    "slug": "koga-gen2",
+    "name": "Koga Gen 2",
+    "credit": null,
+    "url": "/trainers/koga-gen2.png"
+  },
+  {
+    "slug": "koga-gen3",
+    "name": "Koga Gen 3",
+    "credit": null,
+    "url": "/trainers/koga-gen3.png"
+  },
+  {
+    "slug": "koga-lgpe",
+    "name": "Koga Lgpe",
+    "credit": "Brumirage",
+    "url": "/trainers/koga-lgpe.png"
+  },
+  {
+    "slug": "korrina",
+    "name": "Korrina",
+    "credit": "Gnomowladny",
+    "url": "/trainers/korrina.png"
+  },
+  {
+    "slug": "korrina-masters",
+    "name": "Korrina Masters",
+    "credit": "kyledove",
+    "url": "/trainers/korrina-masters.png"
+  },
+  {
+    "slug": "kris",
+    "name": "Kris",
+    "credit": "Selena",
+    "url": "/trainers/kris.png"
+  },
+  {
+    "slug": "kris-gen2",
+    "name": "Kris Gen 2",
+    "credit": null,
+    "url": "/trainers/kris-gen2.png"
+  },
+  {
+    "slug": "kris-masters",
+    "name": "Kris Masters",
+    "credit": "kyledove",
+    "url": "/trainers/kris-masters.png"
+  },
+  {
+    "slug": "kris-masters2",
+    "name": "Kris Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/kris-masters2.png"
+  },
+  {
+    "slug": "kukui",
+    "name": "Kukui",
+    "credit": "Beliot419",
+    "url": "/trainers/kukui.png"
+  },
+  {
+    "slug": "kukui-stand",
+    "name": "Kukui Stand",
+    "credit": "Beliot419",
+    "url": "/trainers/kukui-stand.png"
+  },
+  {
+    "slug": "kunoichi2-conquest",
+    "name": "Kunoichi 2 Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/kunoichi2-conquest.png"
+  },
+  {
+    "slug": "kunoichi-conquest",
+    "name": "Kunoichi Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/kunoichi-conquest.png"
+  },
+  {
+    "slug": "kurt",
+    "name": "Kurt",
+    "credit": "kyledove",
+    "url": "/trainers/kurt.png"
+  },
+  {
+    "slug": "lacey",
+    "name": "Lacey",
+    "credit": "kyledove",
+    "url": "/trainers/lacey.png"
+  },
+  {
+    "slug": "lacey-masters",
+    "name": "Lacey Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lacey-masters.png"
+  },
+  {
+    "slug": "lady",
+    "name": "Lady",
+    "credit": null,
+    "url": "/trainers/lady.png"
+  },
+  {
+    "slug": "lady-gen3",
+    "name": "Lady Gen 3",
+    "credit": null,
+    "url": "/trainers/lady-gen3.png"
+  },
+  {
+    "slug": "lady-gen3rs",
+    "name": "Lady Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/lady-gen3rs.png"
+  },
+  {
+    "slug": "lady-gen4",
+    "name": "Lady Gen 4",
+    "credit": null,
+    "url": "/trainers/lady-gen4.png"
+  },
+  {
+    "slug": "lady-gen6",
+    "name": "Lady Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/lady-gen6.png"
+  },
+  {
+    "slug": "lady-gen6oras",
+    "name": "Lady Gen 6 Oras",
+    "credit": "kyledove",
+    "url": "/trainers/lady-gen6oras.png"
+  },
+  {
+    "slug": "lana",
+    "name": "Lana",
+    "credit": "Beliot419",
+    "url": "/trainers/lana.png"
+  },
+  {
+    "slug": "lana-masters",
+    "name": "Lana Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lana-masters.png"
+  },
+  {
+    "slug": "lana-masters2",
+    "name": "Lana Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/lana-masters2.png"
+  },
+  {
+    "slug": "lance",
+    "name": "Lance",
+    "credit": null,
+    "url": "/trainers/lance.png"
+  },
+  {
+    "slug": "lance-gen1",
+    "name": "Lance Gen 1",
+    "credit": null,
+    "url": "/trainers/lance-gen1.png"
+  },
+  {
+    "slug": "lance-gen1rb",
+    "name": "Lance Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/lance-gen1rb.png"
+  },
+  {
+    "slug": "lance-gen2",
+    "name": "Lance Gen 2",
+    "credit": null,
+    "url": "/trainers/lance-gen2.png"
+  },
+  {
+    "slug": "lance-gen3",
+    "name": "Lance Gen 3",
+    "credit": null,
+    "url": "/trainers/lance-gen3.png"
+  },
+  {
+    "slug": "lance-lgpe",
+    "name": "Lance Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/lance-lgpe.png"
+  },
+  {
+    "slug": "lance-masters",
+    "name": "Lance Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lance-masters.png"
+  },
+  {
+    "slug": "lance-masters2",
+    "name": "Lance Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/lance-masters2.png"
+  },
+  {
+    "slug": "lanette",
+    "name": "Lanette",
+    "credit": "kyledove",
+    "url": "/trainers/lanette.png"
+  },
+  {
+    "slug": "larry",
+    "name": "Larry",
+    "credit": "kyledove",
+    "url": "/trainers/larry.png"
+  },
+  {
+    "slug": "larry-masters",
+    "name": "Larry Masters",
+    "credit": "kyledove",
+    "url": "/trainers/larry-masters.png"
+  },
+  {
+    "slug": "larry-masters2",
+    "name": "Larry Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/larry-masters2.png"
+  },
+  {
+    "slug": "lass",
+    "name": "Lass",
+    "credit": null,
+    "url": "/trainers/lass.png"
+  },
+  {
+    "slug": "lass-gen1",
+    "name": "Lass Gen 1",
+    "credit": null,
+    "url": "/trainers/lass-gen1.png"
+  },
+  {
+    "slug": "lass-gen1rb",
+    "name": "Lass Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/lass-gen1rb.png"
+  },
+  {
+    "slug": "lass-gen2",
+    "name": "Lass Gen 2",
+    "credit": null,
+    "url": "/trainers/lass-gen2.png"
+  },
+  {
+    "slug": "lass-gen3",
+    "name": "Lass Gen 3",
+    "credit": null,
+    "url": "/trainers/lass-gen3.png"
+  },
+  {
+    "slug": "lass-gen3rs",
+    "name": "Lass Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/lass-gen3rs.png"
+  },
+  {
+    "slug": "lass-gen4",
+    "name": "Lass Gen 4",
+    "credit": null,
+    "url": "/trainers/lass-gen4.png"
+  },
+  {
+    "slug": "lass-gen4dp",
+    "name": "Lass Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/lass-gen4dp.png"
+  },
+  {
+    "slug": "lass-gen6",
+    "name": "Lass Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/lass-gen6.png"
+  },
+  {
+    "slug": "lass-gen6oras",
+    "name": "Lass Gen 6 Oras",
+    "credit": "kyledove",
+    "url": "/trainers/lass-gen6oras.png"
+  },
+  {
+    "slug": "lass-gen7",
+    "name": "Lass Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/lass-gen7.png"
+  },
+  {
+    "slug": "lass-gen8",
+    "name": "Lass Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/lass-gen8.png"
+  },
+  {
+    "slug": "laventon",
+    "name": "Laventon",
+    "credit": "kyledove",
+    "url": "/trainers/laventon.png"
+  },
+  {
+    "slug": "laventon2",
+    "name": "Laventon 2",
+    "credit": "kyledove",
+    "url": "/trainers/laventon2.png"
+  },
+  {
+    "slug": "leaf-gen3",
+    "name": "Leaf Gen 3",
+    "credit": null,
+    "url": "/trainers/leaf-gen3.png"
+  },
+  {
+    "slug": "leaf-masters",
+    "name": "Leaf Masters",
+    "credit": "kyledove",
+    "url": "/trainers/leaf-masters.png"
+  },
+  {
+    "slug": "leaf-masters2",
+    "name": "Leaf Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/leaf-masters2.png"
+  },
+  {
+    "slug": "leaguestaff",
+    "name": "Leaguestaff",
+    "credit": "kyledove",
+    "url": "/trainers/leaguestaff.png"
+  },
+  {
+    "slug": "leaguestafff",
+    "name": "Leaguestafff",
+    "credit": "kyledove",
+    "url": "/trainers/leaguestafff.png"
+  },
+  {
+    "slug": "lebanne",
+    "name": "Lebanne",
+    "credit": "kyledove",
+    "url": "/trainers/lebanne.png"
+  },
+  {
+    "slug": "lenora",
+    "name": "Lenora",
+    "credit": null,
+    "url": "/trainers/lenora.png"
+  },
+  {
+    "slug": "leon",
+    "name": "Leon",
+    "credit": "Brumirage",
+    "url": "/trainers/leon.png"
+  },
+  {
+    "slug": "leon-masters",
+    "name": "Leon Masters",
+    "credit": "kyledove",
+    "url": "/trainers/leon-masters.png"
+  },
+  {
+    "slug": "leon-masters2",
+    "name": "Leon Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/leon-masters2.png"
+  },
+  {
+    "slug": "leon-tower",
+    "name": "Leon Tower",
+    "credit": "Brumirage",
+    "url": "/trainers/leon-tower.png"
+  },
+  {
+    "slug": "li",
+    "name": "Li",
+    "credit": null,
+    "url": "/trainers/li.png"
+  },
+  {
+    "slug": "lian",
+    "name": "Lian",
+    "credit": "Brumirage",
+    "url": "/trainers/lian.png"
+  },
+  {
+    "slug": "lida",
+    "name": "Lida",
+    "credit": "Horo",
+    "url": "/trainers/lida.png"
+  },
+  {
+    "slug": "liko",
+    "name": "Liko",
+    "credit": "Horo",
+    "url": "/trainers/liko.png"
+  },
+  {
+    "slug": "lillie",
+    "name": "Lillie",
+    "credit": "Beliot419",
+    "url": "/trainers/lillie.png"
+  },
+  {
+    "slug": "lillie-masters",
+    "name": "Lillie Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lillie-masters.png"
+  },
+  {
+    "slug": "lillie-masters2",
+    "name": "Lillie Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/lillie-masters2.png"
+  },
+  {
+    "slug": "lillie-masters3",
+    "name": "Lillie Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/lillie-masters3.png"
+  },
+  {
+    "slug": "lillie-masters4",
+    "name": "Lillie Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/lillie-masters4.png"
+  },
+  {
+    "slug": "lillie-masters5",
+    "name": "Lillie Masters 5",
+    "credit": "kyledove",
+    "url": "/trainers/lillie-masters5.png"
+  },
+  {
+    "slug": "lillie-z",
+    "name": "Lillie Z",
+    "credit": "Beliot419",
+    "url": "/trainers/lillie-z.png"
+  },
+  {
+    "slug": "linebacker",
+    "name": "Linebacker",
+    "credit": null,
+    "url": "/trainers/linebacker.png"
+  },
+  {
+    "slug": "lisia",
+    "name": "Lisia",
+    "credit": "Brumirage",
+    "url": "/trainers/lisia.png"
+  },
+  {
+    "slug": "lisia-masters",
+    "name": "Lisia Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lisia-masters.png"
+  },
+  {
+    "slug": "liza",
+    "name": "Liza",
+    "credit": null,
+    "url": "/trainers/liza.png"
+  },
+  {
+    "slug": "liza-gen6",
+    "name": "Liza Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/liza-gen6.png"
+  },
+  {
+    "slug": "liza-masters",
+    "name": "Liza Masters",
+    "credit": "kyledove",
+    "url": "/trainers/liza-masters.png"
+  },
+  {
+    "slug": "lorelei-gen1",
+    "name": "Lorelei Gen 1",
+    "credit": null,
+    "url": "/trainers/lorelei-gen1.png"
+  },
+  {
+    "slug": "lorelei-gen1rb",
+    "name": "Lorelei Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/lorelei-gen1rb.png"
+  },
+  {
+    "slug": "lorelei-gen3",
+    "name": "Lorelei Gen 3",
+    "credit": null,
+    "url": "/trainers/lorelei-gen3.png"
+  },
+  {
+    "slug": "lorelei-lgpe",
+    "name": "Lorelei Lgpe",
+    "credit": "Brumirage",
+    "url": "/trainers/lorelei-lgpe.png"
+  },
+  {
+    "slug": "ltsurge",
+    "name": "Ltsurge",
+    "credit": null,
+    "url": "/trainers/ltsurge.png"
+  },
+  {
+    "slug": "ltsurge-gen1",
+    "name": "Ltsurge Gen 1",
+    "credit": null,
+    "url": "/trainers/ltsurge-gen1.png"
+  },
+  {
+    "slug": "ltsurge-gen1rb",
+    "name": "Ltsurge Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/ltsurge-gen1rb.png"
+  },
+  {
+    "slug": "ltsurge-gen2",
+    "name": "Ltsurge Gen 2",
+    "credit": null,
+    "url": "/trainers/ltsurge-gen2.png"
+  },
+  {
+    "slug": "ltsurge-gen3",
+    "name": "Ltsurge Gen 3",
+    "credit": null,
+    "url": "/trainers/ltsurge-gen3.png"
+  },
+  {
+    "slug": "lucas",
+    "name": "Lucas",
+    "credit": null,
+    "url": "/trainers/lucas.png"
+  },
+  {
+    "slug": "lucas-contest",
+    "name": "Lucas Contest",
+    "credit": "kyledove",
+    "url": "/trainers/lucas-contest.png"
+  },
+  {
+    "slug": "lucas-gen4pt",
+    "name": "Lucas Gen 4 Pt",
+    "credit": null,
+    "url": "/trainers/lucas-gen4pt.png"
+  },
+  {
+    "slug": "lucian",
+    "name": "Lucian",
+    "credit": null,
+    "url": "/trainers/lucian.png"
+  },
+  {
+    "slug": "lucy",
+    "name": "Lucy",
+    "credit": "kyledove",
+    "url": "/trainers/lucy.png"
+  },
+  {
+    "slug": "lucy-gen3",
+    "name": "Lucy Gen 3",
+    "credit": null,
+    "url": "/trainers/lucy-gen3.png"
+  },
+  {
+    "slug": "lusamine",
+    "name": "Lusamine",
+    "credit": "Beliot419",
+    "url": "/trainers/lusamine.png"
+  },
+  {
+    "slug": "lusamine-masters",
+    "name": "Lusamine Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lusamine-masters.png"
+  },
+  {
+    "slug": "lusamine-nihilego",
+    "name": "Lusamine Nihilego",
+    "credit": "Beliot419",
+    "url": "/trainers/lusamine-nihilego.png"
+  },
+  {
+    "slug": "lyra",
+    "name": "Lyra",
+    "credit": null,
+    "url": "/trainers/lyra.png"
+  },
+  {
+    "slug": "lyra-masters",
+    "name": "Lyra Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lyra-masters.png"
+  },
+  {
+    "slug": "lyra-masters2",
+    "name": "Lyra Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/lyra-masters2.png"
+  },
+  {
+    "slug": "lyra-pokeathlon",
+    "name": "Lyra Pokeathlon",
+    "credit": null,
+    "url": "/trainers/lyra-pokeathlon.png"
+  },
+  {
+    "slug": "lysandre",
+    "name": "Lysandre",
+    "credit": "kyledove",
+    "url": "/trainers/lysandre.png"
+  },
+  {
+    "slug": "lysandre-masters",
+    "name": "Lysandre Masters",
+    "credit": "kyledove",
+    "url": "/trainers/lysandre-masters.png"
+  },
+  {
+    "slug": "mable",
+    "name": "Mable",
+    "credit": "Horo",
+    "url": "/trainers/mable.png"
+  },
+  {
+    "slug": "madame",
+    "name": "Madame",
+    "credit": null,
+    "url": "/trainers/madame.png"
+  },
+  {
+    "slug": "madame-gen4",
+    "name": "Madame Gen 4",
+    "credit": null,
+    "url": "/trainers/madame-gen4.png"
+  },
+  {
+    "slug": "madame-gen4dp",
+    "name": "Madame Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/madame-gen4dp.png"
+  },
+  {
+    "slug": "madame-gen6",
+    "name": "Madame Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/madame-gen6.png"
+  },
+  {
+    "slug": "madame-gen7",
+    "name": "Madame Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/madame-gen7.png"
+  },
+  {
+    "slug": "madame-gen8",
+    "name": "Madame Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/madame-gen8.png"
+  },
+  {
+    "slug": "magmagrunt",
+    "name": "Magmagrunt",
+    "credit": "ZacWeavile",
+    "url": "/trainers/magmagrunt.png"
+  },
+  {
+    "slug": "magmagrunt-rse",
+    "name": "Magmagrunt Rse",
+    "credit": "kyledove",
+    "url": "/trainers/magmagrunt-rse.png"
+  },
+  {
+    "slug": "magmagruntf",
+    "name": "Magmagruntf",
+    "credit": "ZacWeavile",
+    "url": "/trainers/magmagruntf.png"
+  },
+  {
+    "slug": "magmagruntf-rse",
+    "name": "Magmagruntf Rse",
+    "credit": "kyledove",
+    "url": "/trainers/magmagruntf-rse.png"
+  },
+  {
+    "slug": "magmasuit",
+    "name": "Magmasuit",
+    "credit": "kyledove",
+    "url": "/trainers/magmasuit.png"
+  },
+  {
+    "slug": "magnolia",
+    "name": "Magnolia",
+    "credit": "Brumirage",
+    "url": "/trainers/magnolia.png"
+  },
+  {
+    "slug": "magnus",
+    "name": "Magnus",
+    "credit": "kyledove",
+    "url": "/trainers/magnus.png"
+  },
+  {
+    "slug": "mai",
+    "name": "Mai",
+    "credit": "Brumirage",
+    "url": "/trainers/mai.png"
+  },
+  {
+    "slug": "maid",
+    "name": "Maid",
+    "credit": null,
+    "url": "/trainers/maid.png"
+  },
+  {
+    "slug": "maid-gen4",
+    "name": "Maid Gen 4",
+    "credit": null,
+    "url": "/trainers/maid-gen4.png"
+  },
+  {
+    "slug": "maid-gen6",
+    "name": "Maid Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/maid-gen6.png"
+  },
+  {
+    "slug": "mallow",
+    "name": "Mallow",
+    "credit": "Beliot419",
+    "url": "/trainers/mallow.png"
+  },
+  {
+    "slug": "mallow-masters",
+    "name": "Mallow Masters",
+    "credit": "kyledove",
+    "url": "/trainers/mallow-masters.png"
+  },
+  {
+    "slug": "malva",
+    "name": "Malva",
+    "credit": "Gnomowladny",
+    "url": "/trainers/malva.png"
+  },
+  {
+    "slug": "marley",
+    "name": "Marley",
+    "credit": null,
+    "url": "/trainers/marley.png"
+  },
+  {
+    "slug": "marley-masters",
+    "name": "Marley Masters",
+    "credit": "kyledove",
+    "url": "/trainers/marley-masters.png"
+  },
+  {
+    "slug": "marlon",
+    "name": "Marlon",
+    "credit": null,
+    "url": "/trainers/marlon.png"
+  },
+  {
+    "slug": "marnie",
+    "name": "Marnie",
+    "credit": "Brumirage",
+    "url": "/trainers/marnie.png"
+  },
+  {
+    "slug": "marnie-league",
+    "name": "Marnie League",
+    "credit": "ZacWeavile",
+    "url": "/trainers/marnie-league.png"
+  },
+  {
+    "slug": "marnie-masters",
+    "name": "Marnie Masters",
+    "credit": "kyledove",
+    "url": "/trainers/marnie-masters.png"
+  },
+  {
+    "slug": "marnie-masters2",
+    "name": "Marnie Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/marnie-masters2.png"
+  },
+  {
+    "slug": "marnie-masters3",
+    "name": "Marnie Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/marnie-masters3.png"
+  },
+  {
+    "slug": "marnie-masters4",
+    "name": "Marnie Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/marnie-masters4.png"
+  },
+  {
+    "slug": "mars",
+    "name": "Mars",
+    "credit": null,
+    "url": "/trainers/mars.png"
+  },
+  {
+    "slug": "marshal",
+    "name": "Marshal",
+    "credit": null,
+    "url": "/trainers/marshal.png"
+  },
+  {
+    "slug": "masamune-conquest",
+    "name": "Masamune Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/masamune-conquest.png"
+  },
+  {
+    "slug": "mateo",
+    "name": "Mateo",
+    "credit": "kyledove",
+    "url": "/trainers/mateo.png"
+  },
+  {
+    "slug": "matt",
+    "name": "Matt",
+    "credit": "kyledove",
+    "url": "/trainers/matt.png"
+  },
+  {
+    "slug": "matt-gen3",
+    "name": "Matt Gen 3",
+    "credit": null,
+    "url": "/trainers/matt-gen3.png"
+  },
+  {
+    "slug": "maxie-gen3",
+    "name": "Maxie Gen 3",
+    "credit": null,
+    "url": "/trainers/maxie-gen3.png"
+  },
+  {
+    "slug": "maxie-gen6",
+    "name": "Maxie Gen 6",
+    "credit": "hyo-oppa",
+    "url": "/trainers/maxie-gen6.png"
+  },
+  {
+    "slug": "may",
+    "name": "May",
+    "credit": "hyo-oppa",
+    "url": "/trainers/may.png"
+  },
+  {
+    "slug": "may-contest",
+    "name": "May Contest",
+    "credit": "Brumirage",
+    "url": "/trainers/may-contest.png"
+  },
+  {
+    "slug": "may-e",
+    "name": "May E",
+    "credit": "kyledove",
+    "url": "/trainers/may-e.png"
+  },
+  {
+    "slug": "may-gen3",
+    "name": "May Gen 3",
+    "credit": null,
+    "url": "/trainers/may-gen3.png"
+  },
+  {
+    "slug": "may-gen3rs",
+    "name": "May Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/may-gen3rs.png"
+  },
+  {
+    "slug": "may-masters",
+    "name": "May Masters",
+    "credit": "kyledove",
+    "url": "/trainers/may-masters.png"
+  },
+  {
+    "slug": "may-masters2",
+    "name": "May Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/may-masters2.png"
+  },
+  {
+    "slug": "may-masters3",
+    "name": "May Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/may-masters3.png"
+  },
+  {
+    "slug": "may-masters4",
+    "name": "May Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/may-masters4.png"
+  },
+  {
+    "slug": "may-rs",
+    "name": "May Rs",
+    "credit": "kyledove",
+    "url": "/trainers/may-rs.png"
+  },
+  {
+    "slug": "maylene",
+    "name": "Maylene",
+    "credit": null,
+    "url": "/trainers/maylene.png"
+  },
+  {
+    "slug": "medium",
+    "name": "Medium",
+    "credit": null,
+    "url": "/trainers/medium.png"
+  },
+  {
+    "slug": "medium-gen2jp",
+    "name": "Medium Gen 2 Jp",
+    "credit": null,
+    "url": "/trainers/medium-gen2jp.png"
+  },
+  {
+    "slug": "mela",
+    "name": "Mela",
+    "credit": "ZacWeavile",
+    "url": "/trainers/mela.png"
+  },
+  {
+    "slug": "melli",
+    "name": "Melli",
+    "credit": "kyledove",
+    "url": "/trainers/melli.png"
+  },
+  {
+    "slug": "melony",
+    "name": "Melony",
+    "credit": "Brumirage",
+    "url": "/trainers/melony.png"
+  },
+  {
+    "slug": "miku-fairy",
+    "name": "Miku Fairy",
+    "credit": "wisteriapurple",
+    "url": "/trainers/miku-fairy.png"
+  },
+  {
+    "slug": "miku-fire",
+    "name": "Miku Fire",
+    "credit": "kyledove",
+    "url": "/trainers/miku-fire.png"
+  },
+  {
+    "slug": "miku-flying",
+    "name": "Miku Flying",
+    "credit": "Brumirage",
+    "url": "/trainers/miku-flying.png"
+  },
+  {
+    "slug": "miku-ghost",
+    "name": "Miku Ghost",
+    "credit": "Flamibane",
+    "url": "/trainers/miku-ghost.png"
+  },
+  {
+    "slug": "miku-grass",
+    "name": "Miku Grass",
+    "credit": "kyledove",
+    "url": "/trainers/miku-grass.png"
+  },
+  {
+    "slug": "miku-ground",
+    "name": "Miku Ground",
+    "credit": "Brumirage",
+    "url": "/trainers/miku-ground.png"
+  },
+  {
+    "slug": "miku-ice",
+    "name": "Miku Ice",
+    "credit": "RADU",
+    "url": "/trainers/miku-ice.png"
+  },
+  {
+    "slug": "miku-psychic",
+    "name": "Miku Psychic",
+    "credit": "kyledove",
+    "url": "/trainers/miku-psychic.png"
+  },
+  {
+    "slug": "miku-water",
+    "name": "Miku Water",
+    "credit": "kyledove",
+    "url": "/trainers/miku-water.png"
+  },
+  {
+    "slug": "milo",
+    "name": "Milo",
+    "credit": "Brumirage",
+    "url": "/trainers/milo.png"
+  },
+  {
+    "slug": "mina",
+    "name": "Mina",
+    "credit": "Beliot419",
+    "url": "/trainers/mina.png"
+  },
+  {
+    "slug": "mina-lgpe",
+    "name": "Mina Lgpe",
+    "credit": "Brumirage",
+    "url": "/trainers/mina-lgpe.png"
+  },
+  {
+    "slug": "mina-masters",
+    "name": "Mina Masters",
+    "credit": "kyledove",
+    "url": "/trainers/mina-masters.png"
+  },
+  {
+    "slug": "mira",
+    "name": "Mira",
+    "credit": null,
+    "url": "/trainers/mira.png"
+  },
+  {
+    "slug": "miriam",
+    "name": "Miriam",
+    "credit": "kyledove",
+    "url": "/trainers/miriam.png"
+  },
+  {
+    "slug": "mirror",
+    "name": "Mirror",
+    "credit": "kyledove",
+    "url": "/trainers/mirror.png"
+  },
+  {
+    "slug": "misty",
+    "name": "Misty",
+    "credit": null,
+    "url": "/trainers/misty.png"
+  },
+  {
+    "slug": "misty-gen1",
+    "name": "Misty Gen 1",
+    "credit": null,
+    "url": "/trainers/misty-gen1.png"
+  },
+  {
+    "slug": "misty-gen1rb",
+    "name": "Misty Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/misty-gen1rb.png"
+  },
+  {
+    "slug": "misty-gen2",
+    "name": "Misty Gen 2",
+    "credit": null,
+    "url": "/trainers/misty-gen2.png"
+  },
+  {
+    "slug": "misty-gen3",
+    "name": "Misty Gen 3",
+    "credit": null,
+    "url": "/trainers/misty-gen3.png"
+  },
+  {
+    "slug": "misty-lgpe",
+    "name": "Misty Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/misty-lgpe.png"
+  },
+  {
+    "slug": "misty-masters",
+    "name": "Misty Masters",
+    "credit": "kyledove",
+    "url": "/trainers/misty-masters.png"
+  },
+  {
+    "slug": "model-gen8",
+    "name": "Model Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/model-gen8.png"
+  },
+  {
+    "slug": "mohn",
+    "name": "Mohn",
+    "credit": "kyledove",
+    "url": "/trainers/mohn.png"
+  },
+  {
+    "slug": "mohn-anime",
+    "name": "Mohn Anime",
+    "credit": "kyledove",
+    "url": "/trainers/mohn-anime.png"
+  },
+  {
+    "slug": "molayne",
+    "name": "Molayne",
+    "credit": "Beliot419",
+    "url": "/trainers/molayne.png"
+  },
+  {
+    "slug": "mom-alola",
+    "name": "Mom Alola",
+    "credit": "kyledove",
+    "url": "/trainers/mom-alola.png"
+  },
+  {
+    "slug": "mom-hoenn",
+    "name": "Mom Hoenn",
+    "credit": "kyledove",
+    "url": "/trainers/mom-hoenn.png"
+  },
+  {
+    "slug": "mom-johto",
+    "name": "Mom Johto",
+    "credit": "kyledove",
+    "url": "/trainers/mom-johto.png"
+  },
+  {
+    "slug": "mom-paldea",
+    "name": "Mom Paldea",
+    "credit": "kyledove",
+    "url": "/trainers/mom-paldea.png"
+  },
+  {
+    "slug": "mom-unova",
+    "name": "Mom Unova",
+    "credit": "kyledove",
+    "url": "/trainers/mom-unova.png"
+  },
+  {
+    "slug": "mom-unova2",
+    "name": "Mom Unova 2",
+    "credit": "kyledove",
+    "url": "/trainers/mom-unova2.png"
+  },
+  {
+    "slug": "morgan",
+    "name": "Morgan",
+    "credit": "ZacWeavile",
+    "url": "/trainers/morgan.png"
+  },
+  {
+    "slug": "morty",
+    "name": "Morty",
+    "credit": null,
+    "url": "/trainers/morty.png"
+  },
+  {
+    "slug": "morty-gen2",
+    "name": "Morty Gen 2",
+    "credit": null,
+    "url": "/trainers/morty-gen2.png"
+  },
+  {
+    "slug": "morty-masters",
+    "name": "Morty Masters",
+    "credit": "kyledove",
+    "url": "/trainers/morty-masters.png"
+  },
+  {
+    "slug": "morty-masters2",
+    "name": "Morty Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/morty-masters2.png"
+  },
+  {
+    "slug": "morty-masters3",
+    "name": "Morty Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/morty-masters3.png"
+  },
+  {
+    "slug": "mrbriney",
+    "name": "Mrbriney",
+    "credit": "kyledove",
+    "url": "/trainers/mrbriney.png"
+  },
+  {
+    "slug": "mrfuji-gen3",
+    "name": "Mrfuji Gen 3",
+    "credit": null,
+    "url": "/trainers/mrfuji-gen3.png"
+  },
+  {
+    "slug": "mrstone",
+    "name": "Mrstone",
+    "credit": "kyledove",
+    "url": "/trainers/mrstone.png"
+  },
+  {
+    "slug": "musician",
+    "name": "Musician",
+    "credit": null,
+    "url": "/trainers/musician.png"
+  },
+  {
+    "slug": "musician-gen8",
+    "name": "Musician Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/musician-gen8.png"
+  },
+  {
+    "slug": "musician-gen9",
+    "name": "Musician Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/musician-gen9.png"
+  },
+  {
+    "slug": "mustard",
+    "name": "Mustard",
+    "credit": "Brumirage",
+    "url": "/trainers/mustard.png"
+  },
+  {
+    "slug": "mustard-champion",
+    "name": "Mustard Champion",
+    "credit": "kyledove",
+    "url": "/trainers/mustard-champion.png"
+  },
+  {
+    "slug": "mustard-master",
+    "name": "Mustard Master",
+    "credit": "Brumirage",
+    "url": "/trainers/mustard-master.png"
+  },
+  {
+    "slug": "n",
+    "name": "N",
+    "credit": null,
+    "url": "/trainers/n.png"
+  },
+  {
+    "slug": "n-masters",
+    "name": "N Masters",
+    "credit": "kyledove",
+    "url": "/trainers/n-masters.png"
+  },
+  {
+    "slug": "n-masters2",
+    "name": "N Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/n-masters2.png"
+  },
+  {
+    "slug": "n-masters3",
+    "name": "N Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/n-masters3.png"
+  },
+  {
+    "slug": "nancy",
+    "name": "Nancy",
+    "credit": "kyledove",
+    "url": "/trainers/nancy.png"
+  },
+  {
+    "slug": "nanu",
+    "name": "Nanu",
+    "credit": "Beliot419",
+    "url": "/trainers/nanu.png"
+  },
+  {
+    "slug": "nate",
+    "name": "Nate",
+    "credit": null,
+    "url": "/trainers/nate.png"
+  },
+  {
+    "slug": "nate-masters",
+    "name": "Nate Masters",
+    "credit": "kyledove",
+    "url": "/trainers/nate-masters.png"
+  },
+  {
+    "slug": "nate-pokestar",
+    "name": "Nate Pokestar",
+    "credit": "kyledove",
+    "url": "/trainers/nate-pokestar.png"
+  },
+  {
+    "slug": "nate-pokestar3",
+    "name": "Nate Pokestar 3",
+    "credit": "kyledove",
+    "url": "/trainers/nate-pokestar3.png"
+  },
+  {
+    "slug": "nate-wonderlauncher",
+    "name": "Nate Wonderlauncher",
+    "credit": null,
+    "url": "/trainers/nate-wonderlauncher.png"
+  },
+  {
+    "slug": "naveen",
+    "name": "Naveen",
+    "credit": "Horo",
+    "url": "/trainers/naveen.png"
+  },
+  {
+    "slug": "nemona-masters",
+    "name": "Nemona Masters",
+    "credit": "kyledove",
+    "url": "/trainers/nemona-masters.png"
+  },
+  {
+    "slug": "nemona-s",
+    "name": "Nemona S",
+    "credit": "kyledove",
+    "url": "/trainers/nemona-s.png"
+  },
+  {
+    "slug": "nemona-v",
+    "name": "Nemona V",
+    "credit": "kyledove",
+    "url": "/trainers/nemona-v.png"
+  },
+  {
+    "slug": "neroli",
+    "name": "Neroli",
+    "credit": "kyledove",
+    "url": "/trainers/neroli.png"
+  },
+  {
+    "slug": "nessa",
+    "name": "Nessa",
+    "credit": "Brumirage",
+    "url": "/trainers/nessa.png"
+  },
+  {
+    "slug": "nessa-masters",
+    "name": "Nessa Masters",
+    "credit": "kyledove",
+    "url": "/trainers/nessa-masters.png"
+  },
+  {
+    "slug": "ninjaboy",
+    "name": "Ninjaboy",
+    "credit": null,
+    "url": "/trainers/ninjaboy.png"
+  },
+  {
+    "slug": "ninjaboy-gen3",
+    "name": "Ninjaboy Gen 3",
+    "credit": null,
+    "url": "/trainers/ninjaboy-gen3.png"
+  },
+  {
+    "slug": "ninjaboy-gen6",
+    "name": "Ninjaboy Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/ninjaboy-gen6.png"
+  },
+  {
+    "slug": "nita",
+    "name": "Nita",
+    "credit": "Gnomowladny",
+    "url": "/trainers/nita.png"
+  },
+  {
+    "slug": "nobunaga-conquest",
+    "name": "Nobunaga Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/nobunaga-conquest.png"
+  },
+  {
+    "slug": "noland",
+    "name": "Noland",
+    "credit": "kyledove",
+    "url": "/trainers/noland.png"
+  },
+  {
+    "slug": "noland-gen3",
+    "name": "Noland Gen 3",
+    "credit": null,
+    "url": "/trainers/noland-gen3.png"
+  },
+  {
+    "slug": "norman",
+    "name": "Norman",
+    "credit": null,
+    "url": "/trainers/norman.png"
+  },
+  {
+    "slug": "norman-gen3",
+    "name": "Norman Gen 3",
+    "credit": null,
+    "url": "/trainers/norman-gen3.png"
+  },
+  {
+    "slug": "norman-gen6",
+    "name": "Norman Gen 6",
+    "credit": "ZacWeavile",
+    "url": "/trainers/norman-gen6.png"
+  },
+  {
+    "slug": "nurse",
+    "name": "Nurse",
+    "credit": null,
+    "url": "/trainers/nurse.png"
+  },
+  {
+    "slug": "nurseryaide",
+    "name": "Nurseryaide",
+    "credit": null,
+    "url": "/trainers/nurseryaide.png"
+  },
+  {
+    "slug": "oak",
+    "name": "Oak",
+    "credit": "kyledove",
+    "url": "/trainers/oak.png"
+  },
+  {
+    "slug": "oak-gen1",
+    "name": "Oak Gen 1",
+    "credit": null,
+    "url": "/trainers/oak-gen1.png"
+  },
+  {
+    "slug": "oak-gen1rb",
+    "name": "Oak Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/oak-gen1rb.png"
+  },
+  {
+    "slug": "oak-gen2",
+    "name": "Oak Gen 2",
+    "credit": null,
+    "url": "/trainers/oak-gen2.png"
+  },
+  {
+    "slug": "oak-gen3",
+    "name": "Oak Gen 3",
+    "credit": null,
+    "url": "/trainers/oak-gen3.png"
+  },
+  {
+    "slug": "officer-gen2",
+    "name": "Officer Gen 2",
+    "credit": null,
+    "url": "/trainers/officer-gen2.png"
+  },
+  {
+    "slug": "officeworker",
+    "name": "Officeworker",
+    "credit": "Beliot419",
+    "url": "/trainers/officeworker.png"
+  },
+  {
+    "slug": "officeworker-gen9",
+    "name": "Officeworker Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/officeworker-gen9.png"
+  },
+  {
+    "slug": "officeworkerf",
+    "name": "Officeworkerf",
+    "credit": "kyledove",
+    "url": "/trainers/officeworkerf.png"
+  },
+  {
+    "slug": "officeworkerf-gen9",
+    "name": "Officeworkerf Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/officeworkerf-gen9.png"
+  },
+  {
+    "slug": "ogreclan",
+    "name": "Ogreclan",
+    "credit": "kyledove",
+    "url": "/trainers/ogreclan.png"
+  },
+  {
+    "slug": "oichi-conquest",
+    "name": "Oichi Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/oichi-conquest.png"
+  },
+  {
+    "slug": "oldcouple-gen3",
+    "name": "Oldcouple Gen 3",
+    "credit": null,
+    "url": "/trainers/oldcouple-gen3.png"
+  },
+  {
+    "slug": "oleana",
+    "name": "Oleana",
+    "credit": "Brumirage",
+    "url": "/trainers/oleana.png"
+  },
+  {
+    "slug": "olivia",
+    "name": "Olivia",
+    "credit": "Beliot419",
+    "url": "/trainers/olivia.png"
+  },
+  {
+    "slug": "olympia",
+    "name": "Olympia",
+    "credit": "Gnomowladny",
+    "url": "/trainers/olympia.png"
+  },
+  {
+    "slug": "opal",
+    "name": "Opal",
+    "credit": "Brumirage",
+    "url": "/trainers/opal.png"
+  },
+  {
+    "slug": "ortega",
+    "name": "Ortega",
+    "credit": "ZacWeavile",
+    "url": "/trainers/ortega.png"
+  },
+  {
+    "slug": "owner",
+    "name": "Owner",
+    "credit": "kyledove",
+    "url": "/trainers/owner.png"
+  },
+  {
+    "slug": "painter-gen3",
+    "name": "Painter Gen 3",
+    "credit": null,
+    "url": "/trainers/painter-gen3.png"
+  },
+  {
+    "slug": "palina",
+    "name": "Palina",
+    "credit": "kyledove",
+    "url": "/trainers/palina.png"
+  },
+  {
+    "slug": "palmer",
+    "name": "Palmer",
+    "credit": null,
+    "url": "/trainers/palmer.png"
+  },
+  {
+    "slug": "parasollady",
+    "name": "Parasollady",
+    "credit": null,
+    "url": "/trainers/parasollady.png"
+  },
+  {
+    "slug": "parasollady-gen3",
+    "name": "Parasollady Gen 3",
+    "credit": null,
+    "url": "/trainers/parasollady-gen3.png"
+  },
+  {
+    "slug": "parasollady-gen4",
+    "name": "Parasollady Gen 4",
+    "credit": null,
+    "url": "/trainers/parasollady-gen4.png"
+  },
+  {
+    "slug": "parasollady-gen6",
+    "name": "Parasollady Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/parasollady-gen6.png"
+  },
+  {
+    "slug": "paulo-masters",
+    "name": "Paulo Masters",
+    "credit": "kyledove",
+    "url": "/trainers/paulo-masters.png"
+  },
+  {
+    "slug": "paxton",
+    "name": "Paxton",
+    "credit": "kyledove",
+    "url": "/trainers/paxton.png"
+  },
+  {
+    "slug": "pearlclanmember",
+    "name": "Pearlclanmember",
+    "credit": "kyledove",
+    "url": "/trainers/pearlclanmember.png"
+  },
+  {
+    "slug": "penny",
+    "name": "Penny",
+    "credit": "ZacWeavile",
+    "url": "/trainers/penny.png"
+  },
+  {
+    "slug": "peonia",
+    "name": "Peonia",
+    "credit": "Grapo",
+    "url": "/trainers/peonia.png"
+  },
+  {
+    "slug": "peony",
+    "name": "Peony",
+    "credit": "Brumirage",
+    "url": "/trainers/peony.png"
+  },
+  {
+    "slug": "peony-league",
+    "name": "Peony League",
+    "credit": "kyledove",
+    "url": "/trainers/peony-league.png"
+  },
+  {
+    "slug": "perrin",
+    "name": "Perrin",
+    "credit": "kyledove",
+    "url": "/trainers/perrin.png"
+  },
+  {
+    "slug": "perrin-masters",
+    "name": "Perrin Masters",
+    "credit": "kyledove",
+    "url": "/trainers/perrin-masters.png"
+  },
+  {
+    "slug": "pesselle",
+    "name": "Pesselle",
+    "credit": "Brumirage",
+    "url": "/trainers/pesselle.png"
+  },
+  {
+    "slug": "petrel",
+    "name": "Petrel",
+    "credit": null,
+    "url": "/trainers/petrel.png"
+  },
+  {
+    "slug": "phil",
+    "name": "Phil",
+    "credit": "kyledove",
+    "url": "/trainers/phil.png"
+  },
+  {
+    "slug": "phillipe",
+    "name": "Phillipe",
+    "credit": "kyledove",
+    "url": "/trainers/phillipe.png"
+  },
+  {
+    "slug": "phoebe-gen3",
+    "name": "Phoebe Gen 3",
+    "credit": null,
+    "url": "/trainers/phoebe-gen3.png"
+  },
+  {
+    "slug": "phoebe-gen6",
+    "name": "Phoebe Gen 6",
+    "credit": "Brumirage",
+    "url": "/trainers/phoebe-gen6.png"
+  },
+  {
+    "slug": "phoebe-masters",
+    "name": "Phoebe Masters",
+    "credit": "Grapo",
+    "url": "/trainers/phoebe-masters.png"
+  },
+  {
+    "slug": "phorus-unite",
+    "name": "Phorus Unite",
+    "credit": "kyledove",
+    "url": "/trainers/phorus-unite.png"
+  },
+  {
+    "slug": "phyco",
+    "name": "Phyco",
+    "credit": "ZacWeavile",
+    "url": "/trainers/phyco.png"
+  },
+  {
+    "slug": "picnicker",
+    "name": "Picnicker",
+    "credit": null,
+    "url": "/trainers/picnicker.png"
+  },
+  {
+    "slug": "picnicker-gen2",
+    "name": "Picnicker Gen 2",
+    "credit": null,
+    "url": "/trainers/picnicker-gen2.png"
+  },
+  {
+    "slug": "picnicker-gen3",
+    "name": "Picnicker Gen 3",
+    "credit": null,
+    "url": "/trainers/picnicker-gen3.png"
+  },
+  {
+    "slug": "picnicker-gen3rs",
+    "name": "Picnicker Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/picnicker-gen3rs.png"
+  },
+  {
+    "slug": "picnicker-gen6",
+    "name": "Picnicker Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/picnicker-gen6.png"
+  },
+  {
+    "slug": "piers",
+    "name": "Piers",
+    "credit": "Brumirage",
+    "url": "/trainers/piers.png"
+  },
+  {
+    "slug": "piers-league",
+    "name": "Piers League",
+    "credit": "kyledove",
+    "url": "/trainers/piers-league.png"
+  },
+  {
+    "slug": "piers-masters",
+    "name": "Piers Masters",
+    "credit": "kyledove",
+    "url": "/trainers/piers-masters.png"
+  },
+  {
+    "slug": "pilot",
+    "name": "Pilot",
+    "credit": null,
+    "url": "/trainers/pilot.png"
+  },
+  {
+    "slug": "plasmagrunt",
+    "name": "Plasmagrunt",
+    "credit": null,
+    "url": "/trainers/plasmagrunt.png"
+  },
+  {
+    "slug": "plasmagrunt-gen5bw",
+    "name": "Plasmagrunt Gen 5 Bw",
+    "credit": null,
+    "url": "/trainers/plasmagrunt-gen5bw.png"
+  },
+  {
+    "slug": "plasmagruntf",
+    "name": "Plasmagruntf",
+    "credit": null,
+    "url": "/trainers/plasmagruntf.png"
+  },
+  {
+    "slug": "plasmagruntf-gen5bw",
+    "name": "Plasmagruntf Gen 5 Bw",
+    "credit": null,
+    "url": "/trainers/plasmagruntf-gen5bw.png"
+  },
+  {
+    "slug": "player-go",
+    "name": "Player Go",
+    "credit": "kyledove",
+    "url": "/trainers/player-go.png"
+  },
+  {
+    "slug": "playerf-go",
+    "name": "Playerf Go",
+    "credit": "kyledove",
+    "url": "/trainers/playerf-go.png"
+  },
+  {
+    "slug": "plumeria",
+    "name": "Plumeria",
+    "credit": "Beliot419",
+    "url": "/trainers/plumeria.png"
+  },
+  {
+    "slug": "plumeria-league",
+    "name": "Plumeria League",
+    "credit": "kyledove",
+    "url": "/trainers/plumeria-league.png"
+  },
+  {
+    "slug": "pokefan",
+    "name": "Pokefan",
+    "credit": null,
+    "url": "/trainers/pokefan.png"
+  },
+  {
+    "slug": "pokefan-gen2",
+    "name": "Pokefan Gen 2",
+    "credit": null,
+    "url": "/trainers/pokefan-gen2.png"
+  },
+  {
+    "slug": "pokefan-gen3",
+    "name": "Pokefan Gen 3",
+    "credit": null,
+    "url": "/trainers/pokefan-gen3.png"
+  },
+  {
+    "slug": "pokefan-gen4",
+    "name": "Pokefan Gen 4",
+    "credit": null,
+    "url": "/trainers/pokefan-gen4.png"
+  },
+  {
+    "slug": "pokefan-gen6",
+    "name": "Pokefan Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/pokefan-gen6.png"
+  },
+  {
+    "slug": "pokefan-gen6xy",
+    "name": "Pokefan Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/pokefan-gen6xy.png"
+  },
+  {
+    "slug": "pokefanf",
+    "name": "Pokefanf",
+    "credit": null,
+    "url": "/trainers/pokefanf.png"
+  },
+  {
+    "slug": "pokefanf-gen2",
+    "name": "Pokefanf Gen 2",
+    "credit": null,
+    "url": "/trainers/pokefanf-gen2.png"
+  },
+  {
+    "slug": "pokefanf-gen3",
+    "name": "Pokefanf Gen 3",
+    "credit": null,
+    "url": "/trainers/pokefanf-gen3.png"
+  },
+  {
+    "slug": "pokefanf-gen4",
+    "name": "Pokefanf Gen 4",
+    "credit": null,
+    "url": "/trainers/pokefanf-gen4.png"
+  },
+  {
+    "slug": "pokefanf-gen6",
+    "name": "Pokefanf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/pokefanf-gen6.png"
+  },
+  {
+    "slug": "pokefanf-gen6xy",
+    "name": "Pokefanf Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/pokefanf-gen6xy.png"
+  },
+  {
+    "slug": "pokekid",
+    "name": "Pokekid",
+    "credit": null,
+    "url": "/trainers/pokekid.png"
+  },
+  {
+    "slug": "pokekid-gen8",
+    "name": "Pokekid Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/pokekid-gen8.png"
+  },
+  {
+    "slug": "pokekidf-gen8",
+    "name": "Pokekidf Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/pokekidf-gen8.png"
+  },
+  {
+    "slug": "pokemaniac",
+    "name": "Pokemaniac",
+    "credit": null,
+    "url": "/trainers/pokemaniac.png"
+  },
+  {
+    "slug": "pokemaniac-gen1",
+    "name": "Pokemaniac Gen 1",
+    "credit": null,
+    "url": "/trainers/pokemaniac-gen1.png"
+  },
+  {
+    "slug": "pokemaniac-gen1rb",
+    "name": "Pokemaniac Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/pokemaniac-gen1rb.png"
+  },
+  {
+    "slug": "pokemaniac-gen2",
+    "name": "Pokemaniac Gen 2",
+    "credit": null,
+    "url": "/trainers/pokemaniac-gen2.png"
+  },
+  {
+    "slug": "pokemaniac-gen3",
+    "name": "Pokemaniac Gen 3",
+    "credit": null,
+    "url": "/trainers/pokemaniac-gen3.png"
+  },
+  {
+    "slug": "pokemaniac-gen3rs",
+    "name": "Pokemaniac Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/pokemaniac-gen3rs.png"
+  },
+  {
+    "slug": "pokemaniac-gen6",
+    "name": "Pokemaniac Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/pokemaniac-gen6.png"
+  },
+  {
+    "slug": "pokemaniac-gen9",
+    "name": "Pokemaniac Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/pokemaniac-gen9.png"
+  },
+  {
+    "slug": "pokemonbreeder",
+    "name": "Pokemonbreeder",
+    "credit": null,
+    "url": "/trainers/pokemonbreeder.png"
+  },
+  {
+    "slug": "pokemonbreeder-gen3",
+    "name": "Pokemonbreeder Gen 3",
+    "credit": null,
+    "url": "/trainers/pokemonbreeder-gen3.png"
+  },
+  {
+    "slug": "pokemonbreeder-gen4",
+    "name": "Pokemonbreeder Gen 4",
+    "credit": null,
+    "url": "/trainers/pokemonbreeder-gen4.png"
+  },
+  {
+    "slug": "pokemonbreeder-gen6",
+    "name": "Pokemonbreeder Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonbreeder-gen6.png"
+  },
+  {
+    "slug": "pokemonbreeder-gen6xy",
+    "name": "Pokemonbreeder Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonbreeder-gen6xy.png"
+  },
+  {
+    "slug": "pokemonbreeder-gen7",
+    "name": "Pokemonbreeder Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/pokemonbreeder-gen7.png"
+  },
+  {
+    "slug": "pokemonbreeder-gen8",
+    "name": "Pokemonbreeder Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonbreeder-gen8.png"
+  },
+  {
+    "slug": "pokemonbreederf",
+    "name": "Pokemonbreederf",
+    "credit": null,
+    "url": "/trainers/pokemonbreederf.png"
+  },
+  {
+    "slug": "pokemonbreederf-gen3",
+    "name": "Pokemonbreederf Gen 3",
+    "credit": null,
+    "url": "/trainers/pokemonbreederf-gen3.png"
+  },
+  {
+    "slug": "pokemonbreederf-gen3frlg",
+    "name": "Pokemonbreederf Gen 3 Frlg",
+    "credit": null,
+    "url": "/trainers/pokemonbreederf-gen3frlg.png"
+  },
+  {
+    "slug": "pokemonbreederf-gen4",
+    "name": "Pokemonbreederf Gen 4",
+    "credit": null,
+    "url": "/trainers/pokemonbreederf-gen4.png"
+  },
+  {
+    "slug": "pokemonbreederf-gen6",
+    "name": "Pokemonbreederf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonbreederf-gen6.png"
+  },
+  {
+    "slug": "pokemonbreederf-gen6xy",
+    "name": "Pokemonbreederf Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonbreederf-gen6xy.png"
+  },
+  {
+    "slug": "pokemonbreederf-gen7",
+    "name": "Pokemonbreederf Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/pokemonbreederf-gen7.png"
+  },
+  {
+    "slug": "pokemonbreederf-gen8",
+    "name": "Pokemonbreederf Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonbreederf-gen8.png"
+  },
+  {
+    "slug": "pokemoncenterlady",
+    "name": "Pokemoncenterlady",
+    "credit": "kyledove",
+    "url": "/trainers/pokemoncenterlady.png"
+  },
+  {
+    "slug": "pokemonranger",
+    "name": "Pokemonranger",
+    "credit": null,
+    "url": "/trainers/pokemonranger.png"
+  },
+  {
+    "slug": "pokemonranger-gen3",
+    "name": "Pokemonranger Gen 3",
+    "credit": null,
+    "url": "/trainers/pokemonranger-gen3.png"
+  },
+  {
+    "slug": "pokemonranger-gen3rs",
+    "name": "Pokemonranger Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/pokemonranger-gen3rs.png"
+  },
+  {
+    "slug": "pokemonranger-gen4",
+    "name": "Pokemonranger Gen 4",
+    "credit": null,
+    "url": "/trainers/pokemonranger-gen4.png"
+  },
+  {
+    "slug": "pokemonranger-gen6",
+    "name": "Pokemonranger Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonranger-gen6.png"
+  },
+  {
+    "slug": "pokemonranger-gen6xy",
+    "name": "Pokemonranger Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonranger-gen6xy.png"
+  },
+  {
+    "slug": "pokemonrangerf",
+    "name": "Pokemonrangerf",
+    "credit": null,
+    "url": "/trainers/pokemonrangerf.png"
+  },
+  {
+    "slug": "pokemonrangerf-gen3",
+    "name": "Pokemonrangerf Gen 3",
+    "credit": null,
+    "url": "/trainers/pokemonrangerf-gen3.png"
+  },
+  {
+    "slug": "pokemonrangerf-gen3rs",
+    "name": "Pokemonrangerf Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/pokemonrangerf-gen3rs.png"
+  },
+  {
+    "slug": "pokemonrangerf-gen4",
+    "name": "Pokemonrangerf Gen 4",
+    "credit": null,
+    "url": "/trainers/pokemonrangerf-gen4.png"
+  },
+  {
+    "slug": "pokemonrangerf-gen6",
+    "name": "Pokemonrangerf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonrangerf-gen6.png"
+  },
+  {
+    "slug": "pokemonrangerf-gen6xy",
+    "name": "Pokemonrangerf Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/pokemonrangerf-gen6xy.png"
+  },
+  {
+    "slug": "policeman",
+    "name": "Policeman",
+    "credit": null,
+    "url": "/trainers/policeman.png"
+  },
+  {
+    "slug": "policeman-gen4",
+    "name": "Policeman Gen 4",
+    "credit": null,
+    "url": "/trainers/policeman-gen4.png"
+  },
+  {
+    "slug": "policeman-gen7",
+    "name": "Policeman Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/policeman-gen7.png"
+  },
+  {
+    "slug": "policeman-gen8",
+    "name": "Policeman Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/policeman-gen8.png"
+  },
+  {
+    "slug": "poppy",
+    "name": "Poppy",
+    "credit": "kyledove",
+    "url": "/trainers/poppy.png"
+  },
+  {
+    "slug": "poppy-masters",
+    "name": "Poppy Masters",
+    "credit": "kyledove",
+    "url": "/trainers/poppy-masters.png"
+  },
+  {
+    "slug": "postman",
+    "name": "Postman",
+    "credit": "kyledove",
+    "url": "/trainers/postman.png"
+  },
+  {
+    "slug": "preschooler",
+    "name": "Preschooler",
+    "credit": null,
+    "url": "/trainers/preschooler.png"
+  },
+  {
+    "slug": "preschooler-gen6",
+    "name": "Preschooler Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/preschooler-gen6.png"
+  },
+  {
+    "slug": "preschooler-gen7",
+    "name": "Preschooler Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/preschooler-gen7.png"
+  },
+  {
+    "slug": "preschoolerf",
+    "name": "Preschoolerf",
+    "credit": null,
+    "url": "/trainers/preschoolerf.png"
+  },
+  {
+    "slug": "preschoolerf-gen6",
+    "name": "Preschoolerf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/preschoolerf-gen6.png"
+  },
+  {
+    "slug": "preschoolerf-gen7",
+    "name": "Preschoolerf Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/preschoolerf-gen7.png"
+  },
+  {
+    "slug": "preschoolers",
+    "name": "Preschoolers",
+    "credit": "Beliot419",
+    "url": "/trainers/preschoolers.png"
+  },
+  {
+    "slug": "proton",
+    "name": "Proton",
+    "credit": null,
+    "url": "/trainers/proton.png"
+  },
+  {
+    "slug": "pryce",
+    "name": "Pryce",
+    "credit": null,
+    "url": "/trainers/pryce.png"
+  },
+  {
+    "slug": "pryce-gen2",
+    "name": "Pryce Gen 2",
+    "credit": null,
+    "url": "/trainers/pryce-gen2.png"
+  },
+  {
+    "slug": "psychic",
+    "name": "Psychic",
+    "credit": null,
+    "url": "/trainers/psychic.png"
+  },
+  {
+    "slug": "psychic-gen1",
+    "name": "Psychic Gen 1",
+    "credit": null,
+    "url": "/trainers/psychic-gen1.png"
+  },
+  {
+    "slug": "psychic-gen1rb",
+    "name": "Psychic Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/psychic-gen1rb.png"
+  },
+  {
+    "slug": "psychic-gen2",
+    "name": "Psychic Gen 2",
+    "credit": null,
+    "url": "/trainers/psychic-gen2.png"
+  },
+  {
+    "slug": "psychic-gen3",
+    "name": "Psychic Gen 3",
+    "credit": null,
+    "url": "/trainers/psychic-gen3.png"
+  },
+  {
+    "slug": "psychic-gen3rs",
+    "name": "Psychic Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/psychic-gen3rs.png"
+  },
+  {
+    "slug": "psychic-gen4",
+    "name": "Psychic Gen 4",
+    "credit": null,
+    "url": "/trainers/psychic-gen4.png"
+  },
+  {
+    "slug": "psychic-gen6",
+    "name": "Psychic Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/psychic-gen6.png"
+  },
+  {
+    "slug": "psychic-lgpe",
+    "name": "Psychic Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/psychic-lgpe.png"
+  },
+  {
+    "slug": "psychicf",
+    "name": "Psychicf",
+    "credit": null,
+    "url": "/trainers/psychicf.png"
+  },
+  {
+    "slug": "psychicf-gen3",
+    "name": "Psychicf Gen 3",
+    "credit": null,
+    "url": "/trainers/psychicf-gen3.png"
+  },
+  {
+    "slug": "psychicf-gen3rs",
+    "name": "Psychicf Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/psychicf-gen3rs.png"
+  },
+  {
+    "slug": "psychicf-gen4",
+    "name": "Psychicf Gen 4",
+    "credit": null,
+    "url": "/trainers/psychicf-gen4.png"
+  },
+  {
+    "slug": "psychicfjp-gen3",
+    "name": "Psychicfjp Gen 3",
+    "credit": null,
+    "url": "/trainers/psychicfjp-gen3.png"
+  },
+  {
+    "slug": "punkgirl",
+    "name": "Punkgirl",
+    "credit": "kyledove",
+    "url": "/trainers/punkgirl.png"
+  },
+  {
+    "slug": "punkgirl-gen7",
+    "name": "Punkgirl Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/punkgirl-gen7.png"
+  },
+  {
+    "slug": "punkgirl-masters",
+    "name": "Punkgirl Masters",
+    "credit": "kyledove",
+    "url": "/trainers/punkgirl-masters.png"
+  },
+  {
+    "slug": "punkguy",
+    "name": "Punkguy",
+    "credit": "kyledove",
+    "url": "/trainers/punkguy.png"
+  },
+  {
+    "slug": "punkguy-gen7",
+    "name": "Punkguy Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/punkguy-gen7.png"
+  },
+  {
+    "slug": "raifort",
+    "name": "Raifort",
+    "credit": "kyledove",
+    "url": "/trainers/raifort.png"
+  },
+  {
+    "slug": "raihan",
+    "name": "Raihan",
+    "credit": "Brumirage",
+    "url": "/trainers/raihan.png"
+  },
+  {
+    "slug": "raihan-masters",
+    "name": "Raihan Masters",
+    "credit": "kyledove",
+    "url": "/trainers/raihan-masters.png"
+  },
+  {
+    "slug": "railstaff",
+    "name": "Railstaff",
+    "credit": "kyledove",
+    "url": "/trainers/railstaff.png"
+  },
+  {
+    "slug": "rainbowrocketgrunt",
+    "name": "Rainbowrocketgrunt",
+    "credit": "Brumirage",
+    "url": "/trainers/rainbowrocketgrunt.png"
+  },
+  {
+    "slug": "rainbowrocketgruntf",
+    "name": "Rainbowrocketgruntf",
+    "credit": "Brumirage",
+    "url": "/trainers/rainbowrocketgruntf.png"
+  },
+  {
+    "slug": "ramos",
+    "name": "Ramos",
+    "credit": "Gnomowladny",
+    "url": "/trainers/ramos.png"
+  },
+  {
+    "slug": "rancher",
+    "name": "Rancher",
+    "credit": null,
+    "url": "/trainers/rancher.png"
+  },
+  {
+    "slug": "ranmaru-conquest",
+    "name": "Ranmaru Conquest",
+    "credit": "ZacWeavile",
+    "url": "/trainers/ranmaru-conquest.png"
+  },
+  {
+    "slug": "red",
+    "name": "Red",
+    "credit": null,
+    "url": "/trainers/red.png"
+  },
+  {
+    "slug": "red-gen1",
+    "name": "Red Gen 1",
+    "credit": null,
+    "url": "/trainers/red-gen1.png"
+  },
+  {
+    "slug": "red-gen1main",
+    "name": "Red Gen 1 Main",
+    "credit": null,
+    "url": "/trainers/red-gen1main.png"
+  },
+  {
+    "slug": "red-gen1rb",
+    "name": "Red Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/red-gen1rb.png"
+  },
+  {
+    "slug": "red-gen1title",
+    "name": "Red Gen 1 Title",
+    "credit": null,
+    "url": "/trainers/red-gen1title.png"
+  },
+  {
+    "slug": "red-gen2",
+    "name": "Red Gen 2",
+    "credit": null,
+    "url": "/trainers/red-gen2.png"
+  },
+  {
+    "slug": "red-gen3",
+    "name": "Red Gen 3",
+    "credit": null,
+    "url": "/trainers/red-gen3.png"
+  },
+  {
+    "slug": "red-gen7",
+    "name": "Red Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/red-gen7.png"
+  },
+  {
+    "slug": "red-lgpe",
+    "name": "Red Lgpe",
+    "credit": "Horo",
+    "url": "/trainers/red-lgpe.png"
+  },
+  {
+    "slug": "red-masters",
+    "name": "Red Masters",
+    "credit": "kyledove",
+    "url": "/trainers/red-masters.png"
+  },
+  {
+    "slug": "red-masters2",
+    "name": "Red Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/red-masters2.png"
+  },
+  {
+    "slug": "red-masters3",
+    "name": "Red Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/red-masters3.png"
+  },
+  {
+    "slug": "red-masters4",
+    "name": "Red Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/red-masters4.png"
+  },
+  {
+    "slug": "rei",
+    "name": "Rei",
+    "credit": "Brumirage",
+    "url": "/trainers/rei.png"
+  },
+  {
+    "slug": "rei-isekai",
+    "name": "Rei Isekai",
+    "credit": "kyledove",
+    "url": "/trainers/rei-isekai.png"
+  },
+  {
+    "slug": "rei-masters",
+    "name": "Rei Masters",
+    "credit": "kyledove",
+    "url": "/trainers/rei-masters.png"
+  },
+  {
+    "slug": "reporter",
+    "name": "Reporter",
+    "credit": null,
+    "url": "/trainers/reporter.png"
+  },
+  {
+    "slug": "reporter-gen6",
+    "name": "Reporter Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/reporter-gen6.png"
+  },
+  {
+    "slug": "reporter-gen8",
+    "name": "Reporter Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/reporter-gen8.png"
+  },
+  {
+    "slug": "rhi",
+    "name": "Rhi",
+    "credit": "kyledove",
+    "url": "/trainers/rhi.png"
+  },
+  {
+    "slug": "richboy",
+    "name": "Richboy",
+    "credit": null,
+    "url": "/trainers/richboy.png"
+  },
+  {
+    "slug": "richboy-gen3",
+    "name": "Richboy Gen 3",
+    "credit": null,
+    "url": "/trainers/richboy-gen3.png"
+  },
+  {
+    "slug": "richboy-gen4",
+    "name": "Richboy Gen 4",
+    "credit": null,
+    "url": "/trainers/richboy-gen4.png"
+  },
+  {
+    "slug": "richboy-gen6",
+    "name": "Richboy Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/richboy-gen6.png"
+  },
+  {
+    "slug": "richboy-gen6xy",
+    "name": "Richboy Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/richboy-gen6xy.png"
+  },
+  {
+    "slug": "rika",
+    "name": "Rika",
+    "credit": "kyledove",
+    "url": "/trainers/rika.png"
+  },
+  {
+    "slug": "rika-masters",
+    "name": "Rika Masters",
+    "credit": "kyledove",
+    "url": "/trainers/rika-masters.png"
+  },
+  {
+    "slug": "riley",
+    "name": "Riley",
+    "credit": null,
+    "url": "/trainers/riley.png"
+  },
+  {
+    "slug": "risingstar",
+    "name": "Risingstar",
+    "credit": "Beliot419",
+    "url": "/trainers/risingstar.png"
+  },
+  {
+    "slug": "risingstar-gen6",
+    "name": "Risingstar Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/risingstar-gen6.png"
+  },
+  {
+    "slug": "risingstarf",
+    "name": "Risingstarf",
+    "credit": "Beliot419",
+    "url": "/trainers/risingstarf.png"
+  },
+  {
+    "slug": "risingstarf-gen6",
+    "name": "Risingstarf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/risingstarf-gen6.png"
+  },
+  {
+    "slug": "rita",
+    "name": "Rita",
+    "credit": "kyledove",
+    "url": "/trainers/rita.png"
+  },
+  {
+    "slug": "river",
+    "name": "River",
+    "credit": "kyledove",
+    "url": "/trainers/river.png"
+  },
+  {
+    "slug": "roark",
+    "name": "Roark",
+    "credit": null,
+    "url": "/trainers/roark.png"
+  },
+  {
+    "slug": "rocker-gen1",
+    "name": "Rocker Gen 1",
+    "credit": null,
+    "url": "/trainers/rocker-gen1.png"
+  },
+  {
+    "slug": "rocker-gen1rb",
+    "name": "Rocker Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/rocker-gen1rb.png"
+  },
+  {
+    "slug": "rocker-gen3",
+    "name": "Rocker Gen 3",
+    "credit": null,
+    "url": "/trainers/rocker-gen3.png"
+  },
+  {
+    "slug": "rocket-gen1",
+    "name": "Rocket Gen 1",
+    "credit": null,
+    "url": "/trainers/rocket-gen1.png"
+  },
+  {
+    "slug": "rocket-gen1rb",
+    "name": "Rocket Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/rocket-gen1rb.png"
+  },
+  {
+    "slug": "rocketexecutive-gen2",
+    "name": "Rocketexecutive Gen 2",
+    "credit": null,
+    "url": "/trainers/rocketexecutive-gen2.png"
+  },
+  {
+    "slug": "rocketexecutivef-gen2",
+    "name": "Rocketexecutivef Gen 2",
+    "credit": null,
+    "url": "/trainers/rocketexecutivef-gen2.png"
+  },
+  {
+    "slug": "rocketgrunt",
+    "name": "Rocketgrunt",
+    "credit": null,
+    "url": "/trainers/rocketgrunt.png"
+  },
+  {
+    "slug": "rocketgrunt-gen2",
+    "name": "Rocketgrunt Gen 2",
+    "credit": null,
+    "url": "/trainers/rocketgrunt-gen2.png"
+  },
+  {
+    "slug": "rocketgruntf",
+    "name": "Rocketgruntf",
+    "credit": null,
+    "url": "/trainers/rocketgruntf.png"
+  },
+  {
+    "slug": "rocketgruntf-gen2",
+    "name": "Rocketgruntf Gen 2",
+    "credit": null,
+    "url": "/trainers/rocketgruntf-gen2.png"
+  },
+  {
+    "slug": "rollerskater",
+    "name": "Rollerskater",
+    "credit": "kyledove",
+    "url": "/trainers/rollerskater.png"
+  },
+  {
+    "slug": "rollerskaterf",
+    "name": "Rollerskaterf",
+    "credit": "kyledove",
+    "url": "/trainers/rollerskaterf.png"
+  },
+  {
+    "slug": "rood",
+    "name": "Rood",
+    "credit": null,
+    "url": "/trainers/rood.png"
+  },
+  {
+    "slug": "rosa",
+    "name": "Rosa",
+    "credit": null,
+    "url": "/trainers/rosa.png"
+  },
+  {
+    "slug": "rosa-masters",
+    "name": "Rosa Masters",
+    "credit": "kyledove",
+    "url": "/trainers/rosa-masters.png"
+  },
+  {
+    "slug": "rosa-masters2",
+    "name": "Rosa Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/rosa-masters2.png"
+  },
+  {
+    "slug": "rosa-masters3",
+    "name": "Rosa Masters 3",
+    "credit": "Grapo",
+    "url": "/trainers/rosa-masters3.png"
+  },
+  {
+    "slug": "rosa-masters4",
+    "name": "Rosa Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/rosa-masters4.png"
+  },
+  {
+    "slug": "rosa-pokestar",
+    "name": "Rosa Pokestar",
+    "credit": "kyledove",
+    "url": "/trainers/rosa-pokestar.png"
+  },
+  {
+    "slug": "rosa-pokestar2",
+    "name": "Rosa Pokestar 2",
+    "credit": "kyledove",
+    "url": "/trainers/rosa-pokestar2.png"
+  },
+  {
+    "slug": "rosa-pokestar3",
+    "name": "Rosa Pokestar 3",
+    "credit": "kyledove",
+    "url": "/trainers/rosa-pokestar3.png"
+  },
+  {
+    "slug": "rosa-wonderlauncher",
+    "name": "Rosa Wonderlauncher",
+    "credit": null,
+    "url": "/trainers/rosa-wonderlauncher.png"
+  },
+  {
+    "slug": "rose",
+    "name": "Rose",
+    "credit": "Brumirage",
+    "url": "/trainers/rose.png"
+  },
+  {
+    "slug": "rose-zerosuit",
+    "name": "Rose Zerosuit",
+    "credit": "Fifty Shades of Rez",
+    "url": "/trainers/rose-zerosuit.png"
+  },
+  {
+    "slug": "roughneck",
+    "name": "Roughneck",
+    "credit": null,
+    "url": "/trainers/roughneck.png"
+  },
+  {
+    "slug": "roughneck-gen4",
+    "name": "Roughneck Gen 4",
+    "credit": null,
+    "url": "/trainers/roughneck-gen4.png"
+  },
+  {
+    "slug": "rowan",
+    "name": "Rowan",
+    "credit": "kyledove",
+    "url": "/trainers/rowan.png"
+  },
+  {
+    "slug": "roxanne",
+    "name": "Roxanne",
+    "credit": null,
+    "url": "/trainers/roxanne.png"
+  },
+  {
+    "slug": "roxanne-gen3",
+    "name": "Roxanne Gen 3",
+    "credit": null,
+    "url": "/trainers/roxanne-gen3.png"
+  },
+  {
+    "slug": "roxanne-gen6",
+    "name": "Roxanne Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/roxanne-gen6.png"
+  },
+  {
+    "slug": "roxanne-masters",
+    "name": "Roxanne Masters",
+    "credit": "kyledove",
+    "url": "/trainers/roxanne-masters.png"
+  },
+  {
+    "slug": "roxie",
+    "name": "Roxie",
+    "credit": null,
+    "url": "/trainers/roxie.png"
+  },
+  {
+    "slug": "roxie-masters",
+    "name": "Roxie Masters",
+    "credit": "kyledove",
+    "url": "/trainers/roxie-masters.png"
+  },
+  {
+    "slug": "roy",
+    "name": "Roy",
+    "credit": "Horo",
+    "url": "/trainers/roy.png"
+  },
+  {
+    "slug": "ruffian",
+    "name": "Ruffian",
+    "credit": "kyledove",
+    "url": "/trainers/ruffian.png"
+  },
+  {
+    "slug": "ruinmaniac",
+    "name": "Ruinmaniac",
+    "credit": null,
+    "url": "/trainers/ruinmaniac.png"
+  },
+  {
+    "slug": "ruinmaniac-gen3",
+    "name": "Ruinmaniac Gen 3",
+    "credit": null,
+    "url": "/trainers/ruinmaniac-gen3.png"
+  },
+  {
+    "slug": "ruinmaniac-gen3rs",
+    "name": "Ruinmaniac Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/ruinmaniac-gen3rs.png"
+  },
+  {
+    "slug": "ruinmaniac-gen6",
+    "name": "Ruinmaniac Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/ruinmaniac-gen6.png"
+  },
+  {
+    "slug": "rye",
+    "name": "Rye",
+    "credit": "kyledove",
+    "url": "/trainers/rye.png"
+  },
+  {
+    "slug": "ryme",
+    "name": "Ryme",
+    "credit": "kyledove",
+    "url": "/trainers/ryme.png"
+  },
+  {
+    "slug": "ryuki",
+    "name": "Ryuki",
+    "credit": "Beliot419",
+    "url": "/trainers/ryuki.png"
+  },
+  {
+    "slug": "sabi",
+    "name": "Sabi",
+    "credit": "Brumirage",
+    "url": "/trainers/sabi.png"
+  },
+  {
+    "slug": "sabrina",
+    "name": "Sabrina",
+    "credit": null,
+    "url": "/trainers/sabrina.png"
+  },
+  {
+    "slug": "sabrina-frlg",
+    "name": "Sabrina Frlg",
+    "credit": "kyledove",
+    "url": "/trainers/sabrina-frlg.png"
+  },
+  {
+    "slug": "sabrina-gen1",
+    "name": "Sabrina Gen 1",
+    "credit": null,
+    "url": "/trainers/sabrina-gen1.png"
+  },
+  {
+    "slug": "sabrina-gen1rb",
+    "name": "Sabrina Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/sabrina-gen1rb.png"
+  },
+  {
+    "slug": "sabrina-gen2",
+    "name": "Sabrina Gen 2",
+    "credit": null,
+    "url": "/trainers/sabrina-gen2.png"
+  },
+  {
+    "slug": "sabrina-gen3",
+    "name": "Sabrina Gen 3",
+    "credit": null,
+    "url": "/trainers/sabrina-gen3.png"
+  },
+  {
+    "slug": "sabrina-lgpe",
+    "name": "Sabrina Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/sabrina-lgpe.png"
+  },
+  {
+    "slug": "sabrina-masters",
+    "name": "Sabrina Masters",
+    "credit": "kyledove",
+    "url": "/trainers/sabrina-masters.png"
+  },
+  {
+    "slug": "sada",
+    "name": "Sada",
+    "credit": "kyledove",
+    "url": "/trainers/sada.png"
+  },
+  {
+    "slug": "sada-ai",
+    "name": "Sada Ai",
+    "credit": "Brumirage",
+    "url": "/trainers/sada-ai.png"
+  },
+  {
+    "slug": "sage",
+    "name": "Sage",
+    "credit": null,
+    "url": "/trainers/sage.png"
+  },
+  {
+    "slug": "sage-gen2",
+    "name": "Sage Gen 2",
+    "credit": null,
+    "url": "/trainers/sage-gen2.png"
+  },
+  {
+    "slug": "sage-gen2jp",
+    "name": "Sage Gen 2 Jp",
+    "credit": null,
+    "url": "/trainers/sage-gen2jp.png"
+  },
+  {
+    "slug": "saguaro",
+    "name": "Saguaro",
+    "credit": "kyledove",
+    "url": "/trainers/saguaro.png"
+  },
+  {
+    "slug": "sailor",
+    "name": "Sailor",
+    "credit": null,
+    "url": "/trainers/sailor.png"
+  },
+  {
+    "slug": "sailor-gen1",
+    "name": "Sailor Gen 1",
+    "credit": null,
+    "url": "/trainers/sailor-gen1.png"
+  },
+  {
+    "slug": "sailor-gen1rb",
+    "name": "Sailor Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/sailor-gen1rb.png"
+  },
+  {
+    "slug": "sailor-gen2",
+    "name": "Sailor Gen 2",
+    "credit": null,
+    "url": "/trainers/sailor-gen2.png"
+  },
+  {
+    "slug": "sailor-gen3",
+    "name": "Sailor Gen 3",
+    "credit": null,
+    "url": "/trainers/sailor-gen3.png"
+  },
+  {
+    "slug": "sailor-gen3jp",
+    "name": "Sailor Gen 3 Jp",
+    "credit": null,
+    "url": "/trainers/sailor-gen3jp.png"
+  },
+  {
+    "slug": "sailor-gen3rs",
+    "name": "Sailor Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/sailor-gen3rs.png"
+  },
+  {
+    "slug": "sailor-gen6",
+    "name": "Sailor Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/sailor-gen6.png"
+  },
+  {
+    "slug": "salvatore",
+    "name": "Salvatore",
+    "credit": "kyledove",
+    "url": "/trainers/salvatore.png"
+  },
+  {
+    "slug": "samsonoak",
+    "name": "Samsonoak",
+    "credit": "Beliot419",
+    "url": "/trainers/samsonoak.png"
+  },
+  {
+    "slug": "sanqua",
+    "name": "Sanqua",
+    "credit": "Brumirage",
+    "url": "/trainers/sanqua.png"
+  },
+  {
+    "slug": "saturn",
+    "name": "Saturn",
+    "credit": null,
+    "url": "/trainers/saturn.png"
+  },
+  {
+    "slug": "sbcmember",
+    "name": "Sbcmember",
+    "credit": "kyledove",
+    "url": "/trainers/sbcmember.png"
+  },
+  {
+    "slug": "schoolboy",
+    "name": "Schoolboy",
+    "credit": "kyledove",
+    "url": "/trainers/schoolboy.png"
+  },
+  {
+    "slug": "schoolboy-gen2",
+    "name": "Schoolboy Gen 2",
+    "credit": null,
+    "url": "/trainers/schoolboy-gen2.png"
+  },
+  {
+    "slug": "schoolgirl",
+    "name": "Schoolgirl",
+    "credit": "kyledove",
+    "url": "/trainers/schoolgirl.png"
+  },
+  {
+    "slug": "schoolkid",
+    "name": "Schoolkid",
+    "credit": null,
+    "url": "/trainers/schoolkid.png"
+  },
+  {
+    "slug": "schoolkid-gen3",
+    "name": "Schoolkid Gen 3",
+    "credit": null,
+    "url": "/trainers/schoolkid-gen3.png"
+  },
+  {
+    "slug": "schoolkid-gen4",
+    "name": "Schoolkid Gen 4",
+    "credit": null,
+    "url": "/trainers/schoolkid-gen4.png"
+  },
+  {
+    "slug": "schoolkid-gen4dp",
+    "name": "Schoolkid Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/schoolkid-gen4dp.png"
+  },
+  {
+    "slug": "schoolkid-gen6",
+    "name": "Schoolkid Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/schoolkid-gen6.png"
+  },
+  {
+    "slug": "schoolkid-gen8",
+    "name": "Schoolkid Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/schoolkid-gen8.png"
+  },
+  {
+    "slug": "schoolkidf",
+    "name": "Schoolkidf",
+    "credit": null,
+    "url": "/trainers/schoolkidf.png"
+  },
+  {
+    "slug": "schoolkidf-gen3",
+    "name": "Schoolkidf Gen 3",
+    "credit": null,
+    "url": "/trainers/schoolkidf-gen3.png"
+  },
+  {
+    "slug": "schoolkidf-gen4",
+    "name": "Schoolkidf Gen 4",
+    "credit": null,
+    "url": "/trainers/schoolkidf-gen4.png"
+  },
+  {
+    "slug": "schoolkidf-gen6",
+    "name": "Schoolkidf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/schoolkidf-gen6.png"
+  },
+  {
+    "slug": "schoolkidf-gen8",
+    "name": "Schoolkidf Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/schoolkidf-gen8.png"
+  },
+  {
+    "slug": "scientist",
+    "name": "Scientist",
+    "credit": null,
+    "url": "/trainers/scientist.png"
+  },
+  {
+    "slug": "scientist-gen1",
+    "name": "Scientist Gen 1",
+    "credit": null,
+    "url": "/trainers/scientist-gen1.png"
+  },
+  {
+    "slug": "scientist-gen1rb",
+    "name": "Scientist Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/scientist-gen1rb.png"
+  },
+  {
+    "slug": "scientist-gen2",
+    "name": "Scientist Gen 2",
+    "credit": null,
+    "url": "/trainers/scientist-gen2.png"
+  },
+  {
+    "slug": "scientist-gen3",
+    "name": "Scientist Gen 3",
+    "credit": null,
+    "url": "/trainers/scientist-gen3.png"
+  },
+  {
+    "slug": "scientist-gen4",
+    "name": "Scientist Gen 4",
+    "credit": null,
+    "url": "/trainers/scientist-gen4.png"
+  },
+  {
+    "slug": "scientist-gen4dp",
+    "name": "Scientist Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/scientist-gen4dp.png"
+  },
+  {
+    "slug": "scientist-gen6",
+    "name": "Scientist Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/scientist-gen6.png"
+  },
+  {
+    "slug": "scientist-gen7",
+    "name": "Scientist Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/scientist-gen7.png"
+  },
+  {
+    "slug": "scientist-gen9",
+    "name": "Scientist Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/scientist-gen9.png"
+  },
+  {
+    "slug": "scientistf",
+    "name": "Scientistf",
+    "credit": null,
+    "url": "/trainers/scientistf.png"
+  },
+  {
+    "slug": "scientistf-gen6",
+    "name": "Scientistf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/scientistf-gen6.png"
+  },
+  {
+    "slug": "scott",
+    "name": "Scott",
+    "credit": "kyledove",
+    "url": "/trainers/scott.png"
+  },
+  {
+    "slug": "scottie-masters",
+    "name": "Scottie Masters",
+    "credit": "Grapo",
+    "url": "/trainers/scottie-masters.png"
+  },
+  {
+    "slug": "scubadiver",
+    "name": "Scubadiver",
+    "credit": "kyledove",
+    "url": "/trainers/scubadiver.png"
+  },
+  {
+    "slug": "securitycorps",
+    "name": "Securitycorps",
+    "credit": "kyledove",
+    "url": "/trainers/securitycorps.png"
+  },
+  {
+    "slug": "securitycorpsf",
+    "name": "Securitycorpsf",
+    "credit": "kyledove",
+    "url": "/trainers/securitycorpsf.png"
+  },
+  {
+    "slug": "selene",
+    "name": "Selene",
+    "credit": "Beliot419",
+    "url": "/trainers/selene.png"
+  },
+  {
+    "slug": "selene-masters",
+    "name": "Selene Masters",
+    "credit": "kyledove",
+    "url": "/trainers/selene-masters.png"
+  },
+  {
+    "slug": "selene-masters2",
+    "name": "Selene Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/selene-masters2.png"
+  },
+  {
+    "slug": "selene-usum",
+    "name": "Selene Usum",
+    "credit": "ZacWeavile",
+    "url": "/trainers/selene-usum.png"
+  },
+  {
+    "slug": "serena",
+    "name": "Serena",
+    "credit": "kyledove",
+    "url": "/trainers/serena.png"
+  },
+  {
+    "slug": "serena-anime",
+    "name": "Serena Anime",
+    "credit": "ZacWeavile",
+    "url": "/trainers/serena-anime.png"
+  },
+  {
+    "slug": "serena-masters",
+    "name": "Serena Masters",
+    "credit": "kyledove",
+    "url": "/trainers/serena-masters.png"
+  },
+  {
+    "slug": "serena-masters2",
+    "name": "Serena Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/serena-masters2.png"
+  },
+  {
+    "slug": "serena-masters3",
+    "name": "Serena Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/serena-masters3.png"
+  },
+  {
+    "slug": "shadowtriad",
+    "name": "Shadowtriad",
+    "credit": null,
+    "url": "/trainers/shadowtriad.png"
+  },
+  {
+    "slug": "shauna",
+    "name": "Shauna",
+    "credit": "ZacWeavile",
+    "url": "/trainers/shauna.png"
+  },
+  {
+    "slug": "shauna-masters",
+    "name": "Shauna Masters",
+    "credit": "kyledove",
+    "url": "/trainers/shauna-masters.png"
+  },
+  {
+    "slug": "shauntal",
+    "name": "Shauntal",
+    "credit": null,
+    "url": "/trainers/shauntal.png"
+  },
+  {
+    "slug": "shauntal-masters",
+    "name": "Shauntal Masters",
+    "credit": "kyledove",
+    "url": "/trainers/shauntal-masters.png"
+  },
+  {
+    "slug": "shelly",
+    "name": "Shelly",
+    "credit": "Gnomowladny",
+    "url": "/trainers/shelly.png"
+  },
+  {
+    "slug": "shelly-gen3",
+    "name": "Shelly Gen 3",
+    "credit": null,
+    "url": "/trainers/shelly-gen3.png"
+  },
+  {
+    "slug": "shielbert",
+    "name": "Shielbert",
+    "credit": "Brumirage",
+    "url": "/trainers/shielbert.png"
+  },
+  {
+    "slug": "sidney",
+    "name": "Sidney",
+    "credit": "Gnomowladny",
+    "url": "/trainers/sidney.png"
+  },
+  {
+    "slug": "sidney-gen3",
+    "name": "Sidney Gen 3",
+    "credit": null,
+    "url": "/trainers/sidney-gen3.png"
+  },
+  {
+    "slug": "siebold",
+    "name": "Siebold",
+    "credit": "Gnomowladny",
+    "url": "/trainers/siebold.png"
+  },
+  {
+    "slug": "siebold-masters",
+    "name": "Siebold Masters",
+    "credit": "kyledove",
+    "url": "/trainers/siebold-masters.png"
+  },
+  {
+    "slug": "sierra",
+    "name": "Sierra",
+    "credit": "kyledove",
+    "url": "/trainers/sierra.png"
+  },
+  {
+    "slug": "sightseer",
+    "name": "Sightseer",
+    "credit": "kyledove",
+    "url": "/trainers/sightseer.png"
+  },
+  {
+    "slug": "sightseerf",
+    "name": "Sightseerf",
+    "credit": "Beliot419",
+    "url": "/trainers/sightseerf.png"
+  },
+  {
+    "slug": "silver",
+    "name": "Silver",
+    "credit": null,
+    "url": "/trainers/silver.png"
+  },
+  {
+    "slug": "silver-gen2",
+    "name": "Silver Gen 2",
+    "credit": null,
+    "url": "/trainers/silver-gen2.png"
+  },
+  {
+    "slug": "silver-gen2kanto",
+    "name": "Silver Gen 2 Kanto",
+    "credit": null,
+    "url": "/trainers/silver-gen2kanto.png"
+  },
+  {
+    "slug": "silver-masters",
+    "name": "Silver Masters",
+    "credit": "kyledove",
+    "url": "/trainers/silver-masters.png"
+  },
+  {
+    "slug": "silver-masters2",
+    "name": "Silver Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/silver-masters2.png"
+  },
+  {
+    "slug": "sina",
+    "name": "Sina",
+    "credit": "Beliot419",
+    "url": "/trainers/sina.png"
+  },
+  {
+    "slug": "sina-gen6",
+    "name": "Sina Gen 6",
+    "credit": "ZacWeavile",
+    "url": "/trainers/sina-gen6.png"
+  },
+  {
+    "slug": "sisandbro",
+    "name": "Sisandbro",
+    "credit": null,
+    "url": "/trainers/sisandbro.png"
+  },
+  {
+    "slug": "sisandbro-gen3",
+    "name": "Sisandbro Gen 3",
+    "credit": null,
+    "url": "/trainers/sisandbro-gen3.png"
+  },
+  {
+    "slug": "sisandbro-gen3rs",
+    "name": "Sisandbro Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/sisandbro-gen3rs.png"
+  },
+  {
+    "slug": "skier",
+    "name": "Skier",
+    "credit": null,
+    "url": "/trainers/skier.png"
+  },
+  {
+    "slug": "skier-gen2",
+    "name": "Skier Gen 2",
+    "credit": null,
+    "url": "/trainers/skier-gen2.png"
+  },
+  {
+    "slug": "skierf",
+    "name": "Skierf",
+    "credit": null,
+    "url": "/trainers/skierf.png"
+  },
+  {
+    "slug": "skierf-gen4dp",
+    "name": "Skierf Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/skierf-gen4dp.png"
+  },
+  {
+    "slug": "skullgrunt",
+    "name": "Skullgrunt",
+    "credit": "ZacWeavile",
+    "url": "/trainers/skullgrunt.png"
+  },
+  {
+    "slug": "skullgruntf",
+    "name": "Skullgruntf",
+    "credit": "ZacWeavile",
+    "url": "/trainers/skullgruntf.png"
+  },
+  {
+    "slug": "skyla",
+    "name": "Skyla",
+    "credit": null,
+    "url": "/trainers/skyla.png"
+  },
+  {
+    "slug": "skyla-masters",
+    "name": "Skyla Masters",
+    "credit": "kyledove",
+    "url": "/trainers/skyla-masters.png"
+  },
+  {
+    "slug": "skyla-masters2",
+    "name": "Skyla Masters 2",
+    "credit": "Grapo",
+    "url": "/trainers/skyla-masters2.png"
+  },
+  {
+    "slug": "skyla-masters3",
+    "name": "Skyla Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/skyla-masters3.png"
+  },
+  {
+    "slug": "skytrainer",
+    "name": "Skytrainer",
+    "credit": "kyledove",
+    "url": "/trainers/skytrainer.png"
+  },
+  {
+    "slug": "skytrainerf",
+    "name": "Skytrainerf",
+    "credit": "kyledove",
+    "url": "/trainers/skytrainerf.png"
+  },
+  {
+    "slug": "smasher",
+    "name": "Smasher",
+    "credit": null,
+    "url": "/trainers/smasher.png"
+  },
+  {
+    "slug": "soliera",
+    "name": "Soliera",
+    "credit": "ZacWeavile",
+    "url": "/trainers/soliera.png"
+  },
+  {
+    "slug": "sonia",
+    "name": "Sonia",
+    "credit": "Brumirage",
+    "url": "/trainers/sonia.png"
+  },
+  {
+    "slug": "sonia-masters",
+    "name": "Sonia Masters",
+    "credit": "kyledove",
+    "url": "/trainers/sonia-masters.png"
+  },
+  {
+    "slug": "sonia-masters2",
+    "name": "Sonia Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/sonia-masters2.png"
+  },
+  {
+    "slug": "sonia-professor",
+    "name": "Sonia Professor",
+    "credit": "Brumirage",
+    "url": "/trainers/sonia-professor.png"
+  },
+  {
+    "slug": "sophocles",
+    "name": "Sophocles",
+    "credit": "Beliot419",
+    "url": "/trainers/sophocles.png"
+  },
+  {
+    "slug": "sordward",
+    "name": "Sordward",
+    "credit": "Brumirage",
+    "url": "/trainers/sordward.png"
+  },
+  {
+    "slug": "sordward-shielbert",
+    "name": "Sordward Shielbert",
+    "credit": "Brumirage",
+    "url": "/trainers/sordward-shielbert.png"
+  },
+  {
+    "slug": "spark",
+    "name": "Spark",
+    "credit": "kyledove",
+    "url": "/trainers/spark.png"
+  },
+  {
+    "slug": "spark-casual",
+    "name": "Spark Casual",
+    "credit": "kyledove",
+    "url": "/trainers/spark-casual.png"
+  },
+  {
+    "slug": "spenser",
+    "name": "Spenser",
+    "credit": "kyledove",
+    "url": "/trainers/spenser.png"
+  },
+  {
+    "slug": "spenser-gen3",
+    "name": "Spenser Gen 3",
+    "credit": null,
+    "url": "/trainers/spenser-gen3.png"
+  },
+  {
+    "slug": "srandjr-gen3",
+    "name": "Srandjr Gen 3",
+    "credit": null,
+    "url": "/trainers/srandjr-gen3.png"
+  },
+  {
+    "slug": "stargrunt-s",
+    "name": "Stargrunt S",
+    "credit": "kyledove",
+    "url": "/trainers/stargrunt-s.png"
+  },
+  {
+    "slug": "stargrunt-v",
+    "name": "Stargrunt V",
+    "credit": "kyledove",
+    "url": "/trainers/stargrunt-v.png"
+  },
+  {
+    "slug": "stargruntf-s",
+    "name": "Stargruntf S",
+    "credit": "kyledove",
+    "url": "/trainers/stargruntf-s.png"
+  },
+  {
+    "slug": "stargruntf-v",
+    "name": "Stargruntf V",
+    "credit": "kyledove",
+    "url": "/trainers/stargruntf-v.png"
+  },
+  {
+    "slug": "steven",
+    "name": "Steven",
+    "credit": null,
+    "url": "/trainers/steven.png"
+  },
+  {
+    "slug": "steven-gen3",
+    "name": "Steven Gen 3",
+    "credit": null,
+    "url": "/trainers/steven-gen3.png"
+  },
+  {
+    "slug": "steven-gen6",
+    "name": "Steven Gen 6",
+    "credit": "ZacWeavile",
+    "url": "/trainers/steven-gen6.png"
+  },
+  {
+    "slug": "steven-masters",
+    "name": "Steven Masters",
+    "credit": "kyledove",
+    "url": "/trainers/steven-masters.png"
+  },
+  {
+    "slug": "steven-masters2",
+    "name": "Steven Masters 2",
+    "credit": "kyledove",
+    "url": "/trainers/steven-masters2.png"
+  },
+  {
+    "slug": "steven-masters3",
+    "name": "Steven Masters 3",
+    "credit": "kyledove",
+    "url": "/trainers/steven-masters3.png"
+  },
+  {
+    "slug": "steven-masters4",
+    "name": "Steven Masters 4",
+    "credit": "kyledove",
+    "url": "/trainers/steven-masters4.png"
+  },
+  {
+    "slug": "steven-masters5",
+    "name": "Steven Masters 5",
+    "credit": "kyledove",
+    "url": "/trainers/steven-masters5.png"
+  },
+  {
+    "slug": "streetthug",
+    "name": "Streetthug",
+    "credit": "kyledove",
+    "url": "/trainers/streetthug.png"
+  },
+  {
+    "slug": "streetthug-masters",
+    "name": "Streetthug Masters",
+    "credit": "kyledove",
+    "url": "/trainers/streetthug-masters.png"
+  },
+  {
+    "slug": "striker",
+    "name": "Striker",
+    "credit": null,
+    "url": "/trainers/striker.png"
+  },
+  {
+    "slug": "supernerd",
+    "name": "Supernerd",
+    "credit": null,
+    "url": "/trainers/supernerd.png"
+  },
+  {
+    "slug": "supernerd-gen1",
+    "name": "Supernerd Gen 1",
+    "credit": null,
+    "url": "/trainers/supernerd-gen1.png"
+  },
+  {
+    "slug": "supernerd-gen1rb",
+    "name": "Supernerd Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/supernerd-gen1rb.png"
+  },
+  {
+    "slug": "supernerd-gen2",
+    "name": "Supernerd Gen 2",
+    "credit": null,
+    "url": "/trainers/supernerd-gen2.png"
+  },
+  {
+    "slug": "supernerd-gen3",
+    "name": "Supernerd Gen 3",
+    "credit": null,
+    "url": "/trainers/supernerd-gen3.png"
+  },
+  {
+    "slug": "surfer",
+    "name": "Surfer",
+    "credit": "kyledove",
+    "url": "/trainers/surfer.png"
+  },
+  {
+    "slug": "swimmer",
+    "name": "Swimmer",
+    "credit": null,
+    "url": "/trainers/swimmer.png"
+  },
+  {
+    "slug": "swimmer-gen1",
+    "name": "Swimmer Gen 1",
+    "credit": null,
+    "url": "/trainers/swimmer-gen1.png"
+  },
+  {
+    "slug": "swimmer-gen1rb",
+    "name": "Swimmer Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/swimmer-gen1rb.png"
+  },
+  {
+    "slug": "swimmer-gen4",
+    "name": "Swimmer Gen 4",
+    "credit": null,
+    "url": "/trainers/swimmer-gen4.png"
+  },
+  {
+    "slug": "swimmer-gen4dp",
+    "name": "Swimmer Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/swimmer-gen4dp.png"
+  },
+  {
+    "slug": "swimmer-gen4jp",
+    "name": "Swimmer Gen 4 Jp",
+    "credit": null,
+    "url": "/trainers/swimmer-gen4jp.png"
+  },
+  {
+    "slug": "swimmer-gen6",
+    "name": "Swimmer Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/swimmer-gen6.png"
+  },
+  {
+    "slug": "swimmer-gen7",
+    "name": "Swimmer Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/swimmer-gen7.png"
+  },
+  {
+    "slug": "swimmer-gen8",
+    "name": "Swimmer Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/swimmer-gen8.png"
+  },
+  {
+    "slug": "swimmer-masters",
+    "name": "Swimmer Masters",
+    "credit": "kyledove",
+    "url": "/trainers/swimmer-masters.png"
+  },
+  {
+    "slug": "swimmerf",
+    "name": "Swimmerf",
+    "credit": null,
+    "url": "/trainers/swimmerf.png"
+  },
+  {
+    "slug": "swimmerf2-gen6",
+    "name": "Swimmerf 2 Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/swimmerf2-gen6.png"
+  },
+  {
+    "slug": "swimmerf2-gen7",
+    "name": "Swimmerf 2 Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/swimmerf2-gen7.png"
+  },
+  {
+    "slug": "swimmerf-gen2",
+    "name": "Swimmerf Gen 2",
+    "credit": null,
+    "url": "/trainers/swimmerf-gen2.png"
+  },
+  {
+    "slug": "swimmerf-gen3",
+    "name": "Swimmerf Gen 3",
+    "credit": null,
+    "url": "/trainers/swimmerf-gen3.png"
+  },
+  {
+    "slug": "swimmerf-gen3rs",
+    "name": "Swimmerf Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/swimmerf-gen3rs.png"
+  },
+  {
+    "slug": "swimmerf-gen4",
+    "name": "Swimmerf Gen 4",
+    "credit": null,
+    "url": "/trainers/swimmerf-gen4.png"
+  },
+  {
+    "slug": "swimmerf-gen4dp",
+    "name": "Swimmerf Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/swimmerf-gen4dp.png"
+  },
+  {
+    "slug": "swimmerf-gen6",
+    "name": "Swimmerf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/swimmerf-gen6.png"
+  },
+  {
+    "slug": "swimmerf-gen7",
+    "name": "Swimmerf Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/swimmerf-gen7.png"
+  },
+  {
+    "slug": "swimmerf-gen8",
+    "name": "Swimmerf Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/swimmerf-gen8.png"
+  },
+  {
+    "slug": "swimmerfjp-gen2",
+    "name": "Swimmerfjp Gen 2",
+    "credit": null,
+    "url": "/trainers/swimmerfjp-gen2.png"
+  },
+  {
+    "slug": "swimmerm-gen2",
+    "name": "Swimmerm Gen 2",
+    "credit": null,
+    "url": "/trainers/swimmerm-gen2.png"
+  },
+  {
+    "slug": "swimmerm-gen3",
+    "name": "Swimmerm Gen 3",
+    "credit": null,
+    "url": "/trainers/swimmerm-gen3.png"
+  },
+  {
+    "slug": "swimmerm-gen3rs",
+    "name": "Swimmerm Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/swimmerm-gen3rs.png"
+  },
+  {
+    "slug": "sycamore",
+    "name": "Sycamore",
+    "credit": "kyledove",
+    "url": "/trainers/sycamore.png"
+  },
+  {
+    "slug": "sycamore-masters",
+    "name": "Sycamore Masters",
+    "credit": "kyledove",
+    "url": "/trainers/sycamore-masters.png"
+  },
+  {
+    "slug": "tabitha",
+    "name": "Tabitha",
+    "credit": "kyledove",
+    "url": "/trainers/tabitha.png"
+  },
+  {
+    "slug": "tabitha-gen3",
+    "name": "Tabitha Gen 3",
+    "credit": null,
+    "url": "/trainers/tabitha-gen3.png"
+  },
+  {
+    "slug": "tamer-gen1",
+    "name": "Tamer Gen 1",
+    "credit": null,
+    "url": "/trainers/tamer-gen1.png"
+  },
+  {
+    "slug": "tamer-gen1rb",
+    "name": "Tamer Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/tamer-gen1rb.png"
+  },
+  {
+    "slug": "tamer-gen3",
+    "name": "Tamer Gen 3",
+    "credit": null,
+    "url": "/trainers/tamer-gen3.png"
+  },
+  {
+    "slug": "taohua",
+    "name": "Taohua",
+    "credit": "kyledove",
+    "url": "/trainers/taohua.png"
+  },
+  {
+    "slug": "tarragon",
+    "name": "Tarragon",
+    "credit": "kyledove",
+    "url": "/trainers/tarragon.png"
+  },
+  {
+    "slug": "tate",
+    "name": "Tate",
+    "credit": null,
+    "url": "/trainers/tate.png"
+  },
+  {
+    "slug": "tate-gen6",
+    "name": "Tate Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/tate-gen6.png"
+  },
+  {
+    "slug": "tate-masters",
+    "name": "Tate Masters",
+    "credit": "kyledove",
+    "url": "/trainers/tate-masters.png"
+  },
+  {
+    "slug": "tateandliza-gen3",
+    "name": "Tateandliza Gen 3",
+    "credit": null,
+    "url": "/trainers/tateandliza-gen3.png"
+  },
+  {
+    "slug": "tateandliza-gen6",
+    "name": "Tateandliza Gen 6",
+    "credit": "Brumirage",
+    "url": "/trainers/tateandliza-gen6.png"
+  },
+  {
+    "slug": "taunie",
+    "name": "Taunie",
+    "credit": "kyledove",
+    "url": "/trainers/taunie.png"
+  },
+  {
+    "slug": "teacher",
+    "name": "Teacher",
+    "credit": null,
+    "url": "/trainers/teacher.png"
+  },
+  {
+    "slug": "teacher-gen2",
+    "name": "Teacher Gen 2",
+    "credit": null,
+    "url": "/trainers/teacher-gen2.png"
+  },
+  {
+    "slug": "teacher-gen7",
+    "name": "Teacher Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/teacher-gen7.png"
+  },
+  {
+    "slug": "teamaquabeta-gen3",
+    "name": "Teamaquabeta Gen 3",
+    "credit": null,
+    "url": "/trainers/teamaquabeta-gen3.png"
+  },
+  {
+    "slug": "teamaquagruntf-gen3",
+    "name": "Teamaquagruntf Gen 3",
+    "credit": null,
+    "url": "/trainers/teamaquagruntf-gen3.png"
+  },
+  {
+    "slug": "teamaquagruntm-gen3",
+    "name": "Teamaquagruntm Gen 3",
+    "credit": null,
+    "url": "/trainers/teamaquagruntm-gen3.png"
+  },
+  {
+    "slug": "teammagmagruntf-gen3",
+    "name": "Teammagmagruntf Gen 3",
+    "credit": null,
+    "url": "/trainers/teammagmagruntf-gen3.png"
+  },
+  {
+    "slug": "teammagmagruntm-gen3",
+    "name": "Teammagmagruntm Gen 3",
+    "credit": null,
+    "url": "/trainers/teammagmagruntm-gen3.png"
+  },
+  {
+    "slug": "teammates",
+    "name": "Teammates",
+    "credit": "kyledove",
+    "url": "/trainers/teammates.png"
+  },
+  {
+    "slug": "teamrocket",
+    "name": "Teamrocket",
+    "credit": null,
+    "url": "/trainers/teamrocket.png"
+  },
+  {
+    "slug": "teamrocketgruntf-gen3",
+    "name": "Teamrocketgruntf Gen 3",
+    "credit": null,
+    "url": "/trainers/teamrocketgruntf-gen3.png"
+  },
+  {
+    "slug": "teamrocketgruntm-gen3",
+    "name": "Teamrocketgruntm Gen 3",
+    "credit": null,
+    "url": "/trainers/teamrocketgruntm-gen3.png"
+  },
+  {
+    "slug": "theroyal",
+    "name": "Theroyal",
+    "credit": "Beliot419",
+    "url": "/trainers/theroyal.png"
+  },
+  {
+    "slug": "thorton",
+    "name": "Thorton",
+    "credit": null,
+    "url": "/trainers/thorton.png"
+  },
+  {
+    "slug": "tierno",
+    "name": "Tierno",
+    "credit": "Gnomowladny",
+    "url": "/trainers/tierno.png"
+  },
+  {
+    "slug": "tina-masters",
+    "name": "Tina Masters",
+    "credit": "kyledove",
+    "url": "/trainers/tina-masters.png"
+  },
+  {
+    "slug": "toddsnap",
+    "name": "Toddsnap",
+    "credit": "kyledove",
+    "url": "/trainers/toddsnap.png"
+  },
+  {
+    "slug": "toddsnap2",
+    "name": "Toddsnap 2",
+    "credit": "kyledove",
+    "url": "/trainers/toddsnap2.png"
+  },
+  {
+    "slug": "tourist",
+    "name": "Tourist",
+    "credit": "kyledove",
+    "url": "/trainers/tourist.png"
+  },
+  {
+    "slug": "touristf",
+    "name": "Touristf",
+    "credit": "kyledove",
+    "url": "/trainers/touristf.png"
+  },
+  {
+    "slug": "touristf2",
+    "name": "Touristf 2",
+    "credit": "kyledove",
+    "url": "/trainers/touristf2.png"
+  },
+  {
+    "slug": "trace",
+    "name": "Trace",
+    "credit": "kyledove",
+    "url": "/trainers/trace.png"
+  },
+  {
+    "slug": "trevor",
+    "name": "Trevor",
+    "credit": "kyledove",
+    "url": "/trainers/trevor.png"
+  },
+  {
+    "slug": "trialguide",
+    "name": "Trialguide",
+    "credit": "kyledove",
+    "url": "/trainers/trialguide.png"
+  },
+  {
+    "slug": "trialguidef",
+    "name": "Trialguidef",
+    "credit": "kyledove",
+    "url": "/trainers/trialguidef.png"
+  },
+  {
+    "slug": "triathletebiker-gen6",
+    "name": "Triathletebiker Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/triathletebiker-gen6.png"
+  },
+  {
+    "slug": "triathletebikerf-gen3",
+    "name": "Triathletebikerf Gen 3",
+    "credit": null,
+    "url": "/trainers/triathletebikerf-gen3.png"
+  },
+  {
+    "slug": "triathletebikerm-gen3",
+    "name": "Triathletebikerm Gen 3",
+    "credit": null,
+    "url": "/trainers/triathletebikerm-gen3.png"
+  },
+  {
+    "slug": "triathleterunner-gen6",
+    "name": "Triathleterunner Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/triathleterunner-gen6.png"
+  },
+  {
+    "slug": "triathleterunnerf-gen3",
+    "name": "Triathleterunnerf Gen 3",
+    "credit": null,
+    "url": "/trainers/triathleterunnerf-gen3.png"
+  },
+  {
+    "slug": "triathleterunnerm-gen3",
+    "name": "Triathleterunnerm Gen 3",
+    "credit": null,
+    "url": "/trainers/triathleterunnerm-gen3.png"
+  },
+  {
+    "slug": "triathleteswimmer-gen6",
+    "name": "Triathleteswimmer Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/triathleteswimmer-gen6.png"
+  },
+  {
+    "slug": "triathleteswimmerf-gen3",
+    "name": "Triathleteswimmerf Gen 3",
+    "credit": null,
+    "url": "/trainers/triathleteswimmerf-gen3.png"
+  },
+  {
+    "slug": "triathleteswimmerm-gen3",
+    "name": "Triathleteswimmerm Gen 3",
+    "credit": null,
+    "url": "/trainers/triathleteswimmerm-gen3.png"
+  },
+  {
+    "slug": "tricia-masters",
+    "name": "Tricia Masters",
+    "credit": "kyledove",
+    "url": "/trainers/tricia-masters.png"
+  },
+  {
+    "slug": "trinnia-masters",
+    "name": "Trinnia Masters",
+    "credit": "kyledove",
+    "url": "/trainers/trinnia-masters.png"
+  },
+  {
+    "slug": "trista-masters",
+    "name": "Trista Masters",
+    "credit": "kyledove",
+    "url": "/trainers/trista-masters.png"
+  },
+  {
+    "slug": "tuber",
+    "name": "Tuber",
+    "credit": null,
+    "url": "/trainers/tuber.png"
+  },
+  {
+    "slug": "tuber-gen3",
+    "name": "Tuber Gen 3",
+    "credit": null,
+    "url": "/trainers/tuber-gen3.png"
+  },
+  {
+    "slug": "tuber-gen6",
+    "name": "Tuber Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/tuber-gen6.png"
+  },
+  {
+    "slug": "tuberf",
+    "name": "Tuberf",
+    "credit": null,
+    "url": "/trainers/tuberf.png"
+  },
+  {
+    "slug": "tuberf-gen3",
+    "name": "Tuberf Gen 3",
+    "credit": null,
+    "url": "/trainers/tuberf-gen3.png"
+  },
+  {
+    "slug": "tuberf-gen3rs",
+    "name": "Tuberf Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/tuberf-gen3rs.png"
+  },
+  {
+    "slug": "tuberf-gen6",
+    "name": "Tuberf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/tuberf-gen6.png"
+  },
+  {
+    "slug": "tucker",
+    "name": "Tucker",
+    "credit": "kyledove",
+    "url": "/trainers/tucker.png"
+  },
+  {
+    "slug": "tucker-gen3",
+    "name": "Tucker Gen 3",
+    "credit": null,
+    "url": "/trainers/tucker-gen3.png"
+  },
+  {
+    "slug": "tuli",
+    "name": "Tuli",
+    "credit": "kyledove",
+    "url": "/trainers/tuli.png"
+  },
+  {
+    "slug": "tulip",
+    "name": "Tulip",
+    "credit": "kyledove",
+    "url": "/trainers/tulip.png"
+  },
+  {
+    "slug": "turo",
+    "name": "Turo",
+    "credit": "kyledove",
+    "url": "/trainers/turo.png"
+  },
+  {
+    "slug": "turo-ai",
+    "name": "Turo Ai",
+    "credit": "Brumirage",
+    "url": "/trainers/turo-ai.png"
+  },
+  {
+    "slug": "twins",
+    "name": "Twins",
+    "credit": null,
+    "url": "/trainers/twins.png"
+  },
+  {
+    "slug": "twins-gen2",
+    "name": "Twins Gen 2",
+    "credit": null,
+    "url": "/trainers/twins-gen2.png"
+  },
+  {
+    "slug": "twins-gen3",
+    "name": "Twins Gen 3",
+    "credit": null,
+    "url": "/trainers/twins-gen3.png"
+  },
+  {
+    "slug": "twins-gen3rs",
+    "name": "Twins Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/twins-gen3rs.png"
+  },
+  {
+    "slug": "twins-gen4",
+    "name": "Twins Gen 4",
+    "credit": null,
+    "url": "/trainers/twins-gen4.png"
+  },
+  {
+    "slug": "twins-gen4dp",
+    "name": "Twins Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/twins-gen4dp.png"
+  },
+  {
+    "slug": "twins-gen6",
+    "name": "Twins Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/twins-gen6.png"
+  },
+  {
+    "slug": "tyme",
+    "name": "Tyme",
+    "credit": "kyledove",
+    "url": "/trainers/tyme.png"
+  },
+  {
+    "slug": "ultraforestkartenvoy",
+    "name": "Ultraforestkartenvoy",
+    "credit": "kyledove",
+    "url": "/trainers/ultraforestkartenvoy.png"
+  },
+  {
+    "slug": "unknown",
+    "name": "Unknown",
+    "credit": null,
+    "url": "/trainers/unknown.png"
+  },
+  {
+    "slug": "unknown-flipped",
+    "name": "Unknown Flipped",
+    "credit": null,
+    "url": "/trainers/unknown-flipped.png"
+  },
+  {
+    "slug": "unknownf",
+    "name": "Unknownf",
+    "credit": null,
+    "url": "/trainers/unknownf.png"
+  },
+  {
+    "slug": "unknownf-flipped",
+    "name": "Unknownf Flipped",
+    "credit": null,
+    "url": "/trainers/unknownf-flipped.png"
+  },
+  {
+    "slug": "urbain",
+    "name": "Urbain",
+    "credit": "kyledove",
+    "url": "/trainers/urbain.png"
+  },
+  {
+    "slug": "valerie",
+    "name": "Valerie",
+    "credit": "Gnomowladny",
+    "url": "/trainers/valerie.png"
+  },
+  {
+    "slug": "vessa",
+    "name": "Vessa",
+    "credit": "kyledove",
+    "url": "/trainers/vessa.png"
+  },
+  {
+    "slug": "veteran",
+    "name": "Veteran",
+    "credit": null,
+    "url": "/trainers/veteran.png"
+  },
+  {
+    "slug": "veteran-gen4",
+    "name": "Veteran Gen 4",
+    "credit": null,
+    "url": "/trainers/veteran-gen4.png"
+  },
+  {
+    "slug": "veteran-gen6",
+    "name": "Veteran Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/veteran-gen6.png"
+  },
+  {
+    "slug": "veteran-gen7",
+    "name": "Veteran Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/veteran-gen7.png"
+  },
+  {
+    "slug": "veteranf",
+    "name": "Veteranf",
+    "credit": null,
+    "url": "/trainers/veteranf.png"
+  },
+  {
+    "slug": "veteranf-gen6",
+    "name": "Veteranf Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/veteranf-gen6.png"
+  },
+  {
+    "slug": "veteranf-gen7",
+    "name": "Veteranf Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/veteranf-gen7.png"
+  },
+  {
+    "slug": "victor",
+    "name": "Victor",
+    "credit": "Brumirage",
+    "url": "/trainers/victor.png"
+  },
+  {
+    "slug": "victor-dojo",
+    "name": "Victor Dojo",
+    "credit": "Brumirage",
+    "url": "/trainers/victor-dojo.png"
+  },
+  {
+    "slug": "victor-league",
+    "name": "Victor League",
+    "credit": "kyledove",
+    "url": "/trainers/victor-league.png"
+  },
+  {
+    "slug": "victor-masters",
+    "name": "Victor Masters",
+    "credit": "kyledove",
+    "url": "/trainers/victor-masters.png"
+  },
+  {
+    "slug": "victor-tundra",
+    "name": "Victor Tundra",
+    "credit": "kyledove",
+    "url": "/trainers/victor-tundra.png"
+  },
+  {
+    "slug": "vince",
+    "name": "Vince",
+    "credit": "kyledove",
+    "url": "/trainers/vince.png"
+  },
+  {
+    "slug": "viola",
+    "name": "Viola",
+    "credit": "Gnomowladny",
+    "url": "/trainers/viola.png"
+  },
+  {
+    "slug": "viola-masters",
+    "name": "Viola Masters",
+    "credit": "kyledove",
+    "url": "/trainers/viola-masters.png"
+  },
+  {
+    "slug": "volkner",
+    "name": "Volkner",
+    "credit": null,
+    "url": "/trainers/volkner.png"
+  },
+  {
+    "slug": "volkner-masters",
+    "name": "Volkner Masters",
+    "credit": "kyledove",
+    "url": "/trainers/volkner-masters.png"
+  },
+  {
+    "slug": "volo",
+    "name": "Volo",
+    "credit": "Brumirage",
+    "url": "/trainers/volo.png"
+  },
+  {
+    "slug": "volo-ginkgo",
+    "name": "Volo Ginkgo",
+    "credit": "Grapo",
+    "url": "/trainers/volo-ginkgo.png"
+  },
+  {
+    "slug": "waiter",
+    "name": "Waiter",
+    "credit": null,
+    "url": "/trainers/waiter.png"
+  },
+  {
+    "slug": "waiter-gen4",
+    "name": "Waiter Gen 4",
+    "credit": null,
+    "url": "/trainers/waiter-gen4.png"
+  },
+  {
+    "slug": "waiter-gen4dp",
+    "name": "Waiter Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/waiter-gen4dp.png"
+  },
+  {
+    "slug": "waiter-gen9",
+    "name": "Waiter Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/waiter-gen9.png"
+  },
+  {
+    "slug": "waitress",
+    "name": "Waitress",
+    "credit": null,
+    "url": "/trainers/waitress.png"
+  },
+  {
+    "slug": "waitress-gen4",
+    "name": "Waitress Gen 4",
+    "credit": null,
+    "url": "/trainers/waitress-gen4.png"
+  },
+  {
+    "slug": "waitress-gen6",
+    "name": "Waitress Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/waitress-gen6.png"
+  },
+  {
+    "slug": "waitress-gen9",
+    "name": "Waitress Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/waitress-gen9.png"
+  },
+  {
+    "slug": "wallace",
+    "name": "Wallace",
+    "credit": null,
+    "url": "/trainers/wallace.png"
+  },
+  {
+    "slug": "wallace-gen3",
+    "name": "Wallace Gen 3",
+    "credit": null,
+    "url": "/trainers/wallace-gen3.png"
+  },
+  {
+    "slug": "wallace-gen3rs",
+    "name": "Wallace Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/wallace-gen3rs.png"
+  },
+  {
+    "slug": "wallace-gen6",
+    "name": "Wallace Gen 6",
+    "credit": "Gnomowladny",
+    "url": "/trainers/wallace-gen6.png"
+  },
+  {
+    "slug": "wallace-masters",
+    "name": "Wallace Masters",
+    "credit": "kyledove",
+    "url": "/trainers/wallace-masters.png"
+  },
+  {
+    "slug": "wally",
+    "name": "Wally",
+    "credit": "Beliot419",
+    "url": "/trainers/wally.png"
+  },
+  {
+    "slug": "wally-gen3",
+    "name": "Wally Gen 3",
+    "credit": null,
+    "url": "/trainers/wally-gen3.png"
+  },
+  {
+    "slug": "wally-masters",
+    "name": "Wally Masters",
+    "credit": "kyledove",
+    "url": "/trainers/wally-masters.png"
+  },
+  {
+    "slug": "wally-rse",
+    "name": "Wally Rse",
+    "credit": "kyledove",
+    "url": "/trainers/wally-rse.png"
+  },
+  {
+    "slug": "wattson",
+    "name": "Wattson",
+    "credit": null,
+    "url": "/trainers/wattson.png"
+  },
+  {
+    "slug": "wattson-gen3",
+    "name": "Wattson Gen 3",
+    "credit": null,
+    "url": "/trainers/wattson-gen3.png"
+  },
+  {
+    "slug": "whitney",
+    "name": "Whitney",
+    "credit": null,
+    "url": "/trainers/whitney.png"
+  },
+  {
+    "slug": "whitney-gen2",
+    "name": "Whitney Gen 2",
+    "credit": null,
+    "url": "/trainers/whitney-gen2.png"
+  },
+  {
+    "slug": "whitney-masters",
+    "name": "Whitney Masters",
+    "credit": "kyledove",
+    "url": "/trainers/whitney-masters.png"
+  },
+  {
+    "slug": "wicke",
+    "name": "Wicke",
+    "credit": "Beliot419",
+    "url": "/trainers/wicke.png"
+  },
+  {
+    "slug": "wikstrom",
+    "name": "Wikstrom",
+    "credit": "Gnomowladny",
+    "url": "/trainers/wikstrom.png"
+  },
+  {
+    "slug": "will",
+    "name": "Will",
+    "credit": null,
+    "url": "/trainers/will.png"
+  },
+  {
+    "slug": "will-gen2",
+    "name": "Will Gen 2",
+    "credit": null,
+    "url": "/trainers/will-gen2.png"
+  },
+  {
+    "slug": "willem",
+    "name": "Willem",
+    "credit": "kyledove",
+    "url": "/trainers/willem.png"
+  },
+  {
+    "slug": "willow",
+    "name": "Willow",
+    "credit": "kyledove",
+    "url": "/trainers/willow.png"
+  },
+  {
+    "slug": "willow-casual",
+    "name": "Willow Casual",
+    "credit": "kyledove",
+    "url": "/trainers/willow-casual.png"
+  },
+  {
+    "slug": "winona",
+    "name": "Winona",
+    "credit": null,
+    "url": "/trainers/winona.png"
+  },
+  {
+    "slug": "winona-gen3",
+    "name": "Winona Gen 3",
+    "credit": null,
+    "url": "/trainers/winona-gen3.png"
+  },
+  {
+    "slug": "winona-gen6",
+    "name": "Winona Gen 6",
+    "credit": "Gnomowladny",
+    "url": "/trainers/winona-gen6.png"
+  },
+  {
+    "slug": "worker",
+    "name": "Worker",
+    "credit": null,
+    "url": "/trainers/worker.png"
+  },
+  {
+    "slug": "worker2-gen6",
+    "name": "Worker 2 Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/worker2-gen6.png"
+  },
+  {
+    "slug": "worker-gen4",
+    "name": "Worker Gen 4",
+    "credit": null,
+    "url": "/trainers/worker-gen4.png"
+  },
+  {
+    "slug": "worker-gen6",
+    "name": "Worker Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/worker-gen6.png"
+  },
+  {
+    "slug": "worker-gen7",
+    "name": "Worker Gen 7",
+    "credit": "kyledove",
+    "url": "/trainers/worker-gen7.png"
+  },
+  {
+    "slug": "worker-gen8",
+    "name": "Worker Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/worker-gen8.png"
+  },
+  {
+    "slug": "worker-gen9",
+    "name": "Worker Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/worker-gen9.png"
+  },
+  {
+    "slug": "worker-lgpe",
+    "name": "Worker Lgpe",
+    "credit": "kyledove",
+    "url": "/trainers/worker-lgpe.png"
+  },
+  {
+    "slug": "workerf-gen8",
+    "name": "Workerf Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/workerf-gen8.png"
+  },
+  {
+    "slug": "workerice",
+    "name": "Workerice",
+    "credit": null,
+    "url": "/trainers/workerice.png"
+  },
+  {
+    "slug": "wulfric",
+    "name": "Wulfric",
+    "credit": "Gnomowladny",
+    "url": "/trainers/wulfric.png"
+  },
+  {
+    "slug": "xerosic",
+    "name": "Xerosic",
+    "credit": "Gnomowladny",
+    "url": "/trainers/xerosic.png"
+  },
+  {
+    "slug": "yancy",
+    "name": "Yancy",
+    "credit": "kyledove",
+    "url": "/trainers/yancy.png"
+  },
+  {
+    "slug": "yellgrunt",
+    "name": "Yellgrunt",
+    "credit": "Brumirage",
+    "url": "/trainers/yellgrunt.png"
+  },
+  {
+    "slug": "yellgruntf",
+    "name": "Yellgruntf",
+    "credit": "Brumirage",
+    "url": "/trainers/yellgruntf.png"
+  },
+  {
+    "slug": "yellow",
+    "name": "Yellow",
+    "credit": null,
+    "url": "/trainers/yellow.png"
+  },
+  {
+    "slug": "youngathlete",
+    "name": "Youngathlete",
+    "credit": "Beliot419",
+    "url": "/trainers/youngathlete.png"
+  },
+  {
+    "slug": "youngathletef",
+    "name": "Youngathletef",
+    "credit": "Beliot419",
+    "url": "/trainers/youngathletef.png"
+  },
+  {
+    "slug": "youngcouple",
+    "name": "Youngcouple",
+    "credit": null,
+    "url": "/trainers/youngcouple.png"
+  },
+  {
+    "slug": "youngcouple-gen3",
+    "name": "Youngcouple Gen 3",
+    "credit": null,
+    "url": "/trainers/youngcouple-gen3.png"
+  },
+  {
+    "slug": "youngcouple-gen3rs",
+    "name": "Youngcouple Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/youngcouple-gen3rs.png"
+  },
+  {
+    "slug": "youngcouple-gen4dp",
+    "name": "Youngcouple Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/youngcouple-gen4dp.png"
+  },
+  {
+    "slug": "youngcouple-gen6",
+    "name": "Youngcouple Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/youngcouple-gen6.png"
+  },
+  {
+    "slug": "youngn",
+    "name": "Youngn",
+    "credit": "Gnomowladny",
+    "url": "/trainers/youngn.png"
+  },
+  {
+    "slug": "youngster",
+    "name": "Youngster",
+    "credit": null,
+    "url": "/trainers/youngster.png"
+  },
+  {
+    "slug": "youngster-gen1",
+    "name": "Youngster Gen 1",
+    "credit": null,
+    "url": "/trainers/youngster-gen1.png"
+  },
+  {
+    "slug": "youngster-gen1rb",
+    "name": "Youngster Gen 1 Rb",
+    "credit": null,
+    "url": "/trainers/youngster-gen1rb.png"
+  },
+  {
+    "slug": "youngster-gen2",
+    "name": "Youngster Gen 2",
+    "credit": null,
+    "url": "/trainers/youngster-gen2.png"
+  },
+  {
+    "slug": "youngster-gen3",
+    "name": "Youngster Gen 3",
+    "credit": null,
+    "url": "/trainers/youngster-gen3.png"
+  },
+  {
+    "slug": "youngster-gen3rs",
+    "name": "Youngster Gen 3 Rs",
+    "credit": null,
+    "url": "/trainers/youngster-gen3rs.png"
+  },
+  {
+    "slug": "youngster-gen4",
+    "name": "Youngster Gen 4",
+    "credit": null,
+    "url": "/trainers/youngster-gen4.png"
+  },
+  {
+    "slug": "youngster-gen4dp",
+    "name": "Youngster Gen 4 Dp",
+    "credit": null,
+    "url": "/trainers/youngster-gen4dp.png"
+  },
+  {
+    "slug": "youngster-gen6",
+    "name": "Youngster Gen 6",
+    "credit": "kyledove",
+    "url": "/trainers/youngster-gen6.png"
+  },
+  {
+    "slug": "youngster-gen6xy",
+    "name": "Youngster Gen 6 Xy",
+    "credit": "kyledove",
+    "url": "/trainers/youngster-gen6xy.png"
+  },
+  {
+    "slug": "youngster-gen7",
+    "name": "Youngster Gen 7",
+    "credit": "Beliot419",
+    "url": "/trainers/youngster-gen7.png"
+  },
+  {
+    "slug": "youngster-gen8",
+    "name": "Youngster Gen 8",
+    "credit": "kyledove",
+    "url": "/trainers/youngster-gen8.png"
+  },
+  {
+    "slug": "youngster-gen9",
+    "name": "Youngster Gen 9",
+    "credit": "kyledove",
+    "url": "/trainers/youngster-gen9.png"
+  },
+  {
+    "slug": "youngster-masters",
+    "name": "Youngster Masters",
+    "credit": "kyledove",
+    "url": "/trainers/youngster-masters.png"
+  },
+  {
+    "slug": "yukito-hideko",
+    "name": "Yukito Hideko",
+    "credit": "kyledove",
+    "url": "/trainers/yukito-hideko.png"
+  },
+  {
+    "slug": "zinnia",
+    "name": "Zinnia",
+    "credit": "Gnomowladny",
+    "url": "/trainers/zinnia.png"
+  },
+  {
+    "slug": "zinnia-masters",
+    "name": "Zinnia Masters",
+    "credit": "kyledove",
+    "url": "/trainers/zinnia-masters.png"
+  },
+  {
+    "slug": "zinzolin",
+    "name": "Zinzolin",
+    "credit": null,
+    "url": "/trainers/zinzolin.png"
+  },
+  {
+    "slug": "zirco-unite",
+    "name": "Zirco Unite",
+    "credit": "kyledove",
+    "url": "/trainers/zirco-unite.png"
+  },
+  {
+    "slug": "zisu",
+    "name": "Zisu",
+    "credit": "Brumirage",
+    "url": "/trainers/zisu.png"
+  },
+  {
+    "slug": "zossie",
+    "name": "Zossie",
+    "credit": "ZacWeavile",
+    "url": "/trainers/zossie.png"
+  }
+]

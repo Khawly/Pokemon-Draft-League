@@ -627,7 +627,7 @@ export async function submitDraftPick(
   if (error) {
     /*
      * draft_picks_slot_uk is unique on (league_id, season_id, overall_pick), so a
-     * click that lands after the server heartbeat has already resolved the turn
+     * click that lands after the server sweep has already resolved the turn
      * collides on it. That is a race the member did not cause and losing it is not
      * actionable, so say so rather than showing them a Postgres constraint name.
      */

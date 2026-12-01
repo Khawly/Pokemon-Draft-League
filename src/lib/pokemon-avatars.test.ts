@@ -1,16 +1,18 @@
 /*
- * Tests for the Pokemon sprite avatar picker.
+ * Tests for the Pokemon and trainer sprite avatar picker.
  *
  * These cover the two ways a search is expected to work - typed names and exact
- * dex numbers - plus the path check that keeps clearing a sprite avatar from
- * reaching into the upload bucket.
+ * dex numbers - plus trainer search and the path check that keeps clearing a
+ * bundled avatar from reaching into the upload bucket.
  */
 import { describe, expect, it } from "vitest";
 
 import {
   isPokemonSpriteAvatarUrl,
   MAX_POKEMON_AVATAR_RESULTS,
+  MAX_TRAINER_AVATAR_RESULTS,
   searchPokemonAvatars,
+  searchTrainerAvatars,
 } from "@/lib/pokemon-avatars";
 
 describe("searchPokemonAvatars", () => {
@@ -56,10 +58,42 @@ describe("searchPokemonAvatars", () => {
   });
 });
 
+describe("searchTrainerAvatars", () => {
+  it("matches a trainer by name", () => {
+    const [first] = searchTrainerAvatars("red");
+    expect(first?.name).toBe("Red");
+    expect(first?.url).toBe("/trainers/red.png");
+  });
+
+  it("matches a trainer slug and artist credit", () => {
+    expect(searchTrainerAvatars("blue gen 1 champion")[0]?.slug).toBe(
+      "blue-gen1champion",
+    );
+    expect(searchTrainerAvatars("kyledove").length).toBeGreaterThan(0);
+  });
+
+  it("offers an alphabetical start when the query is empty", () => {
+    const first = searchTrainerAvatars("");
+    expect(first[0]?.name).toBe("Aaron");
+    expect(first[0]?.url).toBe("/trainers/aaron.png");
+  });
+
+  it("caps the number of results it returns", () => {
+    expect(searchTrainerAvatars("", 5)).toHaveLength(5);
+    expect(searchTrainerAvatars("", MAX_TRAINER_AVATAR_RESULTS)).toHaveLength(
+      MAX_TRAINER_AVATAR_RESULTS,
+    );
+  });
+});
+
 describe("isPokemonSpriteAvatarUrl", () => {
   it("recognises a bundled sprite path", () => {
     expect(isPokemonSpriteAvatarUrl("/sprites/25.png")).toBe(true);
     expect(isPokemonSpriteAvatarUrl("/sprites/10033.png")).toBe(true);
+    expect(isPokemonSpriteAvatarUrl("/trainers/red.png")).toBe(true);
+    expect(isPokemonSpriteAvatarUrl("/trainers/blue-gen1champion.png")).toBe(
+      true,
+    );
   });
 
   it("leaves uploaded and empty avatars alone", () => {
@@ -71,5 +105,6 @@ describe("isPokemonSpriteAvatarUrl", () => {
     expect(isPokemonSpriteAvatarUrl(null)).toBe(false);
     expect(isPokemonSpriteAvatarUrl(undefined)).toBe(false);
     expect(isPokemonSpriteAvatarUrl("/sprites/not-a-number.png")).toBe(false);
+    expect(isPokemonSpriteAvatarUrl("/trainers/not a slug.png")).toBe(false);
   });
 });

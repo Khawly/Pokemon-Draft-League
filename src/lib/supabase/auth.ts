@@ -275,19 +275,6 @@ export interface UserProfileRow {
   name_color: string | null;
 }
 
-/** Bucket holding profile avatars. */
-const AVATAR_BUCKET = "avatars";
-
-/**
- * Path of a member's avatar inside the bucket.
- *
- * @param userId - The member whose avatar is addressed.
- * @returns The storage path.
- */
-function avatarPath(userId: string): string {
-  return `${userId}/avatars/avatar.webp`;
-}
-
 /**
  * Reads the current browser session.
  *
@@ -358,45 +345,4 @@ export async function loadUserProfile(
   }
 
   return (data as UserProfileRow | null) ?? null;
-}
-
-/**
- * Removes a member's uploaded avatar.
- *
- * @param userId - The member whose avatar to remove.
- * @throws When storage rejects the delete.
- */
-export async function removeAvatar(userId: string): Promise<void> {
-  const { error } = await supabase.storage
-    .from(AVATAR_BUCKET)
-    .remove([avatarPath(userId)]);
-
-  if (error) {
-    throw new Error(error.message);
-  }
-}
-
-/**
- * Uploads a member's avatar and returns its public URL.
- *
- * @param userId - The member whose avatar to replace.
- * @param file - The image to store.
- * @returns The public URL, cache-busted so the new image is picked up.
- * @throws When storage rejects the upload.
- */
-export async function uploadAvatar(
-  userId: string,
-  file: File,
-): Promise<string> {
-  const path = avatarPath(userId);
-  const { error } = await supabase.storage
-    .from(AVATAR_BUCKET)
-    .upload(path, file, { cacheControl: "0", upsert: true });
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  const { data } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
-  return `${data.publicUrl}?t=${Date.now()}`;
 }

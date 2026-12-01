@@ -1,13 +1,14 @@
 /*
- * Searchable Pokemon sprite avatars for member profiles.
+ * Searchable Pokemon and trainer sprite avatars for member profiles.
  *
- * Members can use any bundled Pokemon sprite as their avatar instead of uploading
- * a picture. The sprite's local path is stored in the same `avatar_url` column an
- * uploaded image uses, so every page that already renders an avatar shows the
- * sprite without a schema change. This module builds the search index once and
- * recognises a sprite path again when one has to be cleared.
+ * Members can use any bundled Pokemon sprite or trainer sprite as their avatar.
+ * The sprite's local path is stored in the same `avatar_url` column every avatar
+ * surface reads, so pages show the sprite without a schema change. This module
+ * builds the search indexes once and recognises a bundled path when one needs
+ * validating.
  */
 
+import trainersJson from "@/data/pokemon-trainers.json";
 import { FORMS_DATA, POKEMON_DATA, getSpriteUrl } from "@/lib/pokeapi";
 
 /** One selectable Pokemon sprite in the avatar picker. */
@@ -30,8 +31,31 @@ export interface PokemonAvatarOption {
  */
 export const MAX_POKEMON_AVATAR_RESULTS = 36;
 
-/** An option plus the pre-normalized text its search matches against. */
+/** One selectable trainer sprite in the avatar picker. */
+export interface TrainerAvatarOption {
+  /** Showdown slug, e.g. "blue-gen1champion". */
+  slug: string;
+  /** Display name, e.g. "Blue Gen 1 Champion". */
+  name: string;
+  /** Artist credit from the sprite index, when one was supplied. */
+  credit: string | null;
+  /** Local sprite path, stored as the profile's avatar URL. */
+  url: string;
+}
+
+/**
+ * How many trainer matches the picker renders at once.
+ *
+ * The trainer index is over a thousand entries, so the grid is capped like the
+ * Pokemon one and members narrow it with the search box.
+ */
+export const MAX_TRAINER_AVATAR_RESULTS = 36;
+
+/** An avatar option plus the pre-normalized text its search matches against. */
 type IndexedOption = PokemonAvatarOption & { searchText: string };
+
+/** A trainer option plus the pre-normalized text its search matches against. */
+type IndexedTrainerOption = TrainerAvatarOption & { searchText: string };
 
 /**
  * Normalizes a name or query so punctuation, accents, and spacing cannot stop a
@@ -70,6 +94,22 @@ const POKEMON_AVATAR_OPTIONS: IndexedOption[] = [
     left.dexNumber - right.dexNumber || left.spriteId - right.spriteId,
 );
 
+/** Every bundled trainer sprite, ordered by display name. */
+const TRAINER_AVATAR_OPTIONS: IndexedTrainerOption[] = (
+  trainersJson as TrainerAvatarOption[]
+)
+  .map((trainer) => ({
+    ...trainer,
+    searchText: normalizeSearch(
+      `${trainer.name} ${trainer.slug} ${trainer.credit ?? ""}`,
+    ),
+  }))
+  .sort(
+    (left, right) =>
+      left.name.localeCompare(right.name) ||
+      left.slug.localeCompare(right.slug),
+  );
+
 /**
  * Searches the bundled sprites by name, slug, or exact dex number.
  *
@@ -102,16 +142,49 @@ export function searchPokemonAvatars(
 }
 
 /**
- * Reports whether a profile avatar URL points at a bundled Pokemon sprite.
+ * Searches the bundled trainer sprites by name, slug, or artist credit.
  *
- * A sprite avatar has no object in the avatars storage bucket, so clearing one
- * must not attempt a storage delete.
+ * An empty query returns the start of the alphabetical list so the picker still
+ * offers a browsable starting point.
+ *
+ * @param query - What the member typed into the search box.
+ * @param limit - Maximum number of options to return.
+ * @returns Matching trainer options, in display-name order.
+ */
+export function searchTrainerAvatars(
+  query: string,
+  limit: number = MAX_TRAINER_AVATAR_RESULTS,
+): TrainerAvatarOption[] {
+  const normalized = normalizeSearch(query);
+  const matches = normalized
+    ? TRAINER_AVATAR_OPTIONS.filter((option) =>
+        option.searchText.includes(normalized),
+      )
+    : TRAINER_AVATAR_OPTIONS;
+
+  return matches.slice(0, Math.max(0, limit)).map((option) => ({
+    slug: option.slug,
+    name: option.name,
+    credit: option.credit,
+    url: option.url,
+  }));
+}
+
+/**
+ * Reports whether a profile avatar URL points at a bundled sprite.
+ *
+ * A bundled Pokemon or trainer sprite has no object in the avatars storage
+ * bucket, so callers can tell it apart from an uploaded avatar.
  *
  * @param avatarUrl - The profile's stored avatar URL, if any.
- * @returns True when the URL is one of the local sprite paths.
+ * @returns True when the URL is one of the local bundled sprite paths.
  */
 export function isPokemonSpriteAvatarUrl(
   avatarUrl: string | null | undefined,
 ): boolean {
-  return typeof avatarUrl === "string" && /^\/sprites\/\d+\.png$/.test(avatarUrl);
+  return (
+    typeof avatarUrl === "string" &&
+    (/^\/sprites\/\d+\.png$/.test(avatarUrl) ||
+      /^\/trainers\/[a-z0-9-]+\.png$/.test(avatarUrl))
+  );
 }

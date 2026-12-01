@@ -3,8 +3,8 @@
  *
  * One bar now carries everything that used to be split between the top bar and
  * the league sub-navigation: the home link, the league selector, the season
- * selector, the league page tabs, the alert badges, the Donate link, and the
- * settings gear.
+ * selector, the league page tabs, the alert badges, the Donate link, the settings
+ * gear, and the member's own avatar, which opens User Settings.
  * Keeping them together means the league and season a page is showing are
  * visible beside the tabs that switch pages, and there is no second sticky row
  * eating vertical space.
@@ -21,6 +21,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useRef } from "react";
 
 import { LeagueSettingsMenu } from "@/components/league-settings-menu";
+import { MemberAvatar } from "@/components/member-avatar";
+import { PokemonSprite } from "@/components/pokemon-sprite";
 import { TabNotification } from "@/components/nav-alert-badge";
 import { useLeagueShell } from "@/components/league-shell-context";
 import { LEAGUE_TABS, routeFor } from "@/lib/league-routes";
@@ -35,8 +37,7 @@ import { confirmDiscardUnsavedChanges } from "@/lib/unsaved-changes";
  * it is kept here rather than behind an environment variable. Opening the hosted
  * donate page directly keeps the nav free of a third-party script.
  */
-const PAYPAL_DONATE_URL =
-  "https://www.paypal.com/ncp/payment/P6VVAFE8P5RWS";
+const PAYPAL_DONATE_URL = "https://www.paypal.com/ncp/payment/P6VVAFE8P5RWS";
 
 /**
  * Keeps `--app-nav-height` on the document root in sync with the sticky nav.
@@ -107,6 +108,7 @@ export function TopNav() {
   const pathname = usePathname();
   const {
     isReady,
+    profile,
     leagueOptions,
     selectedLeague,
     seasons,
@@ -259,7 +261,7 @@ export function TopNav() {
           <button
             type="button"
             onClick={() => void navigate("/create-league")}
-            className="min-w-0 flex-1 shrink-0 rounded-xl border border-amber-500/60 bg-amber-500/10 px-3 py-2 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 sm:flex-none"
+            className="inline-flex h-10 min-w-0 flex-1 shrink-0 items-center justify-center rounded-xl border border-amber-500/60 bg-amber-500/10 px-3 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 sm:flex-none"
           >
             + Create New League
           </button>
@@ -269,7 +271,7 @@ export function TopNav() {
             <select
               value={selectedLeague}
               onChange={handleLeagueChange}
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400 sm:w-56"
+              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400 sm:w-56"
               aria-label="League dropdown"
             >
               {leagueOptions.map((league) => (
@@ -294,7 +296,7 @@ export function TopNav() {
                   void selectSeason(nextSeasonId);
                 }
               }}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+              className="h-10 rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-slate-100 outline-none focus:border-amber-500"
               aria-label="Season"
             >
               {seasons.map((season) => (
@@ -312,7 +314,7 @@ export function TopNav() {
             <select
               value={activePageTabSlug}
               onChange={(event) => void handleTabClick(event.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400"
+              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400"
               aria-label="League page"
             >
               {activePageTabSlug === "" && (
@@ -356,7 +358,7 @@ export function TopNav() {
                   type="button"
                   onClick={() => void handleTabClick(tab.slug)}
                   aria-current={active ? "page" : undefined}
-                  className={`relative shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                  className={`relative inline-flex h-10 shrink-0 items-center rounded-full px-3 text-sm font-medium transition ${
                     active
                       ? "bg-amber-500 text-slate-950"
                       : "bg-slate-800 text-slate-300 hover:bg-slate-700"
@@ -377,16 +379,30 @@ export function TopNav() {
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <a
-            href={PAYPAL_DONATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Donate via PayPal"
-            title="Donate via PayPal"
-            className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-200 transition hover:border-amber-400 hover:bg-amber-500/20"
-          >
-            Donate
-          </a>
+          <div className="flex items-center gap-1">
+            <span
+              className="flex shrink-0 -translate-y-[7px] -mr-7 items-center justify-center"
+              title="Gimmighoul (Roaming Form)"
+              aria-hidden="true"
+            >
+              <PokemonSprite
+                spriteId={10263}
+                name="Gimmighoul (Roaming Form)"
+                size={80}
+              />
+            </span>
+
+            <a
+              href={PAYPAL_DONATE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Donate via PayPal"
+              title="Donate via PayPal"
+              className="inline-flex h-10 items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-3 text-sm font-semibold text-amber-200 transition hover:border-amber-400 hover:bg-amber-500/20"
+            >
+              Donate
+            </a>
+          </div>
 
           <LeagueSettingsMenu
             leagueId={
@@ -395,6 +411,39 @@ export function TopNav() {
             seasonId={selectedSeasonId}
             isOwner={isOwner}
           />
+
+          {/*
+            The member's avatar doubles as the User Settings button. Showing the
+            picture they chose is a clearer account affordance than a second
+            text button, and it keeps the identity visible from every page.
+          */}
+          <button
+            type="button"
+            onClick={() => {
+              void navigate("/settings");
+            }}
+            aria-label="User Settings"
+            aria-current={pathname === "/settings" ? "page" : undefined}
+            title={
+              profile.displayName
+                ? `${profile.displayName} — User Settings`
+                : "User Settings"
+            }
+            className={`rounded-full transition hover:opacity-85 ${
+              pathname === "/settings"
+                ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-slate-950"
+                : ""
+            }`}
+          >
+            <MemberAvatar
+              name={profile.displayName}
+              color={profile.nameColor}
+              avatarUrl={profile.avatarUrl}
+              initials={profile.avatarInitials}
+              size={40}
+              textClassName="text-sm"
+            />
+          </button>
         </div>
       </div>
     </header>

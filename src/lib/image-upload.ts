@@ -1,8 +1,8 @@
 /*
- * Browser-side image normalization for uploaded profile and league images.
+ * Browser-side image normalization for uploaded league images.
  *
- * Both surfaces accept the same formats and enforce the same limits, so the
- * validation and WebP re-encoding live here rather than being duplicated in two
+ * The upload surfaces accept the same formats and enforce the same limits, so
+ * the validation and WebP re-encoding live here rather than being duplicated in
  * page components. The output is a small WebP file suitable for Supabase
  * Storage, which keeps uploads predictable regardless of the source image.
  */
@@ -54,10 +54,10 @@ function loadImageFromDataUrl(dataUrl: string): Promise<HTMLImageElement> {
  *
  * Accepts PNG, JPG, and WebP up to 100 KB. The image is scaled down so its
  * longest edge is 512 pixels before being encoded at 75% quality, matching the
- * format used by profile avatars.
+ * format used by league images.
  *
  * @param file - The source image file.
- * @param namePrefix - Prefix for the generated file name, e.g. `"avatar"`.
+ * @param namePrefix - Prefix for the generated file name, e.g. `"league"`.
  * @returns A promise resolving to the compressed WebP file.
  * @throws If the type or size is not allowed, or the browser cannot encode it.
  */

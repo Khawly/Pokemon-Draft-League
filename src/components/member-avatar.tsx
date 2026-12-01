@@ -1,5 +1,6 @@
 /*
- * A member's avatar: their uploaded picture, or their initials in their chosen colour.
+ * A member's avatar: their chosen sprite or stored picture, or their initials in
+ * their chosen colour.
  *
  * Every page drew its own version of this, and they had drifted: three different
  * circle sizes, two different default backgrounds, and initials in three different
@@ -22,7 +23,7 @@ export interface MemberAvatarProps {
   name: string | null | undefined;
   /** The member's stored colour. Unrecognised values fall back to the default. */
   color?: string | null;
-  /** The member's uploaded avatar, or null to show initials. */
+  /** The member's chosen avatar (sprite or stored picture), or null for initials. */
   avatarUrl?: string | null;
   /**
    * Initials the member chose for themselves.
@@ -37,8 +38,8 @@ export interface MemberAvatarProps {
   /**
    * Force-remount key for the image element.
    *
-   * The settings preview uses this to bust the browser cache after an upload, since
-   * the new picture lands at a new URL only once storage has settled.
+   * The settings preview uses this to remount the image when a different sprite
+   * is chosen, so the previous image cannot linger.
    */
   imageKey?: number | string;
   /**

@@ -19,8 +19,14 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { MemberName } from "@/components/member-name";
 import { SpriteTile } from "@/components/sprite-tile";
 import { badgeForSeason } from "@/lib/hall-of-fame";
-import { getSelectedLeague, SELECTED_LEAGUE_CHANGED_EVENT } from "@/lib/league-selection";
-import { loadHallOfFame, type HallOfFameEntry } from "@/lib/supabase/hall-of-fame";
+import {
+  getSelectedLeague,
+  SELECTED_LEAGUE_CHANGED_EVENT,
+} from "@/lib/league-selection";
+import {
+  loadHallOfFame,
+  type HallOfFameEntry,
+} from "@/lib/supabase/hall-of-fame";
 import { LoadingGif } from "@/components/loading-gif";
 import { PageShell, PageShellLoading } from "@/components/page-shell";
 
@@ -205,38 +211,33 @@ function HallOfFameContent() {
   return (
     <PageShell>
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40">
-          <h1 className="text-3xl font-bold text-white">Hall of Fame</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Every champion this league has crowned, with the badge their title
-            is worth. Eight titles earn a region&apos;s badges, then the next
-            region begins.
-          </p>
-        </header>
+        <h1 className="text-3xl font-bold text-white">Hall of Fame</h1>
+      </header>
 
-        {!leagueId ? (
-          <p className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400">
-            Choose a league to see its history.
-          </p>
-        ) : loading ? (
-          <p className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400">
-            <LoadingGif label="Loading the Hall of Fame" />
-          </p>
-        ) : error ? (
-          <p className="rounded-2xl border border-rose-900 bg-rose-950/40 p-6 text-sm text-rose-200">
-            {error}
-          </p>
-        ) : entries.length === 0 ? (
-          <p className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400">
-            No champion yet. The first entry appears once a season&apos;s grand
-            final is settled.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-4">
-            {entries.map((entry) => (
-              <ChampionCard key={entry.season} entry={entry} />
-            ))}
-          </div>
-        )}
+      {!leagueId ? (
+        <p className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400">
+          Choose a league to see its history.
+        </p>
+      ) : loading ? (
+        <p className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400">
+          <LoadingGif label="Loading the Hall of Fame" />
+        </p>
+      ) : error ? (
+        <p className="rounded-2xl border border-rose-900 bg-rose-950/40 p-6 text-sm text-rose-200">
+          {error}
+        </p>
+      ) : entries.length === 0 ? (
+        <p className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 text-sm text-slate-400">
+          No champion yet. The first entry appears once a season&apos;s grand
+          final is settled.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {entries.map((entry) => (
+            <ChampionCard key={entry.season} entry={entry} />
+          ))}
+        </div>
+      )}
     </PageShell>
   );
 }

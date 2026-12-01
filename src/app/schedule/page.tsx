@@ -259,7 +259,7 @@ function SchedulePageContent({
         try {
           await runWeekDeadlineSweep();
         } catch {
-          // Best effort: the server heartbeat retries it.
+          // Best effort: the server sweep retries it.
         }
 
         const next = await refresh(activeLeagueId);

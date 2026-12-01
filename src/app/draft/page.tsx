@@ -29,7 +29,15 @@
 "use client";
 
 import Image from "next/image";
-import { Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import { useConfirm } from "@/components/confirm-dialog";
 import { useRealtimeInvalidation } from "@/lib/use-realtime-invalidation";
@@ -58,9 +66,18 @@ import {
 import { AbilityTooltip } from "@/components/ability-tooltip";
 import { MemberName } from "@/components/member-name";
 import { MemberAvatar } from "@/components/member-avatar";
-import { getPokemonDetailsBySlug, getPokemonEntryBySlug, getSpriteUrl } from "@/lib/pokeapi";
+import {
+  getPokemonDetailsBySlug,
+  getPokemonEntryBySlug,
+  getSpriteUrl,
+} from "@/lib/pokeapi";
 import { useUserTimeZone } from "@/lib/user-timezone";
-import { PageShell, PageShellCard, PageShellError, PageShellLoading } from "@/components/page-shell";
+import {
+  PageShell,
+  PageShellCard,
+  PageShellError,
+  PageShellLoading,
+} from "@/components/page-shell";
 import { TablePagination } from "@/components/table-pagination";
 import { getSelectedSeason } from "@/lib/season-selection";
 import { Card } from "@/components/card";
@@ -313,7 +330,8 @@ function DraftTimer({
    */
   quietActive?: boolean;
 }) {
-  const limitMs = (limitMinutes && limitMinutes > 0 ? limitMinutes : 5) * 60_000;
+  const limitMs =
+    (limitMinutes && limitMinutes > 0 ? limitMinutes : 5) * 60_000;
 
   if (status === "draft_active" && startedAt) {
     const deadline = new Date(startedAt).getTime() + limitMs;
@@ -475,7 +493,9 @@ function DraftHeader({
               onClick={onTogglePause}
               disabled={pausing}
               className="rounded-xl border border-slate-700 bg-slate-800/60 px-4 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-700/60 disabled:cursor-not-allowed disabled:opacity-40"
-              title={isPaused ? "Resume the draft timer" : "Pause the draft timer"}
+              title={
+                isPaused ? "Resume the draft timer" : "Pause the draft timer"
+              }
             >
               {pausing ? "..." : isPaused ? "Play" : "Pause"}
             </button>
@@ -535,7 +555,9 @@ function DraftHeader({
         */}
         {quietHours.enabled && quietHours.label && (
           <span
-            className={quietHours.activeNow ? "text-amber-300" : "text-slate-400"}
+            className={
+              quietHours.activeNow ? "text-amber-300" : "text-slate-400"
+            }
             title={
               quietHours.zone
                 ? `Set by the league in ${quietHours.zone}`
@@ -569,8 +591,7 @@ function DraftHeader({
 type PickBoardLayout = "column" | "row" | "table";
 
 /** LocalStorage key persisting the member's preferred pick board layout. */
-const PICK_BOARD_LAYOUT_STORAGE_KEY =
-  "pokemon-draft-league:draft-board-layout";
+const PICK_BOARD_LAYOUT_STORAGE_KEY = "pokemon-draft-league:draft-board-layout";
 
 /**
  * The board views offered by the header toggle, in the order they appear.
@@ -794,7 +815,17 @@ function usePickBoardRows(goods: DraftGoods): PickBoardRow[] {
           },
         };
       }),
-    [ordered, teamByOwner, picksByOwner, onClockOwnerUserId, slice.roundNumber, isSnake, numPlayers, costsEnabled, goods],
+    [
+      ordered,
+      teamByOwner,
+      picksByOwner,
+      onClockOwnerUserId,
+      slice.roundNumber,
+      isSnake,
+      numPlayers,
+      costsEnabled,
+      goods,
+    ],
   );
 }
 
@@ -866,17 +897,6 @@ function PickBoard({ goods }: ArenaPanelProps) {
               {option.label}
             </button>
           ))}
-
-          <span className="text-xs text-slate-500">
-            {mine ? (
-              <>
-                You:{" "}
-                <MemberName name={mine.name} color={mine.nameColor} />
-              </>
-            ) : (
-              ""
-            )}
-          </span>
         </div>
       </div>
 
@@ -996,9 +1016,7 @@ function PickBoardCards({
                 {salary && (
                   <p
                     className={`truncate font-mono text-xs font-semibold tabular-nums ${
-                      salary.remaining < 0
-                        ? "text-red-400"
-                        : "text-emerald-300"
+                      salary.remaining < 0 ? "text-red-400" : "text-emerald-300"
                     }`}
                   >
                     {salary.remaining}/{salary.budget} tokens
@@ -1012,7 +1030,7 @@ function PickBoardCards({
               )}
             </div>
 
-              {/*
+            {/*
                 The picks for this player, one cell per round. The two layouts
                 share one scroll container and only differ on its flex axis: a
                 narrow card in the row layout stacks its picks down the card,
@@ -1030,129 +1048,124 @@ function PickBoardCards({
                 horizontal scroll because a single line of many rounds overflows
                 even a full-width card.
               */}
-              <div
-                className={`mt-3 pr-1 ${
-                  cardsInRow
-                    ? "space-y-1.5"
-                    : "flex gap-1.5 overflow-x-auto"
-                }`}
-              >
-                {rounds.map((round) => {
-                  const pick = row.picks.get(round);
-                  const isCurrentSlot = currentRound === round;
-                  return (
-                    <div
-                      key={round}
-                      className={`rounded-lg border px-2 py-1.5 transition ${
-                        isCurrentSlot
-                          ? "border-amber-400/70 bg-amber-500/10"
-                          : pick
-                            ? pick.is_pass
-                              ? "border-slate-800 bg-slate-900/60"
-                              : "border-slate-700 bg-slate-900"
-                            : "border-slate-800/80 bg-slate-950/40"
-                      } ${
-                        /*
-                         * Layout classes are chosen outright rather than
-                         * appended, because both layouts would otherwise set
-                         * align-items and gap, and Tailwind resolves same-group
-                         * utilities by stylesheet order rather than by the order
-                         * they appear in this string.
-                         *
-                         * Every cell is a fixed height so the rounds line up
-                         * evenly down a card. They have to be: a picked cell
-                         * carries a sprite, a name, and its typing chips, while a
-                         * passed or not-yet-drafted cell carries a single line of
-                         * text, so left to size themselves the rows came out at
-                         * three different heights and the board read as a ragged
-                         * list. Overflow is clipped rather than allowed to grow
-                         * the cell, which is what would reintroduce the unevenness.
-                         */
-                        cellLayoutClasses
+            <div
+              className={`mt-3 pr-1 ${
+                cardsInRow ? "space-y-1.5" : "flex gap-1.5 overflow-x-auto"
+              }`}
+            >
+              {rounds.map((round) => {
+                const pick = row.picks.get(round);
+                const isCurrentSlot = currentRound === round;
+                return (
+                  <div
+                    key={round}
+                    className={`rounded-lg border px-2 py-1.5 transition ${
+                      isCurrentSlot
+                        ? "border-amber-400/70 bg-amber-500/10"
+                        : pick
+                          ? pick.is_pass
+                            ? "border-slate-800 bg-slate-900/60"
+                            : "border-slate-700 bg-slate-900"
+                          : "border-slate-800/80 bg-slate-950/40"
+                    } ${
+                      /*
+                       * Layout classes are chosen outright rather than
+                       * appended, because both layouts would otherwise set
+                       * align-items and gap, and Tailwind resolves same-group
+                       * utilities by stylesheet order rather than by the order
+                       * they appear in this string.
+                       *
+                       * Every cell is a fixed height so the rounds line up
+                       * evenly down a card. They have to be: a picked cell
+                       * carries a sprite, a name, and its typing chips, while a
+                       * passed or not-yet-drafted cell carries a single line of
+                       * text, so left to size themselves the rows came out at
+                       * three different heights and the board read as a ragged
+                       * list. Overflow is clipped rather than allowed to grow
+                       * the cell, which is what would reintroduce the unevenness.
+                       */
+                      cellLayoutClasses
+                    }`}
+                  >
+                    {/*
+                     * The round label spells itself out in the column
+                     * layout, which has the width for it, and stays
+                     * abbreviated to "R1" in the row layout, where the cell
+                     * shares a single line with the sprite, name, and chips
+                     * and a full word would push them all out of view. The
+                     * fixed gutter width belongs to the row layout only; the
+                     * column cell is a stack, so the label spans it instead.
+                     */}
+                    <span
+                      className={`shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-500 ${
+                        cardsInRow ? "w-7" : "w-full"
                       }`}
                     >
-                      {/*
-                          * The round label spells itself out in the column
-                          * layout, which has the width for it, and stays
-                          * abbreviated to "R1" in the row layout, where the cell
-                          * shares a single line with the sprite, name, and chips
-                          * and a full word would push them all out of view. The
-                          * fixed gutter width belongs to the row layout only; the
-                          * column cell is a stack, so the label spans it instead.
-                          */}
-                      <span
-                        className={`shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-500 ${
-                          cardsInRow ? "w-7" : "w-full"
-                        }`}
-                      >
-                        {cardsInRow ? `R${round}` : `Round ${round}`}
-                      </span>
-                      {pick ? (
-                        pick.is_pass ? (
-                          <span className="text-xs font-medium text-slate-500">
-                            Pass
-                          </span>
-                        ) : (
-                          <>
-                            <Sprite
-                              spriteId={
-                                pick.pokemon_id
-                                  ? (poolRowByPokemon.get(pick.pokemon_id)
-                                      ?.spriteId ?? spriteIdOf(pick.pokemon_id))
-                                  : 0
-                              }
-                              name={pick.species_name ?? "Picked"}
-                              size={28}
-                            />
-                              <div className={pickTextBlockClasses}>
-                              <p className="truncate text-xs font-medium text-slate-100">
-                                {pick.species_name}
-                              </p>
-                              <div className={chipRowClasses}>
-                                {(
-                                  [
-                                    poolRowByPokemon.get(
-                                      pick.pokemon_id ?? "",
-                                    )?.type_primary,
-                                    poolRowByPokemon.get(
-                                      pick.pokemon_id ?? "",
-                                    )?.type_secondary,
-                                  ] as (string | null | undefined)[]
-                                )
-                                  .filter(Boolean)
-                                  .map((type) => (
-                                    <span
-                                      key={type}
-                                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                                        TYPE_STYLES[type ?? ""] ??
-                                        "bg-slate-700 text-slate-200"
-                                      }`}
-                                    >
-                                      {type}
-                                    </span>
-                                  ))}
-                                {pick.tier_value > 0 && (
-                                  <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
-                                    T{pick.tier_value}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </>
-                        )
-                      ) : (
-                        <span className="text-[11px] font-medium text-slate-500">
-                          Round {round} · Pick #
-                          {row.overallPickFor(round)}
+                      {cardsInRow ? `R${round}` : `Round ${round}`}
+                    </span>
+                    {pick ? (
+                      pick.is_pass ? (
+                        <span className="text-xs font-medium text-slate-500">
+                          Pass
                         </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                      ) : (
+                        <>
+                          <Sprite
+                            spriteId={
+                              pick.pokemon_id
+                                ? (poolRowByPokemon.get(pick.pokemon_id)
+                                    ?.spriteId ?? spriteIdOf(pick.pokemon_id))
+                                : 0
+                            }
+                            name={pick.species_name ?? "Picked"}
+                            size={28}
+                          />
+                          <div className={pickTextBlockClasses}>
+                            <p className="truncate text-xs font-medium text-slate-100">
+                              {pick.species_name}
+                            </p>
+                            <div className={chipRowClasses}>
+                              {(
+                                [
+                                  poolRowByPokemon.get(pick.pokemon_id ?? "")
+                                    ?.type_primary,
+                                  poolRowByPokemon.get(pick.pokemon_id ?? "")
+                                    ?.type_secondary,
+                                ] as (string | null | undefined)[]
+                              )
+                                .filter(Boolean)
+                                .map((type) => (
+                                  <span
+                                    key={type}
+                                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                      TYPE_STYLES[type ?? ""] ??
+                                      "bg-slate-700 text-slate-200"
+                                    }`}
+                                  >
+                                    {type}
+                                  </span>
+                                ))}
+                              {pick.tier_value > 0 && (
+                                <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
+                                  T{pick.tier_value}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </>
+                      )
+                    ) : (
+                      <span className="text-[11px] font-medium text-slate-500">
+                        Round {round} · Pick #{row.overallPickFor(round)}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1430,8 +1443,10 @@ const PoolPanel = memo(function PoolPanel({
         sortKey === "specialDefense" ||
         sortKey === "speed"
       ) {
-        const aStat = getPokemonDetailsBySlug(a.pokemon_id)?.stats?.[sortKey] ?? -1;
-        const bStat = getPokemonDetailsBySlug(b.pokemon_id)?.stats?.[sortKey] ?? -1;
+        const aStat =
+          getPokemonDetailsBySlug(a.pokemon_id)?.stats?.[sortKey] ?? -1;
+        const bStat =
+          getPokemonDetailsBySlug(b.pokemon_id)?.stats?.[sortKey] ?? -1;
         return (aStat - bStat) * dir;
       }
       return (a.generation ?? "").localeCompare(b.generation ?? "") * dir;
@@ -1545,6 +1560,28 @@ const PoolPanel = memo(function PoolPanel({
   return (
     <section className="flex w-full min-h-0 min-w-0 flex-col rounded-2xl border border-slate-800 bg-slate-900/80 shadow-xl shadow-slate-950/30">
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-800 p-4">
+        <div className="flex shrink-0 items-center gap-2 text-sm">
+          {(
+            [
+              { key: "table", label: "Table" },
+              { key: "tiers", label: "Tiers" },
+            ] as const
+          ).map((tabItem) => (
+            <button
+              key={tabItem.key}
+              type="button"
+              onClick={() => setTab(tabItem.key)}
+              className={`rounded-xl border px-4 py-2 font-medium transition ${
+                tab === tabItem.key
+                  ? "border-amber-400 bg-amber-500/10 text-amber-200"
+                  : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600"
+              }`}
+            >
+              {tabItem.label}
+            </button>
+          ))}
+        </div>
+
         <input
           type="search"
           value={query}
@@ -1554,14 +1591,14 @@ const PoolPanel = memo(function PoolPanel({
           }}
           placeholder="Enter Pokemon Name"
           aria-label="Search the draft pool"
-          className="w-56 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400"
+          className="w-56 shrink-0 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-amber-400"
         />
         {/*
          * One wrapping row of intrinsically sized chips with no gaps: the bar
          * packs as many filters per line as the width allows, so it needs the
          * fewest rows possible without scrolling sideways.
          */}
-        <div className="flex w-full flex-wrap items-center gap-0">
+        <div className="flex w-full flex-wrap items-center gap-0 sm:w-auto sm:min-w-0 sm:flex-1">
           <TypeFilterChip
             type={null}
             selected={typeFilter == null}
@@ -1587,28 +1624,6 @@ const PoolPanel = memo(function PoolPanel({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-3 text-sm">
-        {(
-          [
-            { key: "table", label: "Table" },
-            { key: "tiers", label: "Tiers" },
-          ] as const
-        ).map((tabItem) => (
-          <button
-            key={tabItem.key}
-            type="button"
-            onClick={() => setTab(tabItem.key)}
-            className={`rounded-xl border px-4 py-2 font-medium transition ${
-              tab === tabItem.key
-                ? "border-amber-400 bg-amber-500/10 text-amber-200"
-                : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600"
-            }`}
-          >
-            {tabItem.label}
-          </button>
-        ))}
-      </div>
-
       {tab === "table" && (
         <div
           ref={poolTableRef}
@@ -1630,7 +1645,9 @@ const PoolPanel = memo(function PoolPanel({
                 </th>
                 <th className="px-4 py-3 text-left font-semibold">Pokémon</th>
                 <th className="px-4 py-3 text-center font-semibold">Type</th>
-                <th className="px-4 py-3 text-center font-semibold">Abilities</th>
+                <th className="px-4 py-3 text-center font-semibold">
+                  Abilities
+                </th>
                 <th className="px-2 py-3 text-center">
                   <button
                     type="button"
@@ -1661,7 +1678,8 @@ const PoolPanel = memo(function PoolPanel({
                       }`}
                     >
                       {stat.label}{" "}
-                      {sortKey === stat.column && (sortDir === "asc" ? "▲" : "▼")}
+                      {sortKey === stat.column &&
+                        (sortDir === "asc" ? "▲" : "▼")}
                     </button>
                   </th>
                 ))}
@@ -1731,7 +1749,10 @@ const PoolPanel = memo(function PoolPanel({
                       {details && details.abilities.length > 0 ? (
                         <span className="flex flex-wrap items-center justify-center gap-1">
                           {details.abilities.map((ability) => (
-                            <AbilityTooltip key={ability.name} slug={ability.name} />
+                            <AbilityTooltip
+                              key={ability.name}
+                              slug={ability.name}
+                            />
                           ))}
                         </span>
                       ) : (
@@ -2779,7 +2800,7 @@ function DraftArena({ leagueId }: { leagueId: string }) {
        * A hidden tab is not showing the pool, so reloading it spends the request on
        * nothing. This poll is a full twelve-request payload every twenty seconds, which
        * is about a hundred megabytes of API logs a day for a tab left open and unlooked
-       * at; the draft heartbeat advances turns server-side regardless, so nothing is
+       * at; the server sweep advances turns regardless, so nothing is
        * missed. Coming back to the tab refreshes immediately (below).
        */
       if (isDocumentHidden(document.visibilityState)) return;
@@ -2907,7 +2928,7 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       })
       .catch(() => {
         // Transport/DB error: the guard watchdog clears it and the next tick
-        // (or the server heartbeat) retries.
+        // (or the server sweep) retries.
       });
     const watchdog = new Promise<void>((resolve) => {
       const timeout = setTimeout(resolve, 4000);
@@ -2931,7 +2952,9 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       );
       if (!row) return;
       const expensesOn = goods.settings?.enable_pokemon_costs;
-      const salary = goods.myTeamId ? getTeamSalary(goods, goods.myTeamId) : null;
+      const salary = goods.myTeamId
+        ? getTeamSalary(goods, goods.myTeamId)
+        : null;
       const affordable =
         !expensesOn || (salary?.remaining ?? 0) >= row.tier_value;
       const slice = computeDraftSlice(goods);
@@ -3006,7 +3029,9 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       await resetDraft(goods.league.id);
       await refreshGoods();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to reset the draft.");
+      setError(
+        cause instanceof Error ? cause.message : "Unable to reset the draft.",
+      );
     } finally {
       setBusyReset(false);
     }
@@ -3021,7 +3046,11 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       await setDraftPaused(goods.league.id, !resuming);
       await refreshGoods();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Unable to update the draft timer.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to update the draft timer.",
+      );
     } finally {
       setBusyPause(false);
     }
@@ -3211,147 +3240,146 @@ function DraftArena({ leagueId }: { leagueId: string }) {
 
   return (
     <PageShell columnClassName="mx-auto flex max-w-[96rem] flex-col gap-6">
-        <DraftHeader
-          goods={goods}
-          now={now}
-          isOwner={
-            goods.league.owner_id === goods.currentUserId &&
-            goods.isCurrentSeason
-          }
-          onReset={() => void handleResetDraft()}
-          resetting={busyReset}
-          onTogglePause={() => void handleTogglePause()}
-          pausing={busyPause}
-        />
+      <DraftHeader
+        goods={goods}
+        now={now}
+        isOwner={
+          goods.league.owner_id === goods.currentUserId && goods.isCurrentSeason
+        }
+        onReset={() => void handleResetDraft()}
+        resetting={busyReset}
+        onTogglePause={() => void handleTogglePause()}
+        pausing={busyPause}
+      />
 
-        {!goods.isCurrentSeason && (
-          <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
-            <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-              Viewing history
-            </p>
-            <p className="mt-1">
-              This is not the league&apos;s current season, so its draft is
-              read-only. The picks and pool are shown as they finished. Switch to
-              the current season from the dashboard to draft.
-            </p>
-          </div>
-        )}
-
-        {error && (
-          <div className="rounded-xl border border-red-800 bg-red-950/50 px-4 py-3 text-sm font-medium text-red-300">
-            {error}
-          </div>
-        )}
-
-        {/*
-         * Only a live draft can put someone on the clock. A pending season is
-         * a preview of the order, so the computed first pick must not read as
-         * an actionable turn.
-         */}
-        {goods.isCurrentSeason &&
-          goods.season?.status === "draft_active" &&
-          slice?.isMyTurn &&
-          !slice.isOver && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4">
-              <div>
-                <p className="font-semibold text-amber-200">
-                  You&apos;re on the clock!
-                </p>
-                <p className="mt-0.5 text-sm text-amber-200/70">
-                  Pick a Pokémon from the pool, or use the bottom-right action
-                  to adjust your priority list.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void handlePick(null)}
-                disabled={busyPick}
-                className="rounded-xl border border-amber-500/50 px-4 py-2 text-sm font-bold text-amber-200 transition hover:bg-amber-500/15 disabled:opacity-40"
-              >
-                Pass
-              </button>
-            </div>
-          )}
-
-        <PickBoard goods={goods} now={now} />
-
-        {/*
-         * grid-cols-1 on mobile pins the single track to the viewport instead
-         * of letting the pool table's min-content width blow the track (and
-         * the page) wider than the screen. The table then scrolls inside its
-         * own panel rather than expanding the nav and every sibling panel.
-         */}
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-[2.2fr_1fr]">
-          <PoolPanel goods={goods} actions={poolActions} isTouch={isTouch} />
-          {/*
-           * On phones the sidebar stacks under the draft board and above the
-           * pool, so the priority list stays close to the picks it plans; the
-           * grid's default order restores it to the right column on desktop.
-           */}
-          <div className="order-first w-full min-w-0 lg:order-none lg:sticky lg:top-0 lg:max-h-screen">
-            {goods.isCurrentSeason ? (
-              <PriorityPanel
-                goods={goods}
-                now={now}
-                entries={priorityEntries}
-                error={priorityError}
-                isSaving={isSaving}
-                isTouch={isTouch}
-                roundFlags={roundFlags}
-                actions={{
-                  onAddToRound: (pokemonId, roundNumber) =>
-                    handleAddToPriority(pokemonId, roundNumber),
-                  onMoveEntry: (key, targetRound, targetIndex) =>
-                    handleMoveEntry(key, targetRound, targetIndex),
-                  onPick: (pokemonId) => requestPick(pokemonId),
-                  onSetRoundFlags: (roundNumber, autoPick, skipPick) =>
-                    void handleSetRoundFlags(roundNumber, autoPick, skipPick),
-                  onRemove: (key) => handleRemove(key),
-                  onClear: () => handleClear(),
-                  onClearError: () => setPriorityError(null),
-                }}
-              />
-            ) : (
-              /*
-               * The priority list plans a draft that has not happened. For a finished
-               * season it is history, and every control in it would try to write to a
-               * season that can no longer change.
-               */
-              <Card className="p-6 text-sm text-slate-400">
-                This draft is finished, so its priority list is a record rather
-                than something to edit.
-              </Card>
-            )}
-          </div>
+      {!goods.isCurrentSeason && (
+        <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
+          <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
+            Viewing history
+          </p>
+          <p className="mt-1">
+            This is not the league&apos;s current season, so its draft is
+            read-only. The picks and pool are shown as they finished. Switch to
+            the current season from the dashboard to draft.
+          </p>
         </div>
+      )}
 
-        {pendingPickRow && (
-          <PickConfirm
-            row={pendingPickRow}
-            isSaving={busyPick}
-            onConfirm={() => void handlePick(pendingPickRow.pokemon_id)}
-            onCancel={() => {
-              setPendingPickId(null);
-              // Cancelling is also a good moment to pick up anything the draft did
-              // while the dialog held events back.
-              flushDraftRealtime();
-            }}
-          />
+      {error && (
+        <div className="rounded-xl border border-red-800 bg-red-950/50 px-4 py-3 text-sm font-medium text-red-300">
+          {error}
+        </div>
+      )}
+
+      {/*
+       * Only a live draft can put someone on the clock. A pending season is
+       * a preview of the order, so the computed first pick must not read as
+       * an actionable turn.
+       */}
+      {goods.isCurrentSeason &&
+        goods.season?.status === "draft_active" &&
+        slice?.isMyTurn &&
+        !slice.isOver && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4">
+            <div>
+              <p className="font-semibold text-amber-200">
+                You&apos;re on the clock!
+              </p>
+              <p className="mt-0.5 text-sm text-amber-200/70">
+                Pick a Pokémon from the pool, or use the bottom-right action to
+                adjust your priority list.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handlePick(null)}
+              disabled={busyPick}
+              className="rounded-xl border border-amber-500/50 px-4 py-2 text-sm font-bold text-amber-200 transition hover:bg-amber-500/15 disabled:opacity-40"
+            >
+              Pass
+            </button>
+          </div>
         )}
 
-        {pendingAddRow && (
-          <RoundPicker
-            row={pendingAddRow}
-            totalRounds={goods.settings?.total_rounds ?? 1}
-            roundCounts={priorityRoundCounts}
-            existingRounds={pendingAddRounds}
-            onSelect={(round) => {
-              handleAddToPriority(pendingAddRow.pokemon_id, round);
-              setPendingAddId(null);
-            }}
-            onCancel={() => setPendingAddId(null)}
-          />
-        )}
+      <PickBoard goods={goods} now={now} />
+
+      {/*
+       * grid-cols-1 on mobile pins the single track to the viewport instead
+       * of letting the pool table's min-content width blow the track (and
+       * the page) wider than the screen. The table then scrolls inside its
+       * own panel rather than expanding the nav and every sibling panel.
+       */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-[2.2fr_1fr]">
+        <PoolPanel goods={goods} actions={poolActions} isTouch={isTouch} />
+        {/*
+         * On phones the sidebar stacks under the draft board and above the
+         * pool, so the priority list stays close to the picks it plans; the
+         * grid's default order restores it to the right column on desktop.
+         */}
+        <div className="order-first w-full min-w-0 lg:order-none lg:sticky lg:top-0 lg:max-h-screen">
+          {goods.isCurrentSeason ? (
+            <PriorityPanel
+              goods={goods}
+              now={now}
+              entries={priorityEntries}
+              error={priorityError}
+              isSaving={isSaving}
+              isTouch={isTouch}
+              roundFlags={roundFlags}
+              actions={{
+                onAddToRound: (pokemonId, roundNumber) =>
+                  handleAddToPriority(pokemonId, roundNumber),
+                onMoveEntry: (key, targetRound, targetIndex) =>
+                  handleMoveEntry(key, targetRound, targetIndex),
+                onPick: (pokemonId) => requestPick(pokemonId),
+                onSetRoundFlags: (roundNumber, autoPick, skipPick) =>
+                  void handleSetRoundFlags(roundNumber, autoPick, skipPick),
+                onRemove: (key) => handleRemove(key),
+                onClear: () => handleClear(),
+                onClearError: () => setPriorityError(null),
+              }}
+            />
+          ) : (
+            /*
+             * The priority list plans a draft that has not happened. For a finished
+             * season it is history, and every control in it would try to write to a
+             * season that can no longer change.
+             */
+            <Card className="p-6 text-sm text-slate-400">
+              This draft is finished, so its priority list is a record rather
+              than something to edit.
+            </Card>
+          )}
+        </div>
+      </div>
+
+      {pendingPickRow && (
+        <PickConfirm
+          row={pendingPickRow}
+          isSaving={busyPick}
+          onConfirm={() => void handlePick(pendingPickRow.pokemon_id)}
+          onCancel={() => {
+            setPendingPickId(null);
+            // Cancelling is also a good moment to pick up anything the draft did
+            // while the dialog held events back.
+            flushDraftRealtime();
+          }}
+        />
+      )}
+
+      {pendingAddRow && (
+        <RoundPicker
+          row={pendingAddRow}
+          totalRounds={goods.settings?.total_rounds ?? 1}
+          roundCounts={priorityRoundCounts}
+          existingRounds={pendingAddRounds}
+          onSelect={(round) => {
+            handleAddToPriority(pendingAddRow.pokemon_id, round);
+            setPendingAddId(null);
+          }}
+          onCancel={() => setPendingAddId(null)}
+        />
+      )}
       {confirmDialog}
     </PageShell>
   );
@@ -3382,7 +3410,10 @@ function DraftPageContent() {
 
   if (!leagueId) {
     return (
-      <PageShellCard widthClassName="max-w-xl" paddingClassName="p-8 text-center">
+      <PageShellCard
+        widthClassName="max-w-xl"
+        paddingClassName="p-8 text-center"
+      >
         <p className="font-semibold text-slate-200">
           No league selected for the draft.
         </p>

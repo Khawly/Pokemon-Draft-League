@@ -141,10 +141,10 @@ function DraftBoardPageContent() {
   ]);
 
   /*
-   * The scheduled draft is started by the server heartbeat, which runs every 15
-   * seconds. Refresh the board shortly after the scheduled instant so a member
-   * waiting on this page sees the season move to draft_active without having to
-   * reload by hand. The delay leaves room for one heartbeat tick.
+   * The scheduled draft is started by the server sweep, which the external
+   * scheduler runs once a minute. Refresh the board after one scheduler interval
+   * plus a buffer so a member waiting on this page sees the season move to
+   * draft_active without having to reload by hand.
    */
   useEffect(() => {
     if (!goods?.scheduledAt || goods.season?.status !== "draft_pending") {
@@ -159,7 +159,7 @@ function DraftBoardPageContent() {
 
     const timer = setTimeout(
       () => setReloadToken((token) => token + 1),
-      Math.max(0, startAt - Date.now()) + 20_000,
+      Math.max(0, startAt - Date.now()) + 90_000,
     );
 
     return () => clearTimeout(timer);

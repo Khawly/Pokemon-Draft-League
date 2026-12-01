@@ -41,5 +41,8 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Static route check
+        run: npm run check:static
+
       - name: Auth smoke test
         run: npm run smoke:auth

@@ -526,6 +526,8 @@ function PoolPageContent() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  /** Table wrapper scrolled back to the top when pagination changes pages. */
+  const poolTableRef = useRef<HTMLDivElement | null>(null);
   const nextClientKeyRef = useRef(1);
   /**
    * The pool whose rows are already in state. Saving a new pool refreshes its
@@ -2067,7 +2069,10 @@ function PoolPageContent() {
               </div>
             )}
 
-            <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 shadow-xl shadow-slate-950/40">
+            <div
+              ref={poolTableRef}
+              className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 shadow-xl shadow-slate-950/40"
+            >
               {filteredRows.length === 0 ? (
                 <div className="p-8 text-center text-sm text-slate-400">
                   {rows.length === 0
@@ -2157,6 +2162,7 @@ function PoolPageContent() {
               total={filteredRows.length}
               onPageChange={setPage}
               onPageSizeChange={handlePageSizeChange}
+              scrollTargetRef={poolTableRef}
             />
           </section>
         )}

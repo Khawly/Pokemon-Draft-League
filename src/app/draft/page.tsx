@@ -1346,6 +1346,8 @@ const PoolPanel = memo(function PoolPanel({
    */
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  /** Table scroll container reset when pagination changes pages. */
+  const poolTableRef = useRef<HTMLDivElement | null>(null);
 
   /*
    * The type filter chips, each labelled with how many Pokemon of that type are
@@ -1608,7 +1610,10 @@ const PoolPanel = memo(function PoolPanel({
       </div>
 
       {tab === "table" && (
-        <div className="min-h-0 w-full min-w-0 flex-1 overflow-auto">
+        <div
+          ref={poolTableRef}
+          className="min-h-0 w-full min-w-0 flex-1 overflow-auto"
+        >
           <table className="w-full divide-y divide-slate-800 text-center text-sm">
             <thead className="sticky top-0 z-10 bg-slate-900 text-slate-400">
               <tr>
@@ -1780,6 +1785,7 @@ const PoolPanel = memo(function PoolPanel({
             total={rows.length}
             onPageChange={setPage}
             onPageSizeChange={handlePageSizeChange}
+            scrollTargetRef={poolTableRef}
           />
         </div>
       )}

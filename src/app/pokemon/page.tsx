@@ -22,7 +22,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useLeaguePageData } from "@/lib/use-league-page-data";
 import { PageShell, PageShellError, PageShellLoading } from "@/components/page-shell";
 import { useShellLeague } from "@/components/league-shell-context";
@@ -978,6 +978,8 @@ function PokemonPageContent() {
 
   const [isBusy, setIsBusy] = useState(false);
   const [selectedTab, setSelectedTab] = useState<"table" | "tiers">("table");
+  /** Table wrapper scrolled back to the top when pagination changes pages. */
+  const freeAgentTableRef = useRef<HTMLDivElement | null>(null);
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<PokemonSortKey>("tier");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
@@ -1522,18 +1524,20 @@ function PokemonPageContent() {
 
             {selectedTab === "table" ? (
               <>
-                <FreeAgentTable
-                  rows={tableRows}
-                  pendingPokemonId={pendingPokemonId}
-                  disabled={!canPickup}
-                  busy={isBusy}
-                  sortKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  onAdd={handleStartAdd}
-                  onCancel={handleCancelAdd}
-                  canAfford={canAffordRow}
-                />
+                <div ref={freeAgentTableRef}>
+                  <FreeAgentTable
+                    rows={tableRows}
+                    pendingPokemonId={pendingPokemonId}
+                    disabled={!canPickup}
+                    busy={isBusy}
+                    sortKey={sortKey}
+                    sortDir={sortDir}
+                    onSort={handleSort}
+                    onAdd={handleStartAdd}
+                    onCancel={handleCancelAdd}
+                    canAfford={canAffordRow}
+                  />
+                </div>
                 <div className="mt-4">
                   <TablePagination
                     page={tablePage}
@@ -1541,6 +1545,7 @@ function PokemonPageContent() {
                     total={filtered.length}
                     onPageChange={setPage}
                     onPageSizeChange={handlePageSizeChange}
+                    scrollTargetRef={freeAgentTableRef}
                   />
                 </div>
               </>

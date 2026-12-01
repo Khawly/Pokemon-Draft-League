@@ -502,6 +502,48 @@ function abilitySignature(abilities: readonly PokemonAbility[]): string {
 }
 
 /**
+ * Reports whether a stored slug is a base species or a regional variant.
+ *
+ * The draft-pool randomizer should only pick Pokemon a league would reasonably
+ * draft as a distinct species: the base species itself, or a regional form such
+ * as Alolan Vulpix or Paldean Wooper. Mega Evolutions, Gigantamax forms, cosmetic
+ * variants, battle-only forms (Zen, Blade, School, and similar), and regional
+ * totem/cap forms are excluded.
+ *
+ * @param slug - The PokeAPI slug, e.g. "charizard", "vulpix-alola", or "darmanitan-galar-zen".
+ * @returns True for a base species or a playable regional variant.
+ */
+export function isBaseOrRegionalForm(slug: string): boolean {
+  const formEntry = FORM_BY_SLUG.get(slug);
+
+  if (!formEntry) {
+    return true;
+  }
+
+  if (formEntry.isGigantamax || formEntry.slug.includes("-mega")) {
+    return false;
+  }
+
+  // Names such as "Alolan Pikachu Cap", "Raticate Totem Alola", and
+  // "Galarian Darmanitan Zen" are alternate forms of a regional variant rather
+  // than the regional variant itself.
+  if (
+    formEntry.name.includes(" Totem") ||
+    formEntry.name.includes(" Cap") ||
+    formEntry.name.includes(" Zen")
+  ) {
+    return false;
+  }
+
+  if (/^(Alolan|Galarian|Hisuian|Paldean) /.test(formEntry.name)) {
+    return true;
+  }
+
+  // Paldean Tauros is named by breed rather than "Paldean Tauros".
+  return /^tauros-paldea-(combat|blaze|aqua)-breed$/.test(formEntry.slug);
+}
+
+/**
  * Reports whether a stored slug is a cosmetic alternate form.
  *
  * Mega Evolutions and Gigantamax forms are always cosmetic for pool purposes:

@@ -7,7 +7,11 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { getPokemonRarity, isCosmeticPokemonForm } from "./pokeapi";
+import {
+  getPokemonRarity,
+  isBaseOrRegionalForm,
+  isCosmeticPokemonForm,
+} from "./pokeapi";
 
 describe("getPokemonRarity", () => {
   it("classifies a legendary species", () => {
@@ -121,5 +125,41 @@ describe("isCosmeticPokemonForm", () => {
 
   it("does not classify a base species as a cosmetic form", () => {
     expect(isCosmeticPokemonForm("charizard")).toBe(false);
+  });
+});
+
+describe("isBaseOrRegionalForm", () => {
+  it("keeps base species", () => {
+    for (const slug of ["charizard", "toxtricity", "urshifu"]) {
+      expect(isBaseOrRegionalForm(slug), slug).toBe(true);
+    }
+  });
+
+  it("keeps regional variants", () => {
+    for (const slug of [
+      "vulpix-alola",
+      "meowth-galar",
+      "growlithe-hisui",
+      "wooper-paldea",
+      "tauros-paldea-combat-breed",
+      "darmanitan-galar-standard",
+    ]) {
+      expect(isBaseOrRegionalForm(slug), slug).toBe(true);
+    }
+  });
+
+  it("rejects Megas, Gigantamax, cosmetic, and battle-only forms", () => {
+    for (const slug of [
+      "charizard-mega-x",
+      "charizard-gmax",
+      "pikachu-rock-star",
+      "castform-sunny",
+      "deoxys-defense",
+      "darmanitan-galar-zen",
+      "pikachu-alola-cap",
+      "raticate-totem-alola",
+    ]) {
+      expect(isBaseOrRegionalForm(slug), slug).toBe(false);
+    }
   });
 });

@@ -34,7 +34,7 @@ import {
   getPokemonDetailsBySlug,
   getPokemonRarity,
   getSpriteUrl,
-  isCosmeticPokemonForm,
+  isBaseOrRegionalForm,
   matchPokemonName,
   POKEMON_DATA,
 } from "@/lib/pokeapi";
@@ -1174,15 +1174,16 @@ function PoolPageContent() {
     }
 
     /*
-     * Megas, Gigantamax forms, and purely cosmetic forms are not separate draft
-     * choices, so the draw ignores them even when they are in the working set.
+     * The draw only considers base species and regional variants. Megas,
+     * Gigantamax forms, cosmetic variants, and other alternate forms are not
+     * separate draft choices, even when they are in the working set.
      */
-    const candidates = rows.filter(
-      (row) => !isCosmeticPokemonForm(row.pokemon_id),
+    const candidates = rows.filter((row) =>
+      isBaseOrRegionalForm(row.pokemon_id),
     );
 
     if (candidates.length === 0) {
-      setError("There are no non-cosmetic Pokémon to randomize.");
+      setError("There are no base-form Pokémon to randomize.");
       return;
     }
 

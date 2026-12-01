@@ -1598,7 +1598,7 @@ function PoolPageContent() {
 
   const groupedByTier = useMemo(() => {
     const groups = new Map<number, PoolPokemonRow[]>();
-    const poolRows = rows.filter((row) => row.is_in_pool);
+    const poolRows = filteredRows.filter((row) => row.is_in_pool);
 
     for (const row of poolRows) {
       // Group by the saved tier so a card stays in place while its tier edit is
@@ -1616,7 +1616,7 @@ function PoolPageContent() {
       label: tierLabel(tier),
       rows: groups.get(tier) ?? [],
     }));
-  }, [rows, savedTierByKey]);
+  }, [filteredRows, savedTierByKey]);
 
   // Tier-card check marks stay disabled until a row's current tier differs
   // from the last-saved baseline; rows staged without a saved entry baseline at 0.
@@ -1918,8 +1918,7 @@ function PoolPageContent() {
             ))}
           </div>
 
-          {selectedTab === "table" && (
-            <>
+          <>
               <input
                 type="search"
                 value={filters.name}
@@ -1986,8 +1985,7 @@ function PoolPageContent() {
                   <option value="out">Off Pool</option>
                 </select>
               )}
-            </>
-          )}
+          </>
         </div>
 
         {selectedTab === "table" && (
@@ -2165,7 +2163,9 @@ function PoolPageContent() {
           <div className="space-y-6">
             {groupedByTier.length === 0 ? (
               <Card className="p-8 text-center text-sm text-slate-400">
-                No in-pool Pokémon to tier yet.
+                {rows.some((row) => row.is_in_pool)
+                  ? "No in-pool Pokémon match the current filters."
+                  : "No in-pool Pokémon to tier yet."}
               </Card>
             ) : (
               groupedByTier.map((group) => (

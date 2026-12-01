@@ -3,7 +3,8 @@
  *
  * One bar now carries everything that used to be split between the top bar and
  * the league sub-navigation: the home link, the league selector, the season
- * selector, the league page tabs, the alert badges, and the settings gear.
+ * selector, the league page tabs, the alert badges, the Donate link, and the
+ * settings gear.
  * Keeping them together means the league and season a page is showing are
  * visible beside the tabs that switch pages, and there is no second sticky row
  * eating vertical space.
@@ -26,6 +27,16 @@ import { LEAGUE_TABS, routeFor } from "@/lib/league-routes";
 import { setSelectedLeague } from "@/lib/league-selection";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
 import { confirmDiscardUnsavedChanges } from "@/lib/unsaved-changes";
+
+/**
+ * PayPal's hosted Donate button for the league's business account.
+ *
+ * The hosted-button id is public (it is printed in PayPal's own embed code), so
+ * it is kept here rather than behind an environment variable. Opening the hosted
+ * donate page directly keeps the nav free of a third-party script.
+ */
+const PAYPAL_DONATE_URL =
+  "https://www.paypal.com/donate/?hosted_button_id=P6VVAFE8P5RWS";
 
 /**
  * Keeps `--app-nav-height` on the document root in sync with the sticky nav.
@@ -366,6 +377,17 @@ export function TopNav() {
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <a
+            href={PAYPAL_DONATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Donate via PayPal"
+            title="Donate via PayPal"
+            className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-sm font-semibold text-amber-200 transition hover:border-amber-400 hover:bg-amber-500/20"
+          >
+            Donate
+          </a>
+
           <LeagueSettingsMenu
             leagueId={
               selectedLeague === "create-league" ? null : selectedLeague

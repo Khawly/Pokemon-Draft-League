@@ -220,7 +220,7 @@ avatar_url: row.profiles?.avatar_url ?? null,
   }
 
   const inviteToken =
-    ((inviteResult.data as { token: string } | null)?.token ?? null) ?? null;
+    (inviteResult.data as { token: string } | null)?.token ?? null;
   const membershipRole = (
     membershipResult.data as { role: string } | null
   )?.role ?? null;

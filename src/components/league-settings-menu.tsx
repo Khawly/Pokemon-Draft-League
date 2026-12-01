@@ -6,8 +6,9 @@
  * Draft Settings lands on the season the member is looking at rather than
  * resolving the newest one for itself.
  *
- * User settings are the one entry that is not about a league or a season, so
- * they open the plain settings route without either query parameter.
+ * User settings are not here: the member's avatar beside the gear is the route
+ * to them. The privacy policy sits at the bottom of the same menu so members can
+ * reach it from anywhere in the app.
  */
 "use client";
 
@@ -52,21 +53,6 @@ export function LeagueSettingsMenu({
     return () => document.removeEventListener("click", handleClickOutside);
   }, [isOpen]);
 
-  const items = [
-    ...(leagueId
-      ? [
-          ...(isOwner
-            ? [
-                { label: "Draft Settings", slug: "draft-settings" },
-                { label: "League Settings", slug: "league-settings" },
-              ]
-            : []),
-          { label: "Members Settings", slug: "members-settings" },
-        ]
-      : []),
-    { label: "User Settings", slug: "settings" },
-  ];
-
   /**
    * Builds a settings route for the season on screen.
    *
@@ -74,10 +60,6 @@ export function LeagueSettingsMenu({
    * @returns The route with the league and season attached.
    */
   function hrefFor(slug: string): string {
-    if (slug === "settings") {
-      return "/settings";
-    }
-
     const params = new URLSearchParams();
 
     if (leagueId) {
@@ -90,6 +72,21 @@ export function LeagueSettingsMenu({
     const query = params.toString();
     return query ? `/${slug}?${query}` : `/${slug}`;
   }
+
+  const items = [
+    ...(leagueId
+      ? [
+          ...(isOwner
+            ? [
+                { label: "Draft Settings", href: hrefFor("draft-settings") },
+                { label: "League Settings", href: hrefFor("league-settings") },
+              ]
+            : []),
+          { label: "Members Settings", href: hrefFor("members-settings") },
+        ]
+      : []),
+    { label: "Privacy Policy", href: "/privacy" },
+  ];
 
   return (
     <div className="relative" ref={menuRef}>
@@ -114,11 +111,11 @@ export function LeagueSettingsMenu({
         <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl shadow-slate-950/60">
           {items.map((item) => (
             <button
-              key={item.slug}
+              key={item.href}
               type="button"
               onClick={() => {
                 setIsOpen(false);
-                router.push(hrefFor(item.slug));
+                router.push(item.href);
               }}
               className="block w-full border-b border-slate-800 bg-slate-900 px-4 py-3 text-left text-sm text-slate-100 transition last:border-b-0 hover:bg-slate-800"
             >

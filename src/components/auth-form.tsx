@@ -10,6 +10,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { MAX_DISPLAY_NAME_LENGTH, resetPassword, signInWithEmail, signUpWithEmail } from "@/lib/supabase/auth";
 import { requireEmail, requireText } from "@/lib/validation";
 
@@ -231,6 +232,19 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
               ? "Log in"
               : "Create account"}
         </button>
+
+        {mode === "signup" && (
+          <p className="text-center text-xs leading-relaxed text-slate-500">
+            By creating an account, you agree to our{" "}
+            <Link
+              href="/privacy"
+              className="font-medium text-amber-400 underline-offset-4 hover:text-amber-300 hover:underline"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        )}
       </form>
 
       {mode === "login" && (

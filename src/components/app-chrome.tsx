@@ -20,16 +20,23 @@ import { LeagueShellProvider } from "@/components/league-shell-context";
 import { TopNav } from "@/components/top-nav";
 
 /**
+ * Routes that own their full viewport instead of rendering the league chrome.
+ *
+ * The landing page has no league context, and the privacy policy has to stay
+ * readable for visitors who are not signed in.
+ */
+const STANDALONE_ROUTES = new Set(["/", "/privacy"]);
+
+/**
  * Renders the app-wide navigation chrome around the current page.
  *
- * @returns The top navigation bar and the page, or only the page on the auth
- *   landing route.
+ * @returns The top navigation bar and the page, or only the page on a
+ *   standalone route such as the landing page or privacy policy.
  */
 export function AppChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
-  // The landing page owns the full viewport and has no league context.
-  if (pathname === "/") {
+  if (STANDALONE_ROUTES.has(pathname ?? "")) {
     return <>{children}</>;
   }
 

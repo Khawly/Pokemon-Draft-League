@@ -16,11 +16,17 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 
 import { AuthForm, type AuthMode } from "@/components/auth-form";
 import { LoadingGif } from "@/components/loading-gif";
 import { getSelectedLeague } from "@/lib/league-selection";
-import { getSession, onAuthStateChange, setSession, signOut } from "@/lib/supabase/auth";
+import {
+  getSession,
+  onAuthStateChange,
+  setSession,
+  signOut,
+} from "@/lib/supabase/auth";
 
 /** A feature shown in the landing page's capability grid. */
 interface Feature {
@@ -132,8 +138,7 @@ export default function Home() {
                 }
               }
             }
-          } catch {
-          }
+          } catch {}
         }
       }
 
@@ -223,30 +228,28 @@ export default function Home() {
       <div className="mx-auto max-w-[96rem] space-y-16">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="relative flex h-12 w-12 shrink-0 items-center justify-center"
-            >
+            <span aria-hidden="true" className="flex shrink-0 items-center">
               {/*
-               * The artwork is cropped to the ball and carries a transparent
-               * background, so it sits directly on the header instead of inside a
-               * white disc. The drop shadow follows the ball's own outline.
+               * The wordmark is a transparent SVG, so it sits directly on the
+               * header with no disc behind it. It is decorative here: the league
+               * name beside it carries the same text for assistive technology.
+               * The glow is baked into the artwork, so no CSS shadow is added.
                */}
               <Image
-                src="/images/pokeball_3D.png"
+                src="/images/pkdl-logo.svg"
                 alt=""
-                width={710}
-                height={710}
-                sizes="48px"
+                width={794}
+                height={248}
                 loading="eager"
-                className="h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(2,6,23,0.65)]"
+                unoptimized
+                className="h-10 w-auto sm:h-12"
               />
             </span>
             <div>
               <p className="text-sm font-semibold text-white">
                 Pokémon Draft League
               </p>
-              <p className="text-xs text-slate-500">Draft. Trade. Compete.</p>
+              <p className="text-xs text-slate-500">Draft. Build. Compete.</p>
             </div>
           </div>
 
@@ -439,8 +442,21 @@ export default function Home() {
           </section>
         )}
 
-        <footer className="border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
-          Pokémon Draft League — draft, trade, schedule, and crown a champion.
+        <footer className="space-y-2 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
+          <p>Pokémon Draft League — draft, trade, schedule, and crown a champion.</p>
+          <p className="mx-auto max-w-2xl leading-relaxed">
+            Pokémon Draft League is a fan-made tool and is not affiliated with
+            Nintendo, Game Freak or The Pokémon Company. Pokémon names and
+            sprites are property of their respective owners.
+          </p>
+          <p>
+            <Link
+              href="/privacy"
+              className="font-medium text-slate-400 underline-offset-4 transition hover:text-amber-300 hover:underline"
+            >
+              Privacy Policy
+            </Link>
+          </p>
         </footer>
       </div>
     </main>

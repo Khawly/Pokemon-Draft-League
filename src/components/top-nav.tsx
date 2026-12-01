@@ -36,7 +36,7 @@ import { confirmDiscardUnsavedChanges } from "@/lib/unsaved-changes";
  * donate page directly keeps the nav free of a third-party script.
  */
 const PAYPAL_DONATE_URL =
-  "https://www.paypal.com/donate/?hosted_button_id=P6VVAFE8P5RWS";
+  "https://www.paypal.com/ncp/payment/P6VVAFE8P5RWS";
 
 /**
  * Keeps `--app-nav-height` on the document root in sync with the sticky nav.

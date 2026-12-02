@@ -788,7 +788,7 @@ BEGIN
 
   INSERT INTO public.league_members (league_id, user_id, role, is_active)
   VALUES (v_league_id, v_user_id, 'member', TRUE)
-  ON CONFLICT (league_id, user_id)
+  ON CONFLICT ON CONSTRAINT league_members_league_id_user_id_key
   DO UPDATE SET is_active = TRUE, joined_at = NOW();
 
   RETURN QUERY SELECT v_league_id, v_league_name;

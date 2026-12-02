@@ -101,6 +101,10 @@ export default function Home() {
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [signedInLabel, setSignedInLabel] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<AuthMode>("login");
+  /** Internal path to return to after signing in, e.g. an invite link. */
+  const [redirectAfterSignIn, setRedirectAfterSignIn] = useState<string | null>(
+    null,
+  );
   const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
@@ -140,6 +144,21 @@ export default function Home() {
             }
           } catch {}
         }
+      }
+
+      /*
+       * The invite page sends people here with `next` to come back after signing
+       * in, and `mode` so the right form tab is already open.
+       */
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get("next");
+
+      if (params.get("mode") === "signup") {
+        setAuthMode("signup");
+      }
+
+      if (next && next.startsWith("/") && !next.startsWith("//")) {
+        setRedirectAfterSignIn(next);
       }
 
       const session = await getSession();
@@ -344,7 +363,11 @@ export default function Home() {
                 </p>
               </div>
             ) : (
-              <AuthForm mode={authMode} onModeChange={setAuthMode} />
+              <AuthForm
+                mode={authMode}
+                onModeChange={setAuthMode}
+                redirectTo={redirectAfterSignIn}
+              />
             )}
           </div>
         </section>

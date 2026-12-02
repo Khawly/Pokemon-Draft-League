@@ -56,6 +56,8 @@ function InviteContent({ params }: { params: Promise<{ token: string }> }) {
   // Next 16 async params pattern: params is a Promise, so unwrap it with use().
   const { token } = use(params);
   const router = useRouter();
+  /** This invite's page, used to return here after a sign-in. */
+  const invitePath = `/invite/${token}`;
   const [info, setInfo] = useState<LeagueInviteInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -129,6 +131,7 @@ function InviteContent({ params }: { params: Promise<{ token: string }> }) {
       }
 
       setJoined(true);
+      router.replace(`/dashboard?leagueId=${result.league_id}`);
     } catch (caughtError) {
       const message =
         caughtError instanceof Error
@@ -202,14 +205,22 @@ function InviteContent({ params }: { params: Promise<{ token: string }> }) {
                 <div className="flex justify-center gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => router.push("/")}
+                    onClick={() =>
+                      router.push(
+                        `/?next=${encodeURIComponent(invitePath)}&mode=login`,
+                      )
+                    }
                     className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
                   >
                     Sign in
                   </button>
                   <button
                     type="button"
-                    onClick={() => router.push("/")}
+                    onClick={() =>
+                      router.push(
+                        `/?next=${encodeURIComponent(invitePath)}&mode=signup`,
+                      )
+                    }
                     className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2.5 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
                   >
                     Create account

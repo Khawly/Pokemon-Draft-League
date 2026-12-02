@@ -21,6 +21,25 @@ export type AuthMode = "login" | "signup";
 export interface AuthFormProps {
   mode: AuthMode;
   onModeChange: (mode: AuthMode) => void;
+  /**
+   * Where a successful sign-in navigates, as an internal path.
+   *
+   * Invite links pass their own page here so signing in mid-invite returns the
+   * member to the league they were trying to join. Defaults to the dashboard.
+   */
+  redirectTo?: string | null;
+}
+
+/**
+ * Resolves a caller-supplied destination to a safe internal path.
+ *
+ * @param value - The requested path, if any.
+ * @returns The path when it is internal, otherwise null.
+ */
+function safeRedirect(value: string | null | undefined): string | null {
+  return value && value.startsWith("/") && !value.startsWith("//")
+    ? value
+    : null;
 }
 
 /**
@@ -33,7 +52,11 @@ export interface AuthFormProps {
  * @param props - {@link AuthFormProps}
  * @returns A dark authentication card matching the landing page.
  */
-export function AuthForm({ mode, onModeChange }: AuthFormProps) {
+export function AuthForm({
+  mode,
+  onModeChange,
+  redirectTo,
+}: AuthFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -86,7 +109,7 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
       } else {
         await signInWithEmail({ email: validEmail, password });
         setMessage("Signed in successfully. Redirecting...");
-        router.replace("/dashboard");
+        router.replace(safeRedirect(redirectTo) ?? "/dashboard");
       }
     } catch (caughtError) {
       // Surface Supabase and validation error messages to the user.

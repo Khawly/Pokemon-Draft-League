@@ -170,7 +170,7 @@ const POLICY_SECTIONS: PolicySection[] = [
     heading: "How long we keep it",
     bullets: [
       "Account and league information: while your account is open.",
-      "After you delete your account: we remove your personal information from our live systems within 30 days, and our backups roll over on a regular schedule. League records other players rely on, like past results, standings and trades, stay without your name on them.",
+      "After you close your account: we remove your display name, avatar, Showdown username, time zone and sign-in details from our live systems within 30 days, and our backups roll over on a regular schedule. League records other players rely on, like past results, standings and trades, stay under the team names used at the time; your personal profile details are anonymized.",
       "Logs: only as long as we need them for security and fixing problems.",
       "Donation records: as long as tax and accounting rules require. PayPal keeps its own records under its privacy policy.",
     ],

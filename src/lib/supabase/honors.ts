@@ -55,10 +55,10 @@ function profileRow(
  * Loads the members who finished second through fifth in the most recent
  * season that produced a champion.
  *
- * The season is found by walking the league's seasons newest first and asking
- * `playoff_champion` until one answers. That is the same season whose winner
- * wears the crown, so the crown and the E4 badges always describe the same
- * tournament.
+ * The season is found from the league's champion list: `season_champions`
+ * returns every season that produced a winner in one call, and the newest one
+ * is the season whose winner wears the crown. That keeps the crown and the E4
+ * badges describing the same tournament without one RPC per season.
  *
  * @param leagueId - The league whose previous season to read.
  * @returns Up to four finishers, in placement order. Empty when no completed
@@ -69,7 +69,7 @@ export async function loadEliteFinishers(
 ): Promise<EliteFinisher[]> {
   const { data: seasonRows, error: seasonsError } = await supabase
     .from("seasons")
-    .select("id")
+    .select("id, season_number")
     .eq("league_id", leagueId)
     .order("season_number", { ascending: false });
 
@@ -77,27 +77,34 @@ export async function loadEliteFinishers(
     return [];
   }
 
-  let seasonId: string | null = null;
-  let championTeamId: string | null = null;
+  // One call returns every season's champion, so the page no longer pays one
+  // playoff_champion RPC per season while looking for the newest one.
+  const { data: championRows, error: championsError } = await supabase.rpc(
+    "season_champions",
+    { p_league_id: leagueId },
+  );
 
-  for (const season of seasonRows as { id: string }[]) {
-    const { data: champion, error: championError } = await supabase.rpc(
-      "playoff_champion",
-      { p_league_id: leagueId, p_season_id: season.id },
-    );
-
-    if (championError) {
-      continue;
-    }
-
-    if (typeof champion === "string" && champion.length > 0) {
-      seasonId = season.id;
-      championTeamId = champion;
-      break;
-    }
+  if (championsError || !championRows?.length) {
+    return [];
   }
 
-  if (!seasonId || !championTeamId) {
+  const latestChampion = (
+    championRows as { season_number: number; team_id: string | null }[]
+  )
+    .filter((row) => row.team_id)
+    .sort((left, right) => right.season_number - left.season_number)[0];
+
+  if (!latestChampion?.team_id) {
+    return [];
+  }
+
+  const seasonId =
+    (seasonRows as { id: string; season_number: number }[]).find(
+      (season) => season.season_number === latestChampion.season_number,
+    )?.id ?? null;
+  const championTeamId = latestChampion.team_id;
+
+  if (!seasonId) {
     return [];
   }
 

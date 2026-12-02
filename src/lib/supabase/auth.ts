@@ -10,6 +10,7 @@
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase/client";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { normalizeNameColor } from "@/lib/name-colors";
 import { normalizeAvatarInitials } from "@/lib/avatar-initials";
 import { MAX_NAME_LENGTH } from "@/lib/name-limits";
@@ -161,8 +162,10 @@ export async function resetPassword(email: string) {
  * @throws When the password is too short or Supabase rejects the change.
  */
 export async function updatePassword(password: string): Promise<void> {
-  if (password.length < 6) {
-    throw new Error("Password must be at least 6 characters.");
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+    );
   }
 
   const { error } = await supabase.auth.updateUser({ password });

@@ -3,16 +3,16 @@
  *
  * Exports a singleton `createBrowserClient` instance configured with session
  * persistence and auto-refresh so it can be shared across client components.
+ * Only the public environment variables are read here: non-public names are not
+ * inlined into the browser bundle.
  */
 import { createBrowserClient } from "@supabase/ssr";
+
+import { sessionCookieOptions } from "@/lib/supabase/cookie-options";
 import { fetchWithRetry } from "@/lib/supabase/fetch-retry";
 
-const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
-const supabaseAnonKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
-  process.env.SUPABASE_PUBLISHABLE_KEY ??
-  process.env.SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(
@@ -32,6 +32,7 @@ export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey, {
     autoRefreshToken: true,
     detectSessionInUrl: true,
   },
+  cookieOptions: sessionCookieOptions,
   global: {
     fetch: fetchWithRetry,
   },

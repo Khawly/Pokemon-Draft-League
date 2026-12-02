@@ -9,6 +9,8 @@
 
 import { useEffect } from "react";
 
+import { reportClientError } from "@/lib/report-client-error";
+
 /**
  * Renders the fallback for an unexpected render error.
  *
@@ -25,6 +27,7 @@ export default function AppError({
 }) {
   useEffect(() => {
     console.error(error);
+    reportClientError(error);
   }, [error]);
 
   return (

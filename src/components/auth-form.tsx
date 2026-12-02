@@ -12,6 +12,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { MAX_DISPLAY_NAME_LENGTH, resetPassword, signInWithEmail, signUpWithEmail } from "@/lib/supabase/auth";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { requireEmail, requireText } from "@/lib/validation";
 
 /** The two authentication modes the form can show. */
@@ -87,8 +88,10 @@ export function AuthForm({
         throw new Error("Password is required.");
       }
 
-      if (mode === "signup" && password.length < 6) {
-        throw new Error("Password must be at least 6 characters.");
+      if (mode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
+        throw new Error(
+          `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+        );
       }
 
       if (mode === "signup") {
@@ -225,7 +228,7 @@ export function AuthForm({
             onChange={(event) => setPassword(event.target.value)}
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-amber-400"
             placeholder="••••••••"
-            minLength={mode === "signup" ? 6 : undefined}
+            minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined}
             maxLength={128}
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             required

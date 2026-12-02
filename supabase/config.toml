@@ -29,3 +29,4 @@ enabled = true
 
 [auth]
 enabled = true
+minimum_password_length = 8

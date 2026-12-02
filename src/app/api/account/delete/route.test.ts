@@ -1,10 +1,11 @@
 /*
- * Tests for the self-service account deletion route.
+ * Tests for the self-service account closure route.
  *
- * The route is the only way a member can remove their own auth user, so these
+ * The route is the only way a member can close their own account, so these
  * tests pin the boundaries that matter: it fails closed when unconfigured,
- * rejects a missing or invalid token, deletes only the verified caller, and
- * reports a failed deletion instead of a success-shaped response.
+ * rejects a missing or invalid token, throttles repeated attempts, closes only
+ * the verified caller, anonymizes the profile instead of deleting league
+ * history, and reports a failed step instead of a success-shaped response.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -24,13 +25,29 @@ function request(headers: Record<string, string> = {}) {
   });
 }
 
-/** A service-role client whose auth and RPC calls the route uses. */
+/** A service-role client whose auth, profile, and RPC calls the route uses. */
 function makeClient() {
+  const eq = vi.fn().mockResolvedValue({ error: null });
+  const update = vi.fn().mockReturnValue({ eq });
+  const from = vi.fn().mockReturnValue({ update });
+
   return {
-    rpc: vi.fn(),
+    rpc: vi.fn().mockImplementation((fn: string) =>
+      Promise.resolve(
+        fn === "consume_rate_limit"
+          ? { data: true, error: null }
+          : { data: [{ leagues_transferred: 1, leagues_deleted: 0 }], error: null },
+      ),
+    ),
+    from,
+    update,
+    eq,
     auth: {
       getUser: vi.fn(),
-      admin: { deleteUser: vi.fn() },
+      admin: {
+        updateUserById: vi.fn(),
+        signOut: vi.fn(),
+      },
     },
   };
 }
@@ -72,59 +89,125 @@ describe("POST /api/account/delete", () => {
     const response = await POST(request(authorized));
 
     expect(response.status).toBe(401);
-    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
+    expect(client.update).not.toHaveBeenCalled();
+    expect(client.auth.admin.updateUserById).not.toHaveBeenCalled();
   });
 
-  it("deletes the verified caller after releasing their leagues", async () => {
+  it("throttles repeated closure attempts", async () => {
     const client = makeClient();
     client.auth.getUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
       error: null,
     });
-    client.rpc.mockResolvedValue({
-      data: [{ leagues_transferred: 1, leagues_deleted: 0 }],
+    client.rpc.mockImplementation((fn: string) =>
+      Promise.resolve(
+        fn === "consume_rate_limit"
+          ? { data: false, error: null }
+          : { data: [], error: null },
+      ),
+    );
+    serviceRole.createServiceRoleClient.mockReturnValue(client);
+
+    const response = await POST(request(authorized));
+
+    expect(response.status).toBe(429);
+    expect(client.update).not.toHaveBeenCalled();
+  });
+
+  it("anonymizes the verified caller and bans the auth user", async () => {
+    const client = makeClient();
+    client.auth.getUser.mockResolvedValue({
+      data: { user: { id: "user-1" } },
       error: null,
     });
-    client.auth.admin.deleteUser.mockResolvedValue({ error: null });
+    client.auth.admin.updateUserById.mockResolvedValue({
+      data: { user: { id: "user-1" } },
+      error: null,
+    });
+    client.auth.admin.signOut.mockResolvedValue({
+      data: null,
+      error: null,
+    });
     serviceRole.createServiceRoleClient.mockReturnValue(client);
 
     const response = await POST(request(authorized));
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ deleted: true });
-    expect(client.auth.getUser).toHaveBeenCalledWith("test-token");
     expect(client.rpc).toHaveBeenCalledWith("prepare_account_deletion", {
       p_user_id: "user-1",
     });
-    expect(client.auth.admin.deleteUser).toHaveBeenCalledWith("user-1");
+    expect(client.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        display_name: "Deleted member",
+        avatar_url: null,
+        avatar_initials: null,
+        pokemon_showdown_username: null,
+        timezone: "UTC",
+        name_color: null,
+      }),
+    );
+    expect(client.eq).toHaveBeenCalledWith("id", "user-1");
+    expect(client.auth.admin.updateUserById).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({
+        email: "deleted+user-1@users.noreply.invalid",
+        email_confirm: true,
+        ban_duration: "876000h",
+        user_metadata: { display_name: "Deleted member" },
+      }),
+    );
+    expect(client.auth.admin.signOut).toHaveBeenCalledWith(
+      "test-token",
+      "global",
+    );
   });
 
-  it("does not delete the user when league preparation fails", async () => {
+  it("does not touch the profile when league preparation fails", async () => {
     const client = makeClient();
     client.auth.getUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
       error: null,
     });
-    client.rpc.mockResolvedValue({
-      data: null,
-      error: { message: "ownership transfer failed" },
-    });
+    client.rpc.mockImplementation((fn: string) =>
+      Promise.resolve(
+        fn === "consume_rate_limit"
+          ? { data: true, error: null }
+          : { data: null, error: { message: "ownership transfer failed" } },
+      ),
+    );
     serviceRole.createServiceRoleClient.mockReturnValue(client);
 
     const response = await POST(request(authorized));
 
     expect(response.status).toBe(500);
-    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
+    expect(client.update).not.toHaveBeenCalled();
+    expect(client.auth.admin.updateUserById).not.toHaveBeenCalled();
   });
 
-  it("reports a failed deletion", async () => {
+  it("does not ban the auth user when anonymization fails", async () => {
     const client = makeClient();
     client.auth.getUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
       error: null,
     });
-    client.rpc.mockResolvedValue({ data: null, error: null });
-    client.auth.admin.deleteUser.mockResolvedValue({
+    client.eq.mockResolvedValueOnce({ error: { message: "profile write failed" } });
+    serviceRole.createServiceRoleClient.mockReturnValue(client);
+
+    const response = await POST(request(authorized));
+
+    expect(response.status).toBe(500);
+    expect(client.auth.admin.updateUserById).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed auth update", async () => {
+    const client = makeClient();
+    client.auth.getUser.mockResolvedValue({
+      data: { user: { id: "user-1" } },
+      error: null,
+    });
+    client.auth.admin.updateUserById.mockResolvedValue({
+      data: null,
       error: { message: "boom" },
     });
     serviceRole.createServiceRoleClient.mockReturnValue(client);

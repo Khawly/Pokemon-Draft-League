@@ -448,8 +448,15 @@ export function LeagueShellProvider({ children }: { children: ReactNode }) {
     }
   }, [selectedLeague, userId]);
 
+  /*
+   * The badges are useful but not needed for first paint, and this provider
+   * wraps every page. Defer the two alert reads past the initial render so a
+   * page's own data is not competing with the nav for the same request burst;
+   * the explicit alerts-changed event below still refreshes immediately.
+   */
   useEffect(() => {
-    void refreshAlerts();
+    const timer = window.setTimeout(() => void refreshAlerts(), 1_000);
+    return () => window.clearTimeout(timer);
   }, [refreshAlerts]);
 
   // "Clear all notifications" on the dashboard deletes the rows behind these
@@ -596,6 +603,8 @@ export interface ShellLeague {
   isResolving: boolean;
   /** True once the shell knows the visitor is not signed in. */
   signedOut: boolean;
+  /** True when the signed-in member owns the selected league. */
+  isOwner: boolean;
 }
 
 /**
@@ -605,10 +614,11 @@ export interface ShellLeague {
  * query - work the navigation bar had already done. The "create-league" sentinel
  * is mapped to null so a page only has to handle "no league to show" once.
  *
- * @returns The league id, the member id, and the states a page must wait on.
+ * @returns The league id, the member id, ownership, and the states a page must
+ *   wait on.
  */
 export function useShellLeague(): ShellLeague {
-  const { isReady, userId, selectedLeague } = useLeagueShell();
+  const { isReady, userId, selectedLeague, isOwner } = useLeagueShell();
   const hasLeague = Boolean(selectedLeague) && selectedLeague !== "create-league";
 
   return {
@@ -616,5 +626,6 @@ export function useShellLeague(): ShellLeague {
     userId,
     isResolving: !isReady,
     signedOut: isReady && !userId,
+    isOwner,
   };
 }

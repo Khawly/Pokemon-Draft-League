@@ -8,8 +8,29 @@
  * validating.
  */
 
+import formsJson from "@/data/pokemon-forms.json";
+import pokemonJson from "@/data/pokemon.json";
 import trainersJson from "@/data/pokemon-trainers.json";
-import { FORMS_DATA, POKEMON_DATA, getSpriteUrl } from "@/lib/pokeapi";
+import type { PokemonDataEntry, PokemonFormEntry } from "@/lib/pokeapi";
+
+/*
+ * The picker needs only names, slugs, and dex/sprite ids. Importing the raw
+ * data files directly keeps the much larger details and abilities datasets out
+ * of the settings page bundle; the type-only import from pokeapi is erased at
+ * compile time and pulls in no runtime module.
+ */
+const POKEMON_AVATAR_DATA = pokemonJson as PokemonDataEntry[];
+const FORM_AVATAR_DATA = formsJson as PokemonFormEntry[];
+
+/**
+ * Local sprite path for an avatar option.
+ *
+ * @param spriteId - The sprite id.
+ * @returns The bundled sprite URL.
+ */
+function spriteUrl(spriteId: number): string {
+  return `/sprites/${spriteId}.png`;
+}
 
 /** One selectable Pokemon sprite in the avatar picker. */
 export interface PokemonAvatarOption {
@@ -75,18 +96,18 @@ function normalizeSearch(value: string): string {
 
 /** Every selectable sprite, ordered by dex number with base species before forms. */
 const POKEMON_AVATAR_OPTIONS: IndexedOption[] = [
-  ...POKEMON_DATA.map((entry) => ({
+  ...POKEMON_AVATAR_DATA.map((entry) => ({
     spriteId: entry.dexNumber,
     name: entry.name,
     dexNumber: entry.dexNumber,
-    url: getSpriteUrl(entry.dexNumber),
+    url: spriteUrl(entry.dexNumber),
     searchText: normalizeSearch(`${entry.name} ${entry.slug}`),
   })),
-  ...FORMS_DATA.map((form) => ({
+  ...FORM_AVATAR_DATA.map((form) => ({
     spriteId: form.spriteId,
     name: form.name,
     dexNumber: form.dexNumber,
-    url: getSpriteUrl(form.spriteId),
+    url: spriteUrl(form.spriteId),
     searchText: normalizeSearch(`${form.name} ${form.slug}`),
   })),
 ].sort(

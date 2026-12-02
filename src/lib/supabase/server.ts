@@ -6,6 +6,7 @@
  */
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { sessionCookieOptions } from "@/lib/supabase/cookie-options";
 import { fetchWithRetry } from "@/lib/supabase/fetch-retry";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
@@ -37,6 +38,7 @@ export async function createSupabaseServerClient() {
         }
       },
     },
+    cookieOptions: sessionCookieOptions,
     global: {
       fetch: fetchWithRetry,
     },

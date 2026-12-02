@@ -13,6 +13,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { sessionCookieOptions } from "@/lib/supabase/cookie-options";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 /**
@@ -43,6 +44,7 @@ export async function proxy(request: NextRequest) {
         }
       },
     },
+    cookieOptions: sessionCookieOptions,
   });
 
   /*
@@ -63,11 +65,11 @@ export async function proxy(request: NextRequest) {
 export const config = {
   /*
    * Only rendered routes and API calls can carry a session. Static assets, the
-   * image optimizer, and the external heartbeat route are skipped: the first two
-   * would add work to every sprite request, and the heartbeat authenticates with
-   * a shared secret rather than a member session.
+   * image optimizer, the external heartbeat route, and the client error intake
+   * are skipped: the first two would add work to every sprite request, and the
+   * last two authenticate with a shared secret or accept anonymous reports.
    */
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|api/heartbeat|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api/heartbeat|api/errors|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|txt|xml)$).*)",
   ],
 };

@@ -1,22 +1,34 @@
 /*
- * Deletes the signed-in member's own account.
+ * Closes the signed-in member's account without deleting league history.
  *
- * A browser session cannot delete its auth user, so this route verifies the
- * caller's access token and then removes that user with the service role.
+ * A browser session cannot disable its auth user, so this route verifies the
+ * caller's access token and then, with the service role:
  *
- * Before the profile row cascades, `prepare_account_deletion` hands any league
- * the member owns to another active member (owner, then admin, then member) or
- * deletes a league nobody else is left in. Without that step the cascading
- * `leagues.owner_id` foreign key would take the whole league with the account.
+ *   1. hands any league the member owns to another active member (or deletes a
+ *      league nobody else is left in),
+ *   2. deactivates the member's league memberships,
+ *   3. anonymizes the profile, and
+ *   4. replaces the email/password, bans the auth user, and revokes sessions.
+ *
+ * The profile and team rows are kept so drafts, rosters, schedules, results,
+ * standings, and the transaction ledger retain their foreign keys. The member
+ * can no longer sign in, and their personal details are removed.
  *
  * The token is read from the Authorization header rather than a cookie so the
  * route stays usable from the client without a second session lookup.
  */
+import { randomBytes } from "node:crypto";
+
 import { NextResponse } from "next/server";
 
+import { reportServerError } from "@/lib/report-server-error";
+import { consumeRateLimit } from "@/lib/supabase/rate-limit";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 export const dynamic = "force-dynamic";
+
+/** How long the disabled auth user stays banned, in hours (100 years). */
+const ACCOUNT_BAN_DURATION = "876000h";
 
 /**
  * Extracts the bearer token from a request.
@@ -36,11 +48,11 @@ function readBearerToken(request: Request): string | null {
 }
 
 /**
- * Deletes the account belonging to the request's bearer token.
+ * Closes the account belonging to the request's bearer token.
  *
  * @param request - The member's delete request.
- * @returns `{ deleted: true }`, or a 401/503/500 when the caller cannot be
- *   verified or the deletion fails.
+ * @returns `{ deleted: true }`, or a 401/429/503/500 when the caller cannot be
+ *   verified, is throttled, or the operation fails.
  */
 export async function POST(request: Request) {
   const token = readBearerToken(request);
@@ -59,7 +71,7 @@ export async function POST(request: Request) {
   }
 
   // Verifying the token with the admin client still validates the JWT as that
-  // user, so one member can never delete another by sending a made-up id.
+  // user, so one member can never close another account by sending a made-up id.
   const { data: userData, error: userError } =
     await client.auth.getUser(token);
 
@@ -67,35 +79,111 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  // Reassign or remove the leagues this account owns in one transaction, and
-  // clear notification actor references so history cannot pin the profile.
-  const { error: prepareError } = await client.rpc(
-    "prepare_account_deletion",
-    { p_user_id: userData.user.id },
-  );
+  const userId = userData.user.id;
 
-  if (prepareError) {
-    console.error(
-      "[account-delete] preparation failed:",
-      prepareError.message,
-    );
+  if (!(await consumeRateLimit(client, `account-delete:${userId}`, 5, 3600))) {
     return NextResponse.json(
-      { error: "Your account could not be deleted." },
-      { status: 500 },
+      { error: "Too many account deletion attempts. Try again later." },
+      { status: 429 },
     );
   }
 
-  const { error: deleteError } = await client.auth.admin.deleteUser(
-    userData.user.id,
-  );
+  try {
+    // Reassign or remove the leagues this account owns and deactivate the
+    // memberships, while keeping the team and history rows.
+    const { error: prepareError } = await client.rpc(
+      "prepare_account_deletion",
+      { p_user_id: userId },
+    );
 
-  if (deleteError) {
-    console.error("[account-delete] failed:", deleteError.message);
+    if (prepareError) {
+      await reportServerError(prepareError, {
+        route: "/api/account/delete",
+        userId,
+      });
+      return NextResponse.json(
+        { error: "Your account could not be closed." },
+        { status: 500 },
+      );
+    }
+
+    // Remove the personal details that other pages could render. The profile
+    // row stays so teams and league history keep their owner references.
+    const { error: anonymizeError } = await client
+      .from("profiles")
+      .update({
+        display_name: "Deleted member",
+        avatar_url: null,
+        avatar_initials: null,
+        pokemon_showdown_username: null,
+        timezone: "UTC",
+        name_color: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", userId);
+
+    if (anonymizeError) {
+      await reportServerError(anonymizeError, {
+        route: "/api/account/delete",
+        userId,
+      });
+      return NextResponse.json(
+        { error: "Your account could not be closed." },
+        { status: 500 },
+      );
+    }
+
+    // Replace the sign-in identity, confirm the placeholder address so no mail
+    // is sent, and ban the user so no future session can be issued. The random
+    // password includes every character class because Supabase Auth rejects a
+    // replacement that does not satisfy the project's password policy.
+    const placeholderEmail = `deleted+${userId}@users.noreply.invalid`;
+    const placeholderPassword = `Aa1!${randomBytes(24).toString("base64url")}`;
+    const { error: authError } = await client.auth.admin.updateUserById(
+      userId,
+      {
+        email: placeholderEmail,
+        password: placeholderPassword,
+        email_confirm: true,
+        ban_duration: ACCOUNT_BAN_DURATION,
+        user_metadata: { display_name: "Deleted member" },
+      },
+    );
+
+    if (authError) {
+      await reportServerError(authError, {
+        route: "/api/account/delete",
+        userId,
+      });
+      return NextResponse.json(
+        { error: "Your account could not be closed." },
+        { status: 500 },
+      );
+    }
+
+    // Revoke the sessions that already exist. A failure is logged but does not
+    // undo the ban; the access token will expire on its own within the hour.
+    const { error: signOutError } = await client.auth.admin.signOut(
+      token,
+      "global",
+    );
+
+    if (signOutError) {
+      await reportServerError(signOutError, {
+        route: "/api/account/delete",
+        userId,
+      });
+    }
+
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    await reportServerError(error, {
+      route: "/api/account/delete",
+      userId,
+    });
     return NextResponse.json(
-      { error: "Your account could not be deleted." },
+      { error: "Your account could not be closed." },
       { status: 500 },
     );
   }
-
-  return NextResponse.json({ deleted: true });
 }

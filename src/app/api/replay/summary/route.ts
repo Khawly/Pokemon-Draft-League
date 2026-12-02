@@ -15,6 +15,8 @@
  */
 import { NextResponse } from "next/server";
 import { getServerUser, createSupabaseServerClient } from "@/lib/supabase/server";
+import { reportServerError } from "@/lib/report-server-error";
+import { consumeRateLimit } from "@/lib/supabase/rate-limit";
 import { fetchReplaySummary } from "@/lib/replay";
 
 /** The subset of the parsed replay the schedule form needs. */
@@ -48,6 +50,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "You must be signed in." }, { status: 401 });
   }
 
+  if (!(await consumeRateLimit(null, `replay:${user.id}`, 20, 60))) {
+    return NextResponse.json(
+      { error: "Too many replay requests. Try again in a minute." },
+      { status: 429 },
+    );
+  }
+
   let replayUrl: unknown;
   let matchId: unknown;
   try {
@@ -72,6 +81,10 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (matchError) {
+    await reportServerError(new Error(matchError.message), {
+      route: "/api/replay/summary",
+      userId: user.id,
+    });
     return NextResponse.json(
       { error: "That match could not be loaded." },
       { status: 500 },
@@ -95,6 +108,10 @@ export async function POST(request: Request) {
     ]);
 
   if (teamsError) {
+    await reportServerError(new Error(teamsError.message), {
+      route: "/api/replay/summary",
+      userId: user.id,
+    });
     return NextResponse.json(
       { error: "That match's teams could not be loaded." },
       { status: 500 },

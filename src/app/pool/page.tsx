@@ -81,6 +81,12 @@ type SortKey =
 /** Maximum tier value allowed by the tier inputs (hard cap for now). */
 const MAX_TIER = 50;
 
+/** Largest CSV import accepted, in bytes. */
+const MAX_CSV_BYTES = 1024 * 1024;
+
+/** Largest number of non-empty CSV rows accepted. */
+const MAX_CSV_ROWS = 5_000;
+
 /**
  * Labels a tier value for display; there is no upper bound, so any positive
  * integer renders as "Tier n" and 0 renders as "0" (no tier assigned).
@@ -1302,6 +1308,12 @@ function PoolPageContent() {
 
     try {
       requireImportFile(file, "CSV file", [".csv"]);
+
+      if (file.size > MAX_CSV_BYTES) {
+        setError("CSV file must be 1 MB or smaller.");
+        return;
+      }
+
       const text = await file.text();
       const lines = text
         .split(/\r?\n/)
@@ -1310,6 +1322,13 @@ function PoolPageContent() {
 
       if (lines.length === 0) {
         setError("CSV file is empty.");
+        return;
+      }
+
+      if (lines.length > MAX_CSV_ROWS) {
+        setError(
+          `CSV file must have ${MAX_CSV_ROWS.toLocaleString()} rows or fewer.`,
+        );
         return;
       }
 

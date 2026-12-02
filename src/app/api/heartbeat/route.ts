@@ -16,6 +16,7 @@
 import { NextResponse } from "next/server";
 
 import { isHeartbeatAuthorized } from "@/lib/heartbeat-auth";
+import { reportServerError } from "@/lib/report-server-error";
 import {
   createSweepClient,
   pruneInternalHistory,
@@ -105,10 +106,10 @@ async function handleHeartbeat(request: Request) {
     const week = await sweepOverdueWeekDeadlines(client);
     return NextResponse.json({ draft, week });
   } catch (error) {
-    console.error(
-      "[heartbeat] sweep failed:",
-      error instanceof Error ? error.message : String(error),
-    );
+    await reportServerError(error, {
+      route: "/api/heartbeat",
+      task,
+    });
     return NextResponse.json({ error: "Sweep failed." }, { status: 500 });
   }
 }

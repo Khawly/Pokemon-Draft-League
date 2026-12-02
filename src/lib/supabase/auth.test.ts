@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { isDuplicateSignUpUser, updatePassword } from "@/lib/supabase/auth";
 
 describe("isDuplicateSignUpUser", () => {
@@ -30,7 +31,7 @@ describe("isDuplicateSignUpUser", () => {
 describe("updatePassword", () => {
   it("rejects a password shorter than the sign-up minimum", async () => {
     await expect(updatePassword("short")).rejects.toThrow(
-      "Password must be at least 6 characters.",
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
     );
   });
 });

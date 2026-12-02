@@ -58,12 +58,24 @@ function DraftSettingsPageContent() {
   /** True when the shell resolved no league for this member. */
   const shellLeagueMissing =
     !shellLeague.isResolving && !shellLeague.signedOut && !shellLeague.leagueId;
+  /** True when the league resolved but the caller does not own it. */
+  const accessDenied =
+    !shellLeague.isResolving &&
+    !shellLeague.signedOut &&
+    Boolean(shellLeague.leagueId) &&
+    !shellLeague.isOwner;
 
   useEffect(() => {
     if (shellLeague.signedOut) {
       router.replace("/");
     }
   }, [shellLeague.signedOut, router]);
+
+  useEffect(() => {
+    if (accessDenied) {
+      router.replace("/dashboard");
+    }
+  }, [accessDenied, router]);
   const [draftFormat, setDraftFormat] = useState("snake");
   /**
    * Kept as the raw input string so the field can be cleared while typing;
@@ -126,7 +138,8 @@ function DraftSettingsPageContent() {
     if (
       shellLeague.isResolving ||
       shellLeague.signedOut ||
-      !shellLeague.leagueId
+      !shellLeague.leagueId ||
+      !shellLeague.isOwner
     ) {
       return;
     }
@@ -219,6 +232,7 @@ function DraftSettingsPageContent() {
     shellLeague.leagueId,
     shellLeague.isResolving,
     shellLeague.signedOut,
+    shellLeague.isOwner,
   ]);
 
   /**
@@ -364,6 +378,15 @@ function DraftSettingsPageContent() {
     return (
       <PageShellError>
         You are not a member of any active league.
+      </PageShellError>
+    );
+  }
+
+  if (accessDenied) {
+    return (
+      <PageShellError>
+        Only the league owner can manage draft settings. Returning to your
+        dashboard...
       </PageShellError>
     );
   }

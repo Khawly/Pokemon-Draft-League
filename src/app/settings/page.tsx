@@ -567,7 +567,7 @@ export default function SettingsPage() {
     const confirmed = await confirm({
       title: "Delete your account?",
       detail:
-        "This permanently deletes your account, your profile, and your place in every league. A league you own passes to another admin or member; a league where you are the only member is deleted with you. This cannot be undone. Type DELETE to confirm.",
+        "This permanently closes your account and removes your personal details. You leave every league, and a league you own passes to another admin or member (a league where you are the only member is deleted). Your team name and league history stay with the league, your personal profile details are anonymized, and you will not be able to sign in again. Type DELETE to confirm.",
       confirmLabel: "Delete account",
       tone: "danger",
       requireText: "DELETE",

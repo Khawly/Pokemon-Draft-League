@@ -1,0 +1,53 @@
+/*
+ * Account operations for the signed-in member.
+ *
+ * Supabase only allows a user to be deleted with the service role, so the
+ * deletion is performed by `/api/account/delete` rather than from the browser.
+ * This module hands that route the caller's access token and clears the local
+ * session once the account is gone.
+ */
+import { supabase } from "@/lib/supabase/client";
+import { getSession } from "@/lib/supabase/auth";
+
+/** Shape of the error body the delete route returns. */
+type DeleteAccountError = { error?: string };
+
+/**
+ * Permanently deletes the signed-in member's account.
+ *
+ * The profile row, league memberships, and any league the member owns are
+ * removed by the database's cascading foreign keys once the auth user is gone,
+ * so no partial cleanup is attempted here.
+ *
+ * @throws When there is no session, the route is not configured, or the delete
+ *   request fails.
+ */
+export async function deleteAccount(): Promise<void> {
+  const session = await getSession();
+
+  if (!session?.access_token) {
+    throw new Error("You must be signed in to delete your account.");
+  }
+
+  const response = await fetch("/api/account/delete", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+    },
+  });
+
+  if (!response.ok) {
+    const payload = (await response
+      .json()
+      .catch(() => null)) as DeleteAccountError | null;
+
+    throw new Error(payload?.error ?? "Your account could not be deleted.");
+  }
+
+  /*
+   * The auth user no longer exists, so a normal sign-out would send the server a
+   * token it has already invalidated. Clearing the local copy is enough to drop
+   * the session this browser still holds.
+   */
+  await supabase.auth.signOut({ scope: "local" });
+}

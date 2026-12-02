@@ -8,23 +8,13 @@
  * `/api/heartbeat` route calls these functions when an external scheduler asks
  * it to.
  *
- * The sweep RPCs are granted only to the service role, so the client reads
- * `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`) from the server
- * environment. It deliberately does not fall back to the anon key.
+ * The sweep RPCs are granted only to the service role, so the client is built
+ * from the shared server-side factory, which reads `SUPABASE_SECRET_KEY` (or
+ * `SUPABASE_SERVICE_ROLE_KEY`) and never falls back to the anon key.
  */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** Reads the first defined environment variable from the given candidate keys. */
-const getEnvValue = (...keys: string[]): string | undefined => {
-  for (const key of keys) {
-    const value = process.env[key];
-    if (value && value.trim().length > 0) {
-      return value;
-    }
-  }
-
-  return undefined;
-};
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 /**
  * Creates the service-role client used by the heartbeat route.
@@ -32,19 +22,7 @@ const getEnvValue = (...keys: string[]): string | undefined => {
  * @returns A client, or null when the Supabase URL or service key is missing.
  */
 export function createSweepClient(): SupabaseClient | null {
-  const supabaseUrl = getEnvValue("NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_URL");
-  const serviceKey = getEnvValue(
-    "SUPABASE_SECRET_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-  );
-
-  if (!supabaseUrl || !serviceKey) {
-    return null;
-  }
-
-  return createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  return createServiceRoleClient();
 }
 
 /**

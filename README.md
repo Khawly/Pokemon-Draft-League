@@ -84,7 +84,7 @@ work):
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public publishable key |
-| `SUPABASE_SECRET_KEY` | Server-only service role used by the heartbeat |
+| `SUPABASE_SECRET_KEY` | Server-only service role used by the heartbeat and account deletion |
 | `HEARTBEAT_SECRET` | Random string the scheduler sends as a bearer token |
 
 Keep the `DEV_*` values and `NEXT_PUBLIC_DEV_AUTO_LOGIN` out of production; the

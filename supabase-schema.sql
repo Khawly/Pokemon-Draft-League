@@ -233,7 +233,7 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   league_id UUID NOT NULL REFERENCES public.leagues(id) ON DELETE CASCADE,
   season_id UUID NOT NULL REFERENCES public.seasons(id) ON DELETE CASCADE,
   recipient_user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  actor_user_id UUID REFERENCES public.profiles(id),
+  actor_user_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
   type TEXT NOT NULL,
   message TEXT NOT NULL,
   is_read BOOLEAN NOT NULL DEFAULT FALSE,

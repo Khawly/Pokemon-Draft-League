@@ -5,7 +5,7 @@
  * Showdown username, avatar initials), pick a Pokemon or trainer sprite avatar,
  * choose the color their name is shown in, pick the time zone league dates and
  * times are shown in, declare the weekly window they are available for a match,
- * and sign out.
+ * sign out, and delete their account.
  */
 "use client";
 
@@ -18,6 +18,7 @@ import {
   signOut,
   updateUserProfile,
 } from "@/lib/supabase/auth";
+import { deleteAccount } from "@/lib/supabase/account";
 import { useConfirm } from "@/components/confirm-dialog";
 import {
   browserTimeZone,
@@ -115,6 +116,8 @@ export default function SettingsPage() {
   const [hasChanges, setHasChanges] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  /** True while the account deletion request is in flight. */
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   /** Avatar-specific "save to confirm" text, shown beside the avatar controls. */
   const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -546,6 +549,51 @@ export default function SettingsPage() {
     router.refresh();
   }
 
+  /**
+   * Permanently deletes the member's account after a typed confirmation.
+   *
+   * The dialog spells out the cascade because deleting an owner takes their
+   * leagues with them; the typed word guards against a stray click, while the
+   * route itself verifies the caller from their access token. Unsaved form edits
+   * are irrelevant at this point, so the delete is not routed through the
+   * leave-without-saving prompt.
+   */
+  async function handleDeleteAccount() {
+    if (isDeletingAccount) {
+      return;
+    }
+
+    const confirmed = await confirm({
+      title: "Delete your account?",
+      detail:
+        "This permanently deletes your account, your profile, your place in every league, and any league you own along with its seasons, drafts, trades, and matches. This cannot be undone. Type DELETE to confirm.",
+      confirmLabel: "Delete account",
+      tone: "danger",
+      requireText: "DELETE",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    setIsDeletingAccount(true);
+    setError(null);
+    setSuccessMessage(null);
+
+    try {
+      await deleteAccount();
+      router.push("/");
+      router.refresh();
+    } catch (caughtError) {
+      setError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Your account could not be deleted.",
+      );
+      setIsDeletingAccount(false);
+    }
+  }
+
   if (isLoading) {
     return <PageShellLoading label="Loading your profile" />;
   }
@@ -781,17 +829,30 @@ export default function SettingsPage() {
               )}
             </div>
 
-            <button
-              type="button"
-              className="w-full rounded-xl border border-red-800 bg-red-950/60 px-4 py-2.5 text-sm font-medium text-red-200 transition hover:bg-red-900/80"
-              onClick={() =>
-                void confirmLeaveWithoutSaving(async () => {
-                  await handleSignOut();
-                })
-              }
-            >
-              Sign Out
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                className="w-full rounded-xl border border-red-800 bg-red-950/60 px-4 py-2.5 text-sm font-medium text-red-200 transition hover:bg-red-900/80"
+                onClick={() =>
+                  void confirmLeaveWithoutSaving(async () => {
+                    await handleSignOut();
+                  })
+                }
+              >
+                Sign Out
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDeleteAccount()}
+                disabled={isDeletingAccount}
+                className="w-full rounded-xl border border-red-900/80 bg-transparent px-4 py-2.5 text-sm font-medium text-red-300 transition hover:border-red-700 hover:bg-red-950/60 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isDeletingAccount ? "Deleting account..." : "Delete Account"}
+              </button>
+              <p className="text-center text-xs text-slate-500">
+                Deleting your account cannot be undone.
+              </p>
+            </div>
           </div>
         </aside>
 

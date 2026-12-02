@@ -22,10 +22,11 @@ import { TopNav } from "@/components/top-nav";
 /**
  * Routes that own their full viewport instead of rendering the league chrome.
  *
- * The landing page has no league context, and the privacy policy has to stay
- * readable for visitors who are not signed in.
+ * The landing page has no league context, the privacy policy has to stay
+ * readable for visitors who are not signed in, and the recovery page runs
+ * before the shell can know which league the visitor belongs to.
  */
-const STANDALONE_ROUTES = new Set(["/", "/privacy"]);
+const STANDALONE_ROUTES = new Set(["/", "/privacy", "/auth/reset"]);
 
 /**
  * Renders the app-wide navigation chrome around the current page.

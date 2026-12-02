@@ -151,6 +151,28 @@ export async function resetPassword(email: string) {
 }
 
 /**
+ * Sets a new password for the signed-in user.
+ *
+ * Used by the recovery page after Supabase exchanges the emailed link for a
+ * session. The six-character floor matches sign-up, so a reset cannot produce a
+ * credential the sign-up form would have rejected.
+ *
+ * @param password - The new password.
+ * @throws When the password is too short or Supabase rejects the change.
+ */
+export async function updatePassword(password: string): Promise<void> {
+  if (password.length < 6) {
+    throw new Error("Password must be at least 6 characters.");
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+/**
  * Updates the current user's auth metadata and profile record.
  *
  * Trims display name and Showdown username, caps the display name at

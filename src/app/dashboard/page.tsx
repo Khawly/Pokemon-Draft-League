@@ -271,7 +271,7 @@ function DashboardPageContent() {
 
   if (hasNoLeagues) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-slate-950 px-4 py-10 text-slate-100">
+      <main className="flex min-h-dvh items-start justify-center bg-slate-950 px-4 py-10 text-slate-100">
         <div className="w-full max-w-xl rounded-2xl border border-slate-800 bg-slate-900/80 p-8 text-center shadow-xl shadow-slate-950/40">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">
             Welcome, {sessionUser.displayName}

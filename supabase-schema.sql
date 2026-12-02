@@ -667,8 +667,9 @@ WHERE is_active;
 
 -- SECURITY DEFINER RPC that issues a random 64-char token invite that expires
 -- in 30 days. Only the league owner may create invites; both the sign-in check
--- and the ownership check are enforced inside the function. Returns the new
--- token, league id, and expiry.
+-- and the ownership check are enforced inside the function. Issuing a link
+-- revokes the league's previous links first, so only the newest one works.
+-- Returns the new token, league id, and expiry.
 CREATE OR REPLACE FUNCTION public.create_league_invite(
   p_league_id UUID
 )
@@ -691,6 +692,13 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Only the league owner can create invite links.';
   END IF;
+
+  /*
+   * Table-qualified: the function's league_id OUT parameter makes an
+   * unqualified reference in this statement ambiguous.
+   */
+  DELETE FROM public.league_invites
+  WHERE public.league_invites.league_id = p_league_id;
 
   v_token := replace(gen_random_uuid()::text, '-', '')
     || replace(gen_random_uuid()::text, '-', '');

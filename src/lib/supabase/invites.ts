@@ -97,6 +97,9 @@ export async function getLatestLeagueInviteToken(
 /**
  * Creates a new invite link for the given league.
  *
+ * Issuing a link rotates the league's invites: the previous link stops working
+ * immediately, so only the newest token can be redeemed.
+ *
  * @param leagueId - The id of the league to create an invite for.
  * @returns A Promise resolving to the created invite token and expiry.
  */

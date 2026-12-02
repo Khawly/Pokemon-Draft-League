@@ -672,10 +672,13 @@ function InviteCard({
 
       {inviteUrl ? (
         <div className="mt-4 space-y-3">
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5">
-            <span className="min-w-0 flex-1 break-all text-sm text-slate-300">
+          <div className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5">
+            <span className="block min-w-0 break-all text-sm text-slate-300">
               {inviteUrl}
             </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onCopy}
@@ -683,18 +686,18 @@ function InviteCard({
             >
               {copied ? "Copied!" : "Copy Link"}
             </button>
-          </div>
 
-          {isOwner && (
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={onRegenerate}
-              className="text-xs font-medium text-slate-400 underline-offset-2 transition hover:text-amber-300 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Generate new link (invalidates old ones after they expire)
-            </button>
-          )}
+            {isOwner && (
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={onRegenerate}
+                className="shrink-0 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                New Link
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <p className="mt-4 text-sm text-slate-400">

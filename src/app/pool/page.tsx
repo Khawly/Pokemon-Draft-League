@@ -57,7 +57,7 @@ import { PageShell, PageShellError, PageShellLoading } from "@/components/page-s
 import { TablePagination } from "@/components/table-pagination";
 import { getSelectedSeason } from "@/lib/season-selection";
 import { TYPE_STYLES } from "@/lib/type-styles";
-import { isCurrentSeason as checkIsCurrentSeason, loadSeason } from "@/lib/supabase/seasons";
+import { isCurrentSeason as checkIsCurrentSeason, formatSeasonLabel, loadSeason } from "@/lib/supabase/seasons";
 import { createUuid } from "@/lib/uuid";
 import { requireImportFile, requireInteger } from "@/lib/validation";
 import { Card } from "@/components/card";
@@ -487,6 +487,8 @@ function PoolPageContent() {
   const [leagueId, setLeagueId] = useState<string | null>(null);
   const [leagueName, setLeagueName] = useState("");
   const [seasonId, setSeasonId] = useState<string | null>(null);
+  /** Season name or "Season N", shown in the page heading. */
+  const [seasonLabel, setSeasonLabel] = useState("");
   const [pools, setPools] = useState<PoolSummary[]>([]);
   const [activePoolId, setActivePoolId] = useState<string | null>(null);
   const [poolName, setPoolName] = useState("");
@@ -598,9 +600,9 @@ function PoolPageContent() {
         setIsOwner(league.owner_id === userId);
 
         const { data: seasonRow, error: seasonError } =
-          await loadSeason<{ id: string }>(
+          await loadSeason<{ id: string; season_number: number; name: string | null }>(
             resolvedLeagueId,
-            "id",
+            "id, season_number, name",
             getSelectedSeason(resolvedLeagueId),
           );
 
@@ -611,6 +613,7 @@ function PoolPageContent() {
 
         const resolvedSeasonId = seasonRow.id;
         setSeasonId(resolvedSeasonId);
+        setSeasonLabel(formatSeasonLabel(seasonRow));
         const seasonIsCurrent = await checkIsCurrentSeason(
           resolvedLeagueId,
           resolvedSeasonId,
@@ -1672,7 +1675,9 @@ function PoolPageContent() {
   return (
     <PageShell columnClassName="mx-auto max-w-[96rem] space-y-8">
       <header className="space-y-2">
-          <h1 className="text-2xl font-bold text-white">{leagueName} Pool</h1>
+          <h1 className="text-2xl font-bold text-white">
+            {leagueName} {seasonLabel}&apos;s Draft Pool
+          </h1>
         </header>
 
         {error && (

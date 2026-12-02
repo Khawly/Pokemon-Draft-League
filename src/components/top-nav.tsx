@@ -233,7 +233,7 @@ export function TopNav() {
       data-app-nav
       className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/90 backdrop-blur-sm"
     >
-      <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-2 px-3 py-2 sm:px-6 sm:py-2.5">
+      <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-2 px-3 py-1.5 sm:px-6 sm:py-2">
         <button
           type="button"
           onClick={() => void navigate("/")}
@@ -380,16 +380,26 @@ export function TopNav() {
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <div className="flex items-center gap-1">
+            {/*
+              The sprite is larger than its 64px slot on purpose: the slot fixes
+              the nav row's height, and overflow-hidden trims the image's
+              transparent frame so the art cannot overlap the Donate button or
+              capture its clicks. Rendering at the source's 96px keeps the pixel
+              art crisp, and nudging it up 7.5px aligns the visible art with the
+              Donate button's centre instead of its empty lower edge.
+            */}
             <span
-              className="flex shrink-0 -translate-y-[7px] -mr-7 items-center justify-center"
+              className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden -mr-4"
               title="Gimmighoul (Roaming Form)"
               aria-hidden="true"
             >
-              <PokemonSprite
-                spriteId={10263}
-                name="Gimmighoul (Roaming Form)"
-                size={80}
-              />
+              <span className="shrink-0 -translate-y-[7.5px]">
+                <PokemonSprite
+                  spriteId={10263}
+                  name="Gimmighoul (Roaming Form)"
+                  size={96}
+                />
+              </span>
             </span>
 
             <a

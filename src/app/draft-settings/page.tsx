@@ -19,6 +19,7 @@ import { PageShell, PageShellError, PageShellLoading } from "@/components/page-s
 import { getSelectedSeason } from "@/lib/season-selection";
 import { isCurrentSeason as checkIsCurrentSeason, loadSeason } from "@/lib/supabase/seasons";
 import { Card } from "@/components/card";
+import { SettingInfo } from "@/components/setting-info";
 import { DateFieldWithCalendar } from "@/components/date-field-with-calendar";
 import {
   browserTimeZone,
@@ -440,16 +441,20 @@ function DraftSettingsPageContent() {
           className="min-w-0 border-0 p-0"
         >
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div>
+            <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-lg font-semibold text-white">
                 Draft date and time
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <SettingInfo label="Draft date and time">
                 When the draft is scheduled to start. Every other member is
                 notified when you set this, and the Draft Board shows it in their
                 own time zone. The draft starts automatically at this time once
-                all player slots, draft positions, and the pool are ready.
-              </p>
+                all player slots, draft positions, and the pool are ready. Times
+                are entered in{" "}
+                {formatTimeZoneLabel(userTimeZone ?? browserTimeZone())}, from
+                your user settings; leave both fields empty to clear the
+                scheduled date.
+              </SettingInfo>
             </div>
 
             <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -496,15 +501,6 @@ function DraftSettingsPageContent() {
                 />
               </div>
             </div>
-
-            <p className="mt-3 text-xs text-slate-500">
-              Times are entered in{" "}
-              <span className="font-medium text-slate-400">
-                {formatTimeZoneLabel(userTimeZone ?? browserTimeZone())}
-              </span>
-              , from your user settings. Leave both fields empty to clear the
-              scheduled date.
-            </p>
           </Card>
 
           <section className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -656,9 +652,17 @@ function DraftSettingsPageContent() {
               {quietHoursEnabled && (
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-300">
-                      Quiet hours start
-                    </label>
+                    <div className="mb-2 flex items-center gap-1.5">
+                      <label className="text-sm font-medium text-slate-300">
+                        Quiet hours start
+                      </label>
+                      <SettingInfo label="Quiet hours start">
+                        Times are in {userTimeZone ?? "UTC"}, from your user
+                        settings. The draft is held for the whole window, and
+                        anyone looking at the board sees it converted to their own
+                        zone.
+                      </SettingInfo>
+                    </div>
                     <input
                       type="time"
                       value={quietHoursStart}
@@ -671,9 +675,17 @@ function DraftSettingsPageContent() {
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-300">
-                      Quiet hours end
-                    </label>
+                    <div className="mb-2 flex items-center gap-1.5">
+                      <label className="text-sm font-medium text-slate-300">
+                        Quiet hours end
+                      </label>
+                      <SettingInfo label="Quiet hours end">
+                        Times are in {userTimeZone ?? "UTC"}, from your user
+                        settings. The draft is held for the whole window, and
+                        anyone looking at the board sees it converted to their own
+                        zone.
+                      </SettingInfo>
+                    </div>
                     <input
                       type="time"
                       value={quietHoursEnd}
@@ -686,23 +698,6 @@ function DraftSettingsPageContent() {
                     />
                   </div>
                 </div>
-              )}
-
-{/*
-                  Spelled out because the clocks mean nothing without it. The zone is
-                  read live from your user settings on every load, which is also how
-                  the draft engine resolves it, so changing it there moves this
-                  window without anything needing re-saving here.
-                */}
-              {quietHoursEnabled && (
-                <p className="mt-3 text-xs text-slate-500">
-                  Times are in{" "}
-                  <span className="font-medium text-slate-400">
-                    {userTimeZone ?? "UTC"}
-                  </span>
-                  , from your user settings. The draft is held for the whole window,
-                  and anyone looking at the board sees it converted to their own zone.
-                </p>
               )}
             </div>
           </Card>

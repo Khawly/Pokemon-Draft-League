@@ -2,10 +2,12 @@
  * Deletes the signed-in member's own account.
  *
  * A browser session cannot delete its auth user, so this route verifies the
- * caller's access token and then removes that user with the service role. The
- * `profiles` row and everything hanging off it (memberships, teams, and any
- * league the member owns) go with it through the schema's cascading foreign
- * keys.
+ * caller's access token and then removes that user with the service role.
+ *
+ * Before the profile row cascades, `prepare_account_deletion` hands any league
+ * the member owns to another active member (owner, then admin, then member) or
+ * deletes a league nobody else is left in. Without that step the cascading
+ * `leagues.owner_id` foreign key would take the whole league with the account.
  *
  * The token is read from the Authorization header rather than a cookie so the
  * route stays usable from the client without a second session lookup.
@@ -65,16 +67,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
-  // The recipient keeps the notification, but the actor reference must not pin
-  // the departing profile. Clearing it here also covers a database that has not
-  // yet applied the ON DELETE SET NULL migration.
-  const { error: actorError } = await client
-    .from("notifications")
-    .update({ actor_user_id: null })
-    .eq("actor_user_id", userData.user.id);
+  // Reassign or remove the leagues this account owns in one transaction, and
+  // clear notification actor references so history cannot pin the profile.
+  const { error: prepareError } = await client.rpc(
+    "prepare_account_deletion",
+    { p_user_id: userData.user.id },
+  );
 
-  if (actorError) {
-    console.error("[account-delete] actor cleanup failed:", actorError.message);
+  if (prepareError) {
+    console.error(
+      "[account-delete] preparation failed:",
+      prepareError.message,
+    );
     return NextResponse.json(
       { error: "Your account could not be deleted." },
       { status: 500 },

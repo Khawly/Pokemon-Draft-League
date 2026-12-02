@@ -15,9 +15,10 @@ type DeleteAccountError = { error?: string };
 /**
  * Permanently deletes the signed-in member's account.
  *
- * The profile row, league memberships, and any league the member owns are
- * removed by the database's cascading foreign keys once the auth user is gone,
- * so no partial cleanup is attempted here.
+ * The server first hands any league the member owns to another active member
+ * (or deletes a league nobody else is left in), then removes the auth user. The
+ * profile, memberships, and teams the member still owned are removed by the
+ * database's cascading foreign keys.
  *
  * @throws When there is no session, the route is not configured, or the delete
  *   request fails.

@@ -61,9 +61,10 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { resolveAvatarInitials } from "@/lib/avatar-initials";
 import { PageShell, PageShellLoading } from "@/components/page-shell";
 import { Card } from "@/components/card";
+import { SettingInfo } from "@/components/setting-info";
 
 /** Sprites shown per page in the avatar picker. */
-const AVATAR_PAGE_SIZE = 36;
+const AVATAR_PAGE_SIZE = 30;
 
 /** Upper bound used when loading the full match list for pagination. */
 const AVATAR_RESULT_LIMIT = 10_000;
@@ -95,7 +96,7 @@ export default function SettingsPage() {
   const [avatarRefreshKey, setAvatarRefreshKey] = useState(0);
   /** Which bundled sprite index the avatar picker is showing. */
   const [avatarSource, setAvatarSource] = useState<"pokemon" | "trainers">(
-    "pokemon",
+    "trainers",
   );
   const [avatarSearch, setAvatarSearch] = useState("");
   const [avatarPage, setAvatarPage] = useState(1);
@@ -552,11 +553,11 @@ export default function SettingsPage() {
   /**
    * Permanently deletes the member's account after a typed confirmation.
    *
-   * The dialog spells out the cascade because deleting an owner takes their
-   * leagues with them; the typed word guards against a stray click, while the
-   * route itself verifies the caller from their access token. Unsaved form edits
-   * are irrelevant at this point, so the delete is not routed through the
-   * leave-without-saving prompt.
+   * The dialog spells out what happens to their leagues: ownership passes to
+   * another member, and only a league they are alone in is deleted. The typed
+   * word guards against a stray click, while the route itself verifies the
+   * caller from their access token. Unsaved form edits are irrelevant at this
+   * point, so the delete is not routed through the leave-without-saving prompt.
    */
   async function handleDeleteAccount() {
     if (isDeletingAccount) {
@@ -566,7 +567,7 @@ export default function SettingsPage() {
     const confirmed = await confirm({
       title: "Delete your account?",
       detail:
-        "This permanently deletes your account, your profile, your place in every league, and any league you own along with its seasons, drafts, trades, and matches. This cannot be undone. Type DELETE to confirm.",
+        "This permanently deletes your account, your profile, and your place in every league. A league you own passes to another admin or member; a league where you are the only member is deleted with you. This cannot be undone. Type DELETE to confirm.",
       confirmLabel: "Delete account",
       tone: "danger",
       requireText: "DELETE",
@@ -679,12 +680,18 @@ export default function SettingsPage() {
 
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <label
-                  htmlFor="avatar-sprite-search"
-                  className="text-sm font-medium text-slate-300"
-                >
-                  Avatar sprite
-                </label>
+                <span className="flex items-center gap-1.5">
+                  <label
+                    htmlFor="avatar-sprite-search"
+                    className="text-sm font-medium text-slate-300"
+                  >
+                    Avatar sprite
+                  </label>
+                  <SettingInfo label="Avatar sprite">
+                    Choose a bundled Pokémon or trainer sprite to use as your
+                    avatar instead of an uploaded picture.
+                  </SettingInfo>
+                </span>
                 <div className="flex gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
                   <button
                     type="button"
@@ -735,10 +742,6 @@ export default function SettingsPage() {
                 spellCheck={false}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
               />
-              <p className="mt-2 text-xs text-slate-400">
-                Pick a {avatarSource === "trainers" ? "trainer" : "Pokémon"}{" "}
-                sprite to use as your avatar.
-              </p>
 
               <div
                 ref={avatarResultsRef}
@@ -845,7 +848,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={() => void handleDeleteAccount()}
                 disabled={isDeletingAccount}
-                className="w-full rounded-xl border border-red-900/80 bg-transparent px-4 py-2.5 text-sm font-medium text-red-300 transition hover:border-red-700 hover:bg-red-950/60 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl border border-red-800 bg-red-950/60 px-4 py-2.5 text-sm font-medium text-red-200 transition hover:bg-red-900/80 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isDeletingAccount ? "Deleting account..." : "Delete Account"}
               </button>
@@ -948,9 +951,15 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-300">
-                Time zone
-              </label>
+              <div className="mb-2 flex items-center gap-1.5">
+                <label className="text-sm font-medium text-slate-300">
+                  Time zone
+                </label>
+                <SettingInfo label="Time zone">
+                  Every date and time on league pages, including match times and
+                  the weekly deadline, is shown in this zone.
+                </SettingInfo>
+              </div>
               <select
                 value={timeZone}
                 onChange={(event) =>
@@ -970,21 +979,19 @@ export default function SettingsPage() {
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-xs text-slate-400">
-                Every date and time on league pages, including match times and
-                the weekly deadline, is shown in this zone.
-              </p>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-300">
-                Availability
-              </label>
-              <p className="mb-3 text-xs text-slate-400">
-                The window you are free to play each day, in{" "}
-                {formatTimeZoneLabel(timeZone)}. Your opponent sees this on the
-                schedule page when they pick a match time.
-              </p>
+              <div className="mb-2 flex items-center gap-1.5">
+                <label className="text-sm font-medium text-slate-300">
+                  Availability
+                </label>
+                <SettingInfo label="Availability">
+                  The window you are free to play each day, in{" "}
+                  {formatTimeZoneLabel(timeZone)}. Your opponent sees this on the
+                  schedule page when they pick a match time.
+                </SettingInfo>
+              </div>
 
               <div className="space-y-2">
                 {availability.map((day) => (

@@ -71,6 +71,7 @@ import { requireInteger } from "@/lib/validation";
 import { clearSelectedSeason, getSelectedSeason } from "@/lib/season-selection";
 import { clearSelectedLeague } from "@/lib/league-selection";
 import { Card } from "@/components/card";
+import { SettingInfo } from "@/components/setting-info";
 
 /**
  * Picks a sensible first weekly deadline date: today when the chosen time is
@@ -1413,9 +1414,15 @@ function LeagueSettingsPageContent() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  League image
-                </label>
+                <div className="mb-2 flex items-center gap-1.5">
+                  <label className="text-sm font-medium text-slate-300">
+                    League image
+                  </label>
+                  <SettingInfo label="League image">
+                    PNG, JPG, or WebP, 100 KB max. Shown to the left of the
+                    league name on the dashboard.
+                  </SettingInfo>
+                </div>
                 <div className="flex flex-wrap items-center gap-4">
                   <input
                     ref={leagueImageInputRef}
@@ -1454,17 +1461,20 @@ function LeagueSettingsPageContent() {
                     </button>
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-slate-500">
-                  PNG, JPG, or WebP, 100 KB max. Shown to the left of the league
-                  name on the dashboard.
-                </p>
               </div>
 
               {supportsSeasonName && (
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Season name
-                  </label>
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <label className="text-sm font-medium text-slate-300">
+                      Season name
+                    </label>
+                    <SettingInfo label="Season name">
+                      Optional. Replaces &quot;Season {seasonNumber ?? "N"}&quot;
+                      across the league for the current season. Leave blank to
+                      keep the numbered label.
+                    </SettingInfo>
+                  </div>
                   <input
                     type="text"
                     maxLength={MAX_NAME_LENGTH}
@@ -1475,11 +1485,6 @@ function LeagueSettingsPageContent() {
                     }}
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                   />
-                  <p className="mt-2 text-xs text-slate-500">
-                    Optional. Replaces &quot;Season {seasonNumber ?? "N"}&quot;
-                    across the league for the current season. Leave blank to
-                    keep the numbered label.
-                  </p>
                 </div>
               )}
 
@@ -1502,9 +1507,21 @@ function LeagueSettingsPageContent() {
               </div>
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                <label className="flex items-center justify-between gap-3 text-sm text-slate-200">
-                  <span>Enable Transaction Costs</span>
+                <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <label
+                      htmlFor="enable-transaction-costs"
+                      className="cursor-pointer"
+                    >
+                      Enable Transaction Costs
+                    </label>
+                    <SettingInfo label="Enable Transaction Costs">
+                      Applies to free agent acquisitions only. Trades do not
+                      incur this cost.
+                    </SettingInfo>
+                  </span>
                   <input
+                    id="enable-transaction-costs"
                     type="checkbox"
                     checked={enableTransactionCosts}
                     onChange={(event) => {
@@ -1513,11 +1530,7 @@ function LeagueSettingsPageContent() {
                     }}
                     className="h-4 w-4 accent-amber-500"
                   />
-                </label>
-                <p className="mt-2 text-xs text-slate-500">
-                  Applies to free agent acquisitions only. Trades do not incur
-                  this cost.
-                </p>
+                </div>
               </div>
 
               {enableTransactionCosts && (
@@ -1626,20 +1639,34 @@ function LeagueSettingsPageContent() {
         </section>
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <div>
+          <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="text-xl font-bold text-white">Season deadlines</h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <SettingInfo label="Season deadlines">
               Optional cut-off times for trading and free agent pickups. Leave a
               checkbox off to keep that window open for the season. These are
-              saved with the Save Changes button at the top of the page.
-            </p>
+              saved with the Save Changes button at the top of the page. Deadline
+              times are entered in your device time zone (
+              {formatTimeZoneLabel(deadlineEntryZone)}).
+            </SettingInfo>
           </div>
 
           <div className="mt-5 grid gap-6 lg:grid-cols-2">
             <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-              <label className="flex items-center justify-between gap-3 text-sm text-slate-200">
-                <span>Trade deadline</span>
+              <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <label
+                    htmlFor="trade-deadline-enabled"
+                    className="cursor-pointer"
+                  >
+                    Trade deadline
+                  </label>
+                  <SettingInfo label="Trade deadline">
+                    After this time, members cannot propose, accept, or approve
+                    trades.
+                  </SettingInfo>
+                </span>
                 <input
+                  id="trade-deadline-enabled"
                   type="checkbox"
                   checked={tradeDeadlineEnabled}
                   onChange={(event) => {
@@ -1652,7 +1679,7 @@ function LeagueSettingsPageContent() {
                   }}
                   className="h-4 w-4 accent-amber-500"
                 />
-              </label>
+              </div>
 
               {tradeDeadlineEnabled && (
                 <div className="mt-3">
@@ -1671,17 +1698,24 @@ function LeagueSettingsPageContent() {
                   />
                 </div>
               )}
-
-              <p className="mt-3 text-xs text-slate-500">
-                After this time, members cannot propose, accept, or approve
-                trades.
-              </p>
             </div>
 
             <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
-              <label className="flex items-center justify-between gap-3 text-sm text-slate-200">
-                <span>Free agency deadline</span>
+              <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <label
+                    htmlFor="free-agency-deadline-enabled"
+                    className="cursor-pointer"
+                  >
+                    Free agency deadline
+                  </label>
+                  <SettingInfo label="Free agency deadline">
+                    After this time, members cannot pick up free agents. The
+                    league owner can still add or drop Pokémon on any team.
+                  </SettingInfo>
+                </span>
                 <input
+                  id="free-agency-deadline-enabled"
                   type="checkbox"
                   checked={freeAgencyDeadlineEnabled}
                   onChange={(event) => {
@@ -1694,7 +1728,7 @@ function LeagueSettingsPageContent() {
                   }}
                   className="h-4 w-4 accent-amber-500"
                 />
-              </label>
+              </div>
 
               {freeAgencyDeadlineEnabled && (
                 <div className="mt-3">
@@ -1713,29 +1747,19 @@ function LeagueSettingsPageContent() {
                   />
                 </div>
               )}
-
-              <p className="mt-3 text-xs text-slate-500">
-                After this time, members cannot pick up free agents. The league
-                owner can still add or drop Pokémon on any team.
-              </p>
             </div>
           </div>
-
-          <p className="mt-4 text-xs text-slate-500">
-            Deadline times are entered in your device time zone (
-            {formatTimeZoneLabel(deadlineEntryZone)}).
-          </p>
         </section>
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <div>
+          <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="text-xl font-bold text-white">
               League Format &amp; Weekly Deadline
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <SettingInfo label="League format and weekly deadline">
               When the deadline passes, unreported matches are settled and the
               league moves on to the next week automatically.
-            </p>
+            </SettingInfo>
           </div>
 
           {!deadlineSettings && (
@@ -1768,9 +1792,19 @@ function LeagueSettingsPageContent() {
           <div className="mt-5 grid gap-6 lg:grid-cols-2">
             <div className="space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  League format
-                </label>
+                <div className="mb-2 flex items-center gap-1.5">
+                  <label className="text-sm font-medium text-slate-300">
+                    League format
+                  </label>
+                  <SettingInfo label="League format">
+                    Pokemon per side. A match nobody reports by the deadline is a
+                    double loss: both teams take the loss and{" "}
+                    {forfeitDifferential} KO differential
+                    {deadlineSettings?.match_format === "single"
+                      ? " (single game)."
+                      : "."}
+                  </SettingInfo>
+                </div>
                 <select
                   value={leagueFormat}
                   disabled={isDeadlineSaving || isSaving}
@@ -1783,14 +1817,6 @@ function LeagueSettingsPageContent() {
                   <option value="6v6">6v6</option>
                   <option value="4v4">4v4</option>
                 </select>
-                <p className="mt-2 text-xs text-slate-400">
-                  Pokemon per side. A match nobody reports by the deadline is a
-                  double loss: both teams take the loss and{" "}
-                  {forfeitDifferential} KO differential
-                  {deadlineSettings?.match_format === "single"
-                    ? " (single game)."
-                    : "."}
-                </p>
               </div>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
@@ -1810,9 +1836,14 @@ function LeagueSettingsPageContent() {
               {deadlineEnabled && (
                 <>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-300">
-                      First deadline date
-                    </label>
+                    <div className="mb-2 flex items-center gap-1.5">
+                      <label className="text-sm font-medium text-slate-300">
+                        First deadline date
+                      </label>
+                      <SettingInfo label="First deadline date">
+                        The deadline repeats every 7 days from this date.
+                      </SettingInfo>
+                    </div>
                     <DateFieldWithCalendar
                       type="date"
                       value={deadlineDate}
@@ -1823,9 +1854,6 @@ function LeagueSettingsPageContent() {
                       ariaLabel="First deadline date"
                       disabled={isDeadlineSaving || isSaving}
                     />
-                    <p className="mt-2 text-xs text-slate-400">
-                      The deadline repeats every 7 days from this date.
-                    </p>
                   </div>
 
                   <div>
@@ -1864,9 +1892,23 @@ function LeagueSettingsPageContent() {
                 </>
               )}
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Weekly Allowance</span>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <label
+                    htmlFor="weekly-allowance-enabled"
+                    className="cursor-pointer"
+                  >
+                    Weekly Allowance
+                  </label>
+                  <SettingInfo label="Weekly Allowance">
+                    When on, every team is credited one token each time a week
+                    closes, whether that happens at the weekly deadline or when
+                    the week&apos;s last match is settled. Use Save Changes above
+                    to apply.
+                  </SettingInfo>
+                </span>
                 <input
+                  id="weekly-allowance-enabled"
                   type="checkbox"
                   checked={weeklyAllowanceEnabled}
                   disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
@@ -1876,12 +1918,7 @@ function LeagueSettingsPageContent() {
                   }}
                   className="h-4 w-4 accent-amber-500 disabled:opacity-50"
                 />
-              </label>
-              <p className="text-xs text-slate-400">
-                When on, every team is credited one token each time a week
-                closes, whether that happens at the weekly deadline or when the
-                week&apos;s last match is settled. Use Save Changes above to apply.
-              </p>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -2046,55 +2083,40 @@ function LeagueSettingsPageContent() {
           </div>
         </section>
 
-        {/*
-          Starting a season sits at the bottom, apart from the settings above it. It is not
-          a setting: it is the one action here that changes what every other page is about,
-          so it is separated from the controls that only change a rule.
-        */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-            Season
-          </h2>
-          <p className="mt-2 text-sm text-slate-400">
-            Starting a new season copies this season&apos;s rules and creates a
-            fresh team for every member with no Pokémon, no results and no
-            draft pool. This season is kept and stays readable.
-          </p>
-
-          <button
-            type="button"
-            disabled={isStartingSeason || !leagueId}
-            onClick={() => void handleStartNewSeason()}
-            className="mt-4 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isStartingSeason ? "Starting season..." : "Start new season"}
-          </button>
-        </section>
         </fieldset>
 
-        <section className="rounded-2xl border border-red-900/70 bg-red-950/20 p-6 shadow-lg shadow-slate-950/30">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-red-300">
-            Danger zone
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm text-slate-400">
-            Deleting this league permanently removes every season, team,
-            roster, draft pick, trade, match, transaction, rule, notification,
-            and invite associated with it. This cannot be undone.
-          </p>
-          <button
-            type="button"
-            disabled={
-              isDeletingLeague ||
-              isSaving ||
-              isDeadlineSaving ||
-              isStartingSeason ||
-              !leagueId
-            }
-            onClick={() => void handleDeleteLeague()}
-            className="mt-4 rounded-xl border border-red-700 bg-red-950/60 px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-500 hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isDeletingLeague ? "Deleting league..." : "Delete League"}
-          </button>
+        {/*
+          The two league-wide, irreversible actions share one footer panel. They
+          sit outside the settings fieldset so the league can still be deleted
+          while viewing a past season; Start new season keeps that restriction on
+          its own disabled state instead.
+        */}
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={isStartingSeason || !isCurrentSeason || !leagueId}
+              onClick={() => void handleStartNewSeason()}
+              className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isStartingSeason ? "Starting season..." : "Start new season"}
+            </button>
+
+            <button
+              type="button"
+              disabled={
+                isDeletingLeague ||
+                isSaving ||
+                isDeadlineSaving ||
+                isStartingSeason ||
+                !leagueId
+              }
+              onClick={() => void handleDeleteLeague()}
+              className="rounded-xl border border-red-700 bg-red-950/60 px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-500 hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isDeletingLeague ? "Deleting league..." : "Delete League"}
+            </button>
+          </div>
         </section>
 
       {confirmDialog}

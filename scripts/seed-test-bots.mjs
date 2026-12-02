@@ -21,7 +21,8 @@
  *
  * Re-running is safe. An auth user that already exists is skipped rather than
  * duplicated, and every table insert is upserted, so a partial run can be repeated to
- * finish it.
+ * finish it. A bot that has no avatar is given a random bundled trainer or Pokemon
+ * sprite; an avatar that is already set is left alone.
  *
  * Usage:
  *   SUPABASE_SECRET_KEY=... node scripts/seed-test-bots.mjs "TL 2.1" 19
@@ -32,6 +33,8 @@
  */
 
 import { randomBytes } from "node:crypto";
+
+import { loadAvatarPool, pickAvatar } from "./avatar-pool.mjs";
 
 const LEAGUE_NAME = process.argv[2] ?? "TL 2.1";
 const BOT_COUNT = Number.parseInt(process.argv[3] ?? "19", 10);
@@ -212,6 +215,20 @@ async function main() {
     (existingMembers ?? []).map((member) => member.user_id),
   );
 
+  /*
+   * Avatar choices already in use by bots, so this run does not hand the same
+   * sprite to two of them. Profiles created outside this script are reused on a
+   * re-run rather than re-randomized.
+   */
+  const avatarPool = await loadAvatarPool();
+  const assignedAvatars = new Set(
+    (
+      (await rest(
+        "profiles?select=avatar_url&display_name=ilike.Test%20Bot*&avatar_url=not.is.null",
+      )) ?? []
+    ).map((row) => row.avatar_url),
+  );
+
   // One password for every bot, generated per run. They never sign in, so sharing it
   // costs nothing and means a single value to rotate or discard.
   const password = `Tl21!${randomBytes(12).toString("base64url")}`;
@@ -230,6 +247,24 @@ async function main() {
       created.push(`${displayName} <${email}>`);
     } else {
       skipped.push(`${displayName} <${email}> (account already existed)`);
+    }
+
+    /*
+     * Give the bot a sprite when it has none. The `avatar_url=is.null` filter
+     * keeps this idempotent and leaves a manually chosen avatar alone on a
+     * re-run; the response is empty when there was nothing to update.
+     */
+    const avatarUrl = pickAvatar(avatarPool, assignedAvatars);
+    const updatedProfiles = await rest(
+      `profiles?id=eq.${user.id}&avatar_url=is.null`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ avatar_url: avatarUrl }),
+      },
+    );
+
+    if (updatedProfiles?.length) {
+      assignedAvatars.add(avatarUrl);
     }
 
     if (alreadyIn.has(user.id)) {

@@ -846,7 +846,6 @@ function TransactionHistory({
       <SectionLabel>
         Transaction history
       </SectionLabel>
-      <h2 className="mt-1 text-xl font-bold text-white">Recent moves</h2>
 
       {transactions.length === 0 ? (
         <p className="mt-4 text-sm text-slate-500">
@@ -854,100 +853,93 @@ function TransactionHistory({
           finished.
         </p>
       ) : (
-        <>
-          <p className="mt-2 text-xs text-slate-500">
-            Every team&apos;s free agent pickups, releases, and token trades,
-            newest first. A move the league owner made on another team names that
-            team. Draft picks and weekly allowances are left out.
-          </p>
-          <ul className="mt-4 space-y-3">
-            {transactions.map((entry) => {
-              /*
-               * Only added/dropped moves carry a meaningful destination roster.
-               * The context is shown when the mover is not that team's owner, so
-               * ordinary member moves stay as terse as before.
-               */
-              const movedByOwner = transactionNamesTeam(entry);
+        <ul className="mt-4 space-y-3">
+          {transactions.map((entry) => {
+            /*
+             * Only added/dropped moves carry a meaningful destination roster.
+             * The context is shown when the mover is not that team's owner, so
+             * ordinary member moves stay as terse as before.
+             */
+            const movedByOwner = transactionNamesTeam(entry);
 
-              return (
-                <li
-                  key={entry.id}
-                  className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex min-w-0 items-center gap-2">
-                      {entry.isTokenMovement ? (
-                        <TokenIcon size={28} />
-                      ) : (
-                        <PokemonSprite spriteId={entry.spriteId} name={entry.name} size={28} />
-                      )}
-                      <span className="truncate font-medium text-slate-100">
-                        {entry.name}
-                      </span>
+            return (
+              <li
+                key={entry.id}
+                className="rounded-xl border border-slate-700 bg-slate-950/60 p-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex min-w-0 items-center gap-2">
+                    {entry.isTokenMovement ? (
+                      <TokenIcon size={28} />
+                    ) : (
+                      <PokemonSprite spriteId={entry.spriteId} name={entry.name} size={28} />
+                    )}
+                    <span className="truncate font-medium text-slate-100">
+                      {entry.name}
                     </span>
-                    <span
-                      className={`whitespace-nowrap text-sm font-semibold ${
-                        entry.cost_delta < 0
-                          ? "text-emerald-300"
-                          : entry.cost_delta > 0
-                            ? "text-amber-300"
-                            : "text-slate-400"
-                      }`}
-                    >
-                      {entry.cost_delta === 0
-                        ? "—"
-                        : entry.cost_delta < 0
-                          ? `+${-entry.cost_delta}`
-                          : `-${entry.cost_delta}`}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-3 text-xs text-slate-400">
-                    <span className="min-w-0 truncate">
-                      {actionLabel(entry.action)}
-                      {/*
-                        Split into siblings rather than interpolated, so the member who
-                        made the move can wear their chosen colour while "by" and the
-                        action label stay in the ledger's slate.
-                      */}
-                      {entry.playerName ? (
-                        <>
-                          {" "}
-                          by{" "}
-                          <MemberName
-                            name={entry.playerName}
-                            color={entry.playerNameColor}
-                            fallback="Unnamed"
-                          />
-                        </>
-                      ) : null}
-                      {movedByOwner ? (
-                        <>
-                          {" "}
-                          {entry.action === "added" ? "to" : "from"}{" "}
-                          {entry.teamOwnerName ? (
-                            <>
-                              <MemberName
-                                name={entry.teamOwnerName}
-                                color={entry.teamOwnerColor}
-                                fallback="another member"
-                              />
-                              {"'s team"}
-                            </>
-                          ) : (
-                            <>{entry.teamName ?? "another team"}</>
-                          )}
-                        </>
-                      ) : null}
-                    </span>
-                    <span className="whitespace-nowrap">
-                      {formatDateTimeInZone(entry.created_at, timeZone)}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </>
+                  </span>
+                  <span
+                    className={`whitespace-nowrap text-sm font-semibold ${
+                      entry.cost_delta < 0
+                        ? "text-emerald-300"
+                        : entry.cost_delta > 0
+                          ? "text-amber-300"
+                          : "text-slate-400"
+                    }`}
+                  >
+                    {entry.cost_delta === 0
+                      ? "—"
+                      : entry.cost_delta < 0
+                        ? `+${-entry.cost_delta}`
+                        : `-${entry.cost_delta}`}
+                  </span>
+                </div>
+                <div className="mt-1 flex items-center justify-between gap-3 text-xs text-slate-400">
+                  <span className="min-w-0 truncate">
+                    {actionLabel(entry.action)}
+                    {/*
+                      Split into siblings rather than interpolated, so the member who
+                      made the move can wear their chosen colour while "by" and the
+                      action label stay in the ledger's slate.
+                    */}
+                    {entry.playerName ? (
+                      <>
+                        {" "}
+                        by{" "}
+                        <MemberName
+                          name={entry.playerName}
+                          color={entry.playerNameColor}
+                          fallback="Unnamed"
+                        />
+                      </>
+                    ) : null}
+                    {movedByOwner ? (
+                      <>
+                        {" "}
+                        {entry.action === "added" ? "to" : "from"}{" "}
+                        {entry.teamOwnerName ? (
+                          <>
+                            <MemberName
+                              name={entry.teamOwnerName}
+                              color={entry.teamOwnerColor}
+                              fallback="another member"
+                            />
+                            {"'s team"}
+                          </>
+                        ) : (
+                          <>{entry.teamName ?? "another team"}</>
+                        )}
+                      </>
+                    ) : null}
+                  </span>
+                  <span className="whitespace-nowrap">
+                    {formatDateTimeInZone(entry.created_at, timeZone)}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </aside>
   );

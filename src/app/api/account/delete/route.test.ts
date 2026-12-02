@@ -24,14 +24,10 @@ function request(headers: Record<string, string> = {}) {
   });
 }
 
-/** A service-role client whose auth and notification calls the route uses. */
+/** A service-role client whose auth and RPC calls the route uses. */
 function makeClient() {
-  const eq = vi.fn().mockResolvedValue({ error: null });
-  const update = vi.fn(() => ({ eq }));
-  const from = vi.fn(() => ({ update }));
-
   return {
-    from,
+    rpc: vi.fn(),
     auth: {
       getUser: vi.fn(),
       admin: { deleteUser: vi.fn() },
@@ -79,10 +75,14 @@ describe("POST /api/account/delete", () => {
     expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
   });
 
-  it("deletes the verified caller", async () => {
+  it("deletes the verified caller after releasing their leagues", async () => {
     const client = makeClient();
     client.auth.getUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
+      error: null,
+    });
+    client.rpc.mockResolvedValue({
+      data: [{ leagues_transferred: 1, leagues_deleted: 0 }],
       error: null,
     });
     client.auth.admin.deleteUser.mockResolvedValue({ error: null });
@@ -93,8 +93,28 @@ describe("POST /api/account/delete", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ deleted: true });
     expect(client.auth.getUser).toHaveBeenCalledWith("test-token");
-    expect(client.from).toHaveBeenCalledWith("notifications");
+    expect(client.rpc).toHaveBeenCalledWith("prepare_account_deletion", {
+      p_user_id: "user-1",
+    });
     expect(client.auth.admin.deleteUser).toHaveBeenCalledWith("user-1");
+  });
+
+  it("does not delete the user when league preparation fails", async () => {
+    const client = makeClient();
+    client.auth.getUser.mockResolvedValue({
+      data: { user: { id: "user-1" } },
+      error: null,
+    });
+    client.rpc.mockResolvedValue({
+      data: null,
+      error: { message: "ownership transfer failed" },
+    });
+    serviceRole.createServiceRoleClient.mockReturnValue(client);
+
+    const response = await POST(request(authorized));
+
+    expect(response.status).toBe(500);
+    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
   });
 
   it("reports a failed deletion", async () => {
@@ -103,6 +123,7 @@ describe("POST /api/account/delete", () => {
       data: { user: { id: "user-1" } },
       error: null,
     });
+    client.rpc.mockResolvedValue({ data: null, error: null });
     client.auth.admin.deleteUser.mockResolvedValue({
       error: { message: "boom" },
     });

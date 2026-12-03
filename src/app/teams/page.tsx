@@ -44,6 +44,7 @@ import { formatDateTimeInZone } from "@/lib/datetime";
 import { useUserTimeZone } from "@/lib/user-timezone";
 import {
   TYPE_LIST,
+  getAbilityTypeImmunity,
   getDefensiveMatchup,
   getEmphasisGlow,
   getMatchupColor,
@@ -457,8 +458,14 @@ function buildDefensiveSummary(roster: TeamRosterPokemon[]): {
   }
 
   for (const pokemon of roster) {
+    const abilityImmunity = getAbilityTypeImmunity(pokemon.abilities);
+
     for (const type of TYPE_LIST) {
-      const multiplier = getDefensiveMatchup(pokemon.types, type);
+      const multiplier = getDefensiveMatchup(
+        pokemon.types,
+        type,
+        abilityImmunity,
+      );
 
       if (multiplier > 1) {
         weaknesses[type] += 1;
@@ -507,11 +514,13 @@ function getSummaryCellColor(
  *
  * Rows are the team's Pokémon and columns the 18 attacking types; each cell is
  * the damage multiplier that attacking type deals against the Pokémon's own
- * defensive typing (e.g. a Gyarados shows 4 vs Electric, 0 vs Ground). Cells
- * are colored defensively — resistances green, weaknesses red, immunities
- * black — and the attacking-type columns use the signature type colors. Two
- * footer rows total the columns: Weaknesses counts the roster Pokémon taking
- * more than 1x from that type, Resists counts those taking less than 1x.
+ * defensive typing (e.g. a Gyarados shows 4 vs Electric, 0 vs Ground). A
+ * Pokémon whose only ability grants a type immunity (Levitate, Flash Fire, …)
+ * also shows 0 in that type's column. Cells are colored defensively —
+ * resistances green, weaknesses red, immunities black — and the attacking-type
+ * columns use the signature type colors. Two footer rows total the columns:
+ * Weaknesses counts the roster Pokémon taking more than 1x from that type,
+ * Resists counts those taking less than 1x.
  */
 function DefensiveTypingGrid({
   teamName,
@@ -617,7 +626,11 @@ function DefensiveTypingGrid({
                     </div>
                   </td>
                   {TYPE_LIST.map((type) => {
-                    const multiplier = getDefensiveMatchup(pokemon.types, type);
+                    const multiplier = getDefensiveMatchup(
+                      pokemon.types,
+                      type,
+                      getAbilityTypeImmunity(pokemon.abilities),
+                    );
                     return (
                       <td
                         key={type}
@@ -674,8 +687,10 @@ function DefensiveTypingGrid({
       )}
 
       <p className="mt-3 text-xs text-slate-500">
-        Weaknesses totals roster Pokémon taking more than 1x damage; Resists
-        totals those taking less than 1x, which includes immunities.
+        Ability immunities are included when a Pokémon has only one ability. A
+        Pokémon with a choice of abilities is not assumed to have picked its
+        immunity. Weaknesses totals roster Pokémon taking more than 1x damage;
+        Resists totals those taking less than 1x, which includes immunities.
       </p>
     </section>
   );

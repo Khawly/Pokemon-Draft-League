@@ -193,6 +193,48 @@ export function getOffensiveMatchup(
 }
 
 /**
+ * Abilities that make their holder immune to one attacking type.
+ *
+ * Only full type immunities are listed. Damage-halving abilities (Thick Fat,
+ * Heatproof), category-based ones (Soundproof, Bulletproof), and Wonder Guard's
+ * "only super-effective moves land" rule are deliberately absent: they do not
+ * map to a single column of the defensive chart.
+ */
+const ABILITY_TYPE_IMMUNITIES: Record<string, PokemonType> = {
+  levitate: "ground",
+  "flash-fire": "fire",
+  "water-absorb": "water",
+  "volt-absorb": "electric",
+  "lightning-rod": "electric",
+  "storm-drain": "water",
+  "sap-sipper": "grass",
+  "motor-drive": "electric",
+  "dry-skin": "water",
+  "earth-eater": "ground",
+  "well-baked-body": "fire",
+};
+
+/**
+ * The attacking type a Pokémon is immune to through its ability, if any.
+ *
+ * A species with more than one ability has a choice, so the chart must not
+ * assume the holder picked the immunity ability. Only a single-ability species
+ * is treated as immune.
+ *
+ * @param abilities - The species' bundled ability list, or null when unknown.
+ * @returns The immune attacking type, or null when the ability grants none.
+ */
+export function getAbilityTypeImmunity(
+  abilities: readonly { name: string }[] | null | undefined,
+): PokemonType | null {
+  if (!abilities || abilities.length !== 1) {
+    return null;
+  }
+
+  return ABILITY_TYPE_IMMUNITIES[abilities[0].name] ?? null;
+}
+
+/**
  * Defensive matchup value of a Pokémon (evaluated with its defensive typings)
  * against an attacking type.
  *
@@ -204,12 +246,19 @@ export function getOffensiveMatchup(
  *
  * @param pokemonTypes - The Pokémon's defensive type list (1-2 types).
  * @param attackType - The attacking type being checked against the Pokémon.
+ * @param abilityImmunity - An attacking type the Pokémon's only ability makes it
+ *   immune to, from {@link getAbilityTypeImmunity}.
  * @returns The combined damage multiplier (0, 0.25, 0.5, 1, 2, or 4).
  */
 export function getDefensiveMatchup(
   pokemonTypes: string[],
   attackType: PokemonType,
+  abilityImmunity?: PokemonType | null,
 ): number {
+  if (abilityImmunity === attackType) {
+    return 0;
+  }
+
   const effective = pokemonTypes.filter((type): type is PokemonType =>
     (TYPE_LIST as readonly string[]).includes(type),
   );

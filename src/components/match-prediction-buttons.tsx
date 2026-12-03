@@ -66,7 +66,7 @@ export function MatchPredictionButton({
       type="button"
       disabled={disabled}
       aria-pressed={picked}
-      title={`Pick ${side.name} to win (${count} ${
+      title={`Predict ${side.name} to win (${count} ${
         count === 1 ? "member has" : "members have"
       } predicted)`}
       onClick={handleClick}
@@ -77,8 +77,9 @@ export function MatchPredictionButton({
       }`}
     >
       <span className="truncate">
-        {picked ? "Your pick: " : "Pick "}
+        {picked ? "Your pick: " : "Predict "}
         <MemberName name={side.name} />
+        {picked ? null : " to win"}
       </span>
       <span
         className={`shrink-0 text-[10px] font-semibold ${

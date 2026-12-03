@@ -37,6 +37,7 @@ import { useUserTimeZone } from "@/lib/user-timezone";
 import { formatDateTimeInZone } from "@/lib/datetime";
 import { Card } from "@/components/card";
 import { SectionLabel } from "@/components/section-label";
+import { SettingInfo } from "@/components/setting-info";
 
 /** Props for the {@link DashboardShell} component. */
 export interface DashboardShellProps {
@@ -825,11 +826,14 @@ export function DashboardShell({
                           <th className="px-4 py-3 text-center font-semibold">
                             KO Diff
                           </th>
-                          <th
-                            className="px-4 py-3 text-center font-semibold"
-                            title="Prediction points: one per correct winner pick"
-                          >
-                            PP
+                          <th className="px-4 py-3 text-center font-semibold">
+                            <span className="flex items-center justify-center gap-1">
+                              PP
+                              <SettingInfo label="Prediction points">
+                                PP = prediction points: one for each correct
+                                winner pick, credited to the picker&apos;s team.
+                              </SettingInfo>
+                            </span>
                           </th>
                         </tr>
                       </thead>
@@ -870,10 +874,6 @@ export function DashboardShell({
                     </table>
                   </div>
                 )}
-                <p className="mt-3 text-xs text-slate-500">
-                  PP = prediction points: one for each correct winner pick,
-                  credited to the picker&apos;s team.
-                </p>
               </Card>
             </aside>
           </section>

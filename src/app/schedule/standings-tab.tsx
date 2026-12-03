@@ -4,6 +4,7 @@
 "use client";
 
 import { MemberName } from "@/components/member-name";
+import { SettingInfo } from "@/components/setting-info";
 import { getSpriteUrl } from "@/lib/pokeapi";
 import type { SchedulePageGoods } from "@/lib/supabase/schedule";
 
@@ -46,11 +47,14 @@ export function StandingsTab({
               <th className="px-4 py-3 text-center font-semibold">W</th>
               <th className="px-4 py-3 text-center font-semibold">L</th>
               <th className="px-4 py-3 text-center font-semibold">KO Diff</th>
-              <th
-                className="px-4 py-3 text-center font-semibold"
-                title="Prediction points: one per correct winner pick"
-              >
-                PP
+              <th className="px-4 py-3 text-center font-semibold">
+                <span className="flex items-center justify-center gap-1">
+                  PP
+                  <SettingInfo label="Prediction points">
+                    PP = prediction points: one for each correct winner pick,
+                    credited to the picker&apos;s team.
+                  </SettingInfo>
+                </span>
               </th>
               <th className="px-4 py-3 text-left font-semibold">Pokemon</th>
             </tr>
@@ -126,10 +130,6 @@ export function StandingsTab({
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-slate-500">
-        PP = prediction points: one for each correct winner pick, credited to the
-        picker&apos;s team.
-      </p>
     </SectionCard>
   );
 }

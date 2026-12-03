@@ -12,6 +12,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getAbilityTypeImmunity,
   getDefensiveMatchup,
   getEmphasisGlow,
   getMatchupColor,
@@ -157,6 +158,50 @@ describe("getOffensiveMatchup", () => {
 
   it("ignores an unrecognised second type rather than failing", () => {
     expect(getOffensiveMatchup(["fire", "star"], "grass")).toBe(2);
+  });
+});
+
+describe("getAbilityTypeImmunity", () => {
+  it("returns the type a single immunity ability blocks", () => {
+    expect(getAbilityTypeImmunity([{ name: "levitate" }])).toBe("ground");
+    expect(getAbilityTypeImmunity([{ name: "flash-fire" }])).toBe("fire");
+    expect(getAbilityTypeImmunity([{ name: "well-baked-body" }])).toBe("fire");
+    expect(getAbilityTypeImmunity([{ name: "dry-skin" }])).toBe("water");
+  });
+
+  it("returns null when the Pokemon has a choice of abilities", () => {
+    expect(
+      getAbilityTypeImmunity([{ name: "levitate" }, { name: "pressure" }]),
+    ).toBeNull();
+  });
+
+  it("returns null for an ability with no type immunity", () => {
+    expect(getAbilityTypeImmunity([{ name: "intimidate" }])).toBeNull();
+    expect(getAbilityTypeImmunity([])).toBeNull();
+    expect(getAbilityTypeImmunity(null)).toBeNull();
+    expect(getAbilityTypeImmunity(undefined)).toBeNull();
+  });
+});
+
+describe("getDefensiveMatchup with an ability immunity", () => {
+  it("zeroes the type a single ability grants immunity to", () => {
+    // Rotom is Electric/Ghost and normally takes 2x from Ground.
+    expect(getDefensiveMatchup(["electric", "ghost"], "ground")).toBe(2);
+    expect(
+      getDefensiveMatchup(["electric", "ghost"], "ground", "ground"),
+    ).toBe(0);
+  });
+
+  it("overrides a weakness the typing would otherwise carry", () => {
+    // Heatran is Fire/Steel and takes 1x from Fire (2x Steel, 0.5x Fire).
+    expect(getDefensiveMatchup(["fire", "steel"], "fire")).toBe(1);
+    expect(getDefensiveMatchup(["fire", "steel"], "fire", "fire")).toBe(0);
+  });
+
+  it("leaves other attacking types untouched", () => {
+    expect(
+      getDefensiveMatchup(["electric", "ghost"], "dark", "ground"),
+    ).toBe(2);
   });
 });
 

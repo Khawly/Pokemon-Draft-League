@@ -82,28 +82,38 @@ export function MemberName({
    * member's choice silently does nothing on that page.
    */
   const classes = mergeNameColorClasses(className, color);
+  const hasHonor = honor === "champion" || honor === "elite";
 
   return (
     <span className={classes}>
-      {honor === "champion" && (
-        <span
-          role="img"
-          aria-label="League champion"
-          title="League champion"
-          className="mr-1"
-        >
-          👑
-        </span>
-      )}
-      {honor === "elite" && (
-        <span
-          title="Top finisher in last season's playoffs"
-          className="mr-1 rounded bg-amber-500/15 px-1 py-0.5 text-[0.7em] font-bold uppercase tracking-wide text-amber-300"
-        >
-          E4
-        </span>
-      )}
-      {resolved}
+      {/*
+        When an honor badge is present, the badge and the name share one
+        inline-flex line so their boxes centre on each other. Baseline alignment
+        left the badge sitting below the name because a badge and an emoji have
+        different heights from the text. The extra span is omitted for ordinary
+        names so their inline layout is unchanged.
+      */}
+      <span className={hasHonor ? "inline-flex items-center" : undefined}>
+        {honor === "champion" && (
+          <span
+            role="img"
+            aria-label="League champion"
+            title="League champion"
+            className="relative -top-[0.1em] mr-1"
+          >
+            👑
+          </span>
+        )}
+        {honor === "elite" && (
+          <span
+            title="Top finisher in last season's playoffs"
+            className="relative -top-[0.1em] mr-1 rounded bg-amber-500/15 px-1 py-0.5 text-[0.7em] font-bold uppercase tracking-wide text-amber-300"
+          >
+            E4
+          </span>
+        )}
+        {resolved}
+      </span>
       {showdown && (
         <span className="ml-1 text-[0.9em] font-normal text-slate-400">
           ({showdown})

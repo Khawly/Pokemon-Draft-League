@@ -19,7 +19,9 @@
         "db:push": "supabase db push",
         "seed:bots": "node scripts/seed-test-bots.mjs",
         "seed:standings": "node scripts/seed-standings-results.mjs",
-        "test:playoffs": "node scripts/simulate-playoff-bracket.mjs"
+        "test:playoffs": "node scripts/simulate-playoff-bracket.mjs",
+        "backup:remote": "node scripts/backup-remote.mjs",
+        "backup:verify": "node scripts/backup-verify.mjs"
     },
     "knip": {
         "entry": [
@@ -46,6 +48,7 @@
         "@types/react": "^19",
         "@types/react-dom": "^19",
         "@vitest/coverage-v8": "^5.1.2",
+        "aws4fetch": "^1.0.20",
         "babel-plugin-react-compiler": "1.0.0",
         "eslint": "^10",
         "eslint-config-next": "^16.4.5",

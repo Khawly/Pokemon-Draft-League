@@ -46,3 +46,6 @@ next-env.d.ts
 
 # supabase cli temp files
 supabase/.temp/
+
+# local backup output from `npm run backup:remote -- --dry-run`
+/backups/

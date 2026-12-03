@@ -23,7 +23,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
     /*
      * A few data-layer modules build a Supabase browser client at import time,
      * which throws without these. The tests only exercise their pure helpers and

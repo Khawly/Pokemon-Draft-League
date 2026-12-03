@@ -85,24 +85,48 @@ work):
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public publishable key |
 | `SUPABASE_SECRET_KEY` | Server-only service role used by the heartbeat and account deletion |
-| `HEARTBEAT_SECRET` | Random string the scheduler sends as a bearer token |
+| `HEARTBEAT_SECRET` | Optional; bearer token for the HTTP heartbeat route |
 
 Keep the `DEV_*` values and `NEXT_PUBLIC_DEV_AUTO_LOGIN` out of production; the
 dev-login route already refuses to run when `NODE_ENV` is `production`.
 `NEXT_PUBLIC_*` values are embedded at build time, so changing projects requires
 a redeploy.
 
-### Heartbeat scheduler
+### Heartbeat sweeps
 
-Scheduled drafts, auto-picks, and weekly deadlines advance through
-`/api/heartbeat`, so an external scheduler has to call it:
+Scheduled drafts, auto-picks, weekly deadlines, and internal history retention
+run through Supabase `pg_cron`, installed by migration
+`20261220_schedule_sweeps_with_pg_cron.sql`:
 
-- `GET https://www.pokemondraftleague.org/api/heartbeat?task=all` every minute
-- `GET https://www.pokemondraftleague.org/api/heartbeat?task=prune` once a day
-- Header: `Authorization: Bearer <HEARTBEAT_SECRET>`
+- `heartbeat-sweeps` runs every minute and calls both overdue sweeps.
+- `heartbeat-prune` runs daily at 03:17 UTC, trimming old notifications and
+  sweep audit rows.
+- `cron-history-prune` runs daily at 03:27 UTC, trimming pg_cron's own run log
+  to 7 days.
 
-Vercel Hobby cron jobs run at most once a day, so use cron-job.org, Supabase
-`pg_cron` + `pg_net`, or another scheduler that can send a custom header.
+Both sweeps write an audit row only when they actually advance a league, so an
+idle minute costs two small scans and no writes.
+
+`/api/heartbeat` remains available for an external scheduler or a manual
+trigger. It is protected by `HEARTBEAT_SECRET`; when that variable is unset the
+route replies `503`, which does not affect the pg_cron schedule.
+
+### Backups
+
+The Supabase free plan keeps no backups, so `.github/workflows/backup.yml` dumps
+the schema and data, snapshots Storage, encrypts the result, and uploads it to
+Cloudflare R2 every night. A weekly drill restores the newest dump into a
+throwaway database and compares row counts.
+
+```bash
+npm run backup:remote -- --dry-run   # build locally, upload nothing
+npm run backup:remote                # upload a run now
+npm run backup:verify -- --list      # inspect the bucket
+npm run backup:verify                # decrypt and checksum the newest run
+```
+
+Setup, rotation, the R2 free-tier budget, and the restore runbook live in
+[docs/backups.md](docs/backups.md).
 
 ### Checks
 

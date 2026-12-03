@@ -26,6 +26,23 @@ describe("parseSupabaseJson", () => {
     expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
   });
 
+  it("returns a bare array of rows", () => {
+    const stdout = '[{"result":{"rowCounts":{}}}]';
+    expect(parseSupabaseJson(stdout)).toEqual([{ result: { rowCounts: {} } }]);
+  });
+
+  it("returns a bare array that is followed by status output", () => {
+    const stdout =
+      '[{"result":{"rowCounts":{}}}]\nA new version of Supabase CLI is available';
+    expect(parseSupabaseJson(stdout)).toEqual([{ result: { rowCounts: {} } }]);
+  });
+
+  it("prefers the envelope over an earlier event", () => {
+    const stdout =
+      '[{"event":"start"}]\n{"rows":[{"ok":1}]}\n{"event":"done"}';
+    expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
+  });
+
   it("ignores trailing status output", () => {
     const stdout =
       '{"rows":[{"ok":1}]}\nA new version of Supabase CLI is available: v3.5.0';
@@ -51,7 +68,7 @@ describe("parseSupabaseJson", () => {
 
   it("rejects a truncated document", () => {
     expect(() => parseSupabaseJson('{"rows":[{"ok":1}')).toThrow(
-      /did not return JSON/,
+      /incomplete JSON/,
     );
   });
 });

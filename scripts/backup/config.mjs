@@ -153,13 +153,12 @@ export function runSupabase(args, { capture = false } = {}) {
 /**
  * Parses the JSON document `supabase db query --output json` prints.
  *
- * In CI the CLI surrounds the result with status lines and, in agent mode, a
- * leading `{"target":...}` event. This collects every complete top-level object
- * and returns the one carrying the `rows` array, falling back to the last
- * object when none does.
+ * The CLI has two shapes depending on the environment: a `{"rows":[...]}` object
+ * or a bare array of rows, and it surrounds either with status lines and agent
+ * events. This picks the value carrying the rows and ignores the rest.
  *
  * @param {string} stdout Raw command output.
- * @returns {any} Parsed query result.
+ * @returns {any} The query result, as an array of rows or a `{ rows }` envelope.
  */
 export function parseSupabaseJson(stdout) {
   const text = stdout.trim();
@@ -167,48 +166,73 @@ export function parseSupabaseJson(stdout) {
   try {
     return JSON.parse(text);
   } catch {
-    // Fall through to scanning for objects in the surrounding log lines.
+    // Fall through to scanning for values in the surrounding log lines.
   }
 
-  const objects = [];
-  let index = text.indexOf("{");
+  if (text.startsWith("{") || text.startsWith("[")) {
+    if (findValueEnd(text, 0) === -1) {
+      throw new Error("database query returned an incomplete JSON document");
+    }
+  }
+
+  const values = [];
+  let index = nextValueStart(text, 0);
 
   while (index !== -1) {
-    const end = findObjectEnd(text, index);
+    const end = findValueEnd(text, index);
+
     if (end === -1) {
-      break;
+      index = nextValueStart(text, index + 1);
+      continue;
     }
 
     try {
-      objects.push(JSON.parse(text.slice(index, end + 1)));
+      values.push(JSON.parse(text.slice(index, end + 1)));
+      index = nextValueStart(text, end + 1);
     } catch {
-      // Ignore fragments the CLI printed while starting up.
+      index = nextValueStart(text, index + 1);
     }
-
-    index = text.indexOf("{", end + 1);
   }
 
-  if (objects.length === 0) {
+  if (values.length === 0) {
     throw new Error("database query did not return JSON");
   }
 
-  const withRows = objects.filter(
-    (object) => object && typeof object === "object" && Array.isArray(object.rows),
+  const withRows = values.filter(
+    (value) =>
+      value && !Array.isArray(value) && Array.isArray(value.rows),
   );
 
-  return withRows.at(-1) ?? objects.at(-1);
+  return withRows.at(-1) ?? values.at(-1);
+}
+
+/** Returns the index of the next `{` or `[`, or -1. */
+function nextValueStart(text, from) {
+  const object = text.indexOf("{", from);
+  const array = text.indexOf("[", from);
+
+  if (object === -1) {
+    return array;
+  }
+  if (array === -1) {
+    return object;
+  }
+  return Math.min(object, array);
 }
 
 /**
- * Returns the index of the brace that closes the object starting at `start`.
+ * Returns the index of the bracket that closes the value starting at `start`.
  *
- * Tracks string state so braces inside JSON strings do not end the scan.
+ * Only the opening bracket type is counted, which is enough because nested
+ * brackets of the same type are balanced and the other type cannot close it.
  *
  * @param {string} text Stream to scan.
- * @param {number} start Index of the opening brace.
- * @returns {number} Index of the closing brace, or -1 when truncated.
+ * @param {number} start Index of the opening brace or bracket.
+ * @returns {number} Index of the closing character, or -1 when truncated.
  */
-function findObjectEnd(text, start) {
+function findValueEnd(text, start) {
+  const open = text[start];
+  const close = open === "{" ? "}" : "]";
   let depth = 0;
   let inString = false;
   let escaped = false;
@@ -229,9 +253,9 @@ function findObjectEnd(text, start) {
 
     if (character === '"') {
       inString = true;
-    } else if (character === "{") {
+    } else if (character === open) {
       depth += 1;
-    } else if (character === "}") {
+    } else if (character === close) {
       depth -= 1;
       if (depth === 0) {
         return index;

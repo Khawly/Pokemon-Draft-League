@@ -216,11 +216,13 @@ function queryRemote(remote, fileName) {
     throw new Error(`${fileName}: ${error.message}. CLI output: ${previewOutput(stdout)}`);
   }
 
-  if (!Array.isArray(document.rows) || document.rows.length === 0) {
+  const rows = Array.isArray(document) ? document : document.rows;
+
+  if (!Array.isArray(rows) || rows.length === 0) {
     throw new Error(`${fileName}: query returned no rows. CLI output: ${previewOutput(stdout)}`);
   }
 
-  return document.rows;
+  return rows;
 }
 
 /** Flattens CLI output into a short single line for error messages. */

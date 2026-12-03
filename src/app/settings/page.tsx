@@ -852,9 +852,6 @@ export default function SettingsPage() {
               >
                 {isDeletingAccount ? "Deleting account..." : "Delete Account"}
               </button>
-              <p className="text-center text-xs text-slate-500">
-                Deleting your account cannot be undone.
-              </p>
             </div>
           </div>
         </aside>
@@ -988,8 +985,8 @@ export default function SettingsPage() {
                 </label>
                 <SettingInfo label="Availability">
                   The window you are free to play each day, in{" "}
-                  {formatTimeZoneLabel(timeZone)}. Your opponent sees this on the
-                  schedule page when they pick a match time.
+                  {formatTimeZoneLabel(timeZone)}. Your opponent sees this on
+                  the schedule page when they pick a match time.
                 </SettingInfo>
               </div>
 

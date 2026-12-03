@@ -135,6 +135,22 @@ function runPsql(args, { capture = false } = {}) {
   return result.stdout ?? "";
 }
 
+const DRILL_RESET_SQL = `
+TRUNCATE TABLE storage.objects, storage.buckets CASCADE;
+DO $$
+DECLARE
+  target record;
+BEGIN
+  FOR target IN
+    SELECT format('TRUNCATE TABLE public.%I CASCADE', tablename) AS statement
+    FROM pg_tables
+    WHERE schemaname = 'public'
+  LOOP
+    EXECUTE target.statement;
+  END LOOP;
+END;
+$$;`;
+
 /**
  * Loads the data dump into the drill database and compares row counts.
  *
@@ -150,6 +166,11 @@ function runDrill({ dataPath, expected }) {
         "database such as `supabase start` and never into production.",
     );
   }
+
+  // Local migrations seed buckets and the type chart, which would collide with
+  // the dump's own rows.
+  console.log("\nClearing the drill database");
+  runPsql(["-v", "ON_ERROR_STOP=1", "-q", "-c", DRILL_RESET_SQL, "-d", databaseUrl]);
 
   console.log(`\nRestoring data.sql into the drill database`);
   runPsql([

@@ -196,13 +196,13 @@ async function downloadStorageObjects({
 }
 
 /** Reads the row counts and size recorded in the manifest. */
-function readDatabaseStats() {
+function readDatabaseStats(remote) {
   try {
     const { stdout } = runSupabase(
       [
         "db",
         "query",
-        "--remote",
+        remote,
         "--read-only",
         "--file",
         path.join(process.cwd(), "scripts", "backup", "row-counts.sql"),
@@ -221,12 +221,12 @@ function readDatabaseStats() {
 }
 
 /** Reads the Storage object inventory from Postgres. */
-function readStorageInventory() {
+function readStorageInventory(remote) {
   const { stdout } = runSupabase(
     [
       "db",
       "query",
-      "--remote",
+      remote,
       "--read-only",
       "--file",
       path.join(process.cwd(), "scripts", "backup", "storage-inventory.sql"),
@@ -274,10 +274,20 @@ async function main() {
   const passphrase = requireEnv("BACKUP_PASSPHRASE", {
     minLength: MIN_PASSPHRASE_LENGTH,
   });
-  const projectRef = readProjectRef() ?? "unknown";
+  const projectRef = readProjectRef();
   const prefix = (process.env.BACKUP_PREFIX?.trim() || "backups").replace(/\/+$/, "");
   const runId = formatRunId();
   const startedAt = Date.now();
+
+  if (!projectRef) {
+    throw new Error(
+      "No Supabase project ref. Set SUPABASE_PROJECT_REF or run `npm run db:link`.",
+    );
+  }
+
+  // Passing the ref explicitly means CI never has to `supabase link`, which
+  // would otherwise require the database password as another secret.
+  const remote = `--remote=${projectRef}`;
 
   const r2 = options.dryRun
     ? null
@@ -292,12 +302,6 @@ async function main() {
   const sealedDir = path.join(workDir, "sealed");
 
   try {
-    if (!readProjectRef()) {
-      throw new Error(
-        "No linked Supabase project. Run `npm run db:link` or set SUPABASE_PROJECT_REF.",
-      );
-    }
-
     console.log(`Backup run ${runId} for ${projectRef}`);
 
     if (r2) {
@@ -308,21 +312,21 @@ async function main() {
     runSupabase([
       "db",
       "dump",
-      "--remote",
+      remote,
       "--file",
       path.join(workDir, "schema.sql"),
     ]);
     runSupabase([
       "db",
       "dump",
-      "--remote",
+      remote,
       "--data-only",
       "--file",
       path.join(workDir, "data.sql"),
     ]);
 
-    const database = readDatabaseStats();
-    const inventory = readStorageInventory();
+    const database = readDatabaseStats(remote);
+    const inventory = readStorageInventory(remote);
 
     console.log(`  downloading ${inventory.length} Storage object(s)`);
     const storage = await downloadStorageObjects({

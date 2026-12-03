@@ -91,21 +91,26 @@ export function resolveSupabaseUrl() {
 }
 
 /**
- * Finds the linked production project ref.
+ * Finds the production project ref.
  *
- * The CLI writes `supabase/.temp/project-ref` when the repo is linked; CI sets
- * `SUPABASE_PROJECT_REF` instead because that file is gitignored.
+ * `SUPABASE_PROJECT_REF` wins so CI can target a project without linking first;
+ * otherwise the CLI's `supabase/.temp/project-ref` file is used locally.
  *
- * @returns {string | null} Project ref, or null when the repo is not linked.
+ * @returns {string | null} Project ref, or null when the project is unknown.
  */
 export function readProjectRef() {
+  const fromEnv = process.env.SUPABASE_PROJECT_REF?.trim();
+  if (fromEnv) {
+    return fromEnv;
+  }
+
   const refFile = path.join(process.cwd(), "supabase", ".temp", "project-ref");
 
   if (existsSync(refFile)) {
     return readFileSync(refFile, "utf8").trim() || null;
   }
 
-  return process.env.SUPABASE_PROJECT_REF?.trim() || null;
+  return null;
 }
 
 /**

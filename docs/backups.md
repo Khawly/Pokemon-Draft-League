@@ -103,7 +103,6 @@ workflow and the drill both read them.
 | Secret | Value |
 |---|---|
 | `SUPABASE_ACCESS_TOKEN` | Supabase personal access token |
-| `SUPABASE_DB_PASSWORD` | Database password of the production project |
 | `SUPABASE_PROJECT_REF` | `gxycierqhlhrlktovdsa` |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://gxycierqhlhrlktovdsa.supabase.co` |
 | `SUPABASE_SECRET_KEY` | Service role key, used to download Storage objects |
@@ -112,6 +111,9 @@ workflow and the drill both read them.
 | `R2_ACCESS_KEY_ID` | R2 token access key id |
 | `R2_SECRET_ACCESS_KEY` | R2 token secret |
 | `R2_BUCKET` | Bucket name, for example `pdl-backups` |
+
+The database password is not needed: the script passes the project ref to
+`supabase db dump` directly, so CI never links the project.
 
 Run the workflow once with **Run workflow → dry_run** to build and encrypt a
 backup without uploading, then run it normally.

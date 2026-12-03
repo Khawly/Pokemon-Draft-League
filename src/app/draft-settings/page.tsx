@@ -20,6 +20,8 @@ import { getSelectedSeason } from "@/lib/season-selection";
 import { isCurrentSeason as checkIsCurrentSeason, loadSeason } from "@/lib/supabase/seasons";
 import { Card } from "@/components/card";
 import { SettingInfo } from "@/components/setting-info";
+import { useConfirm } from "@/components/confirm-dialog";
+import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 import { DateFieldWithCalendar } from "@/components/date-field-with-calendar";
 import {
   browserTimeZone,
@@ -54,6 +56,7 @@ export default function DraftSettingsPage() {
 function DraftSettingsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { confirm, confirmDialog } = useConfirm();
   const shellLeague = useShellLeague();
   /** True when the shell resolved no league for this member. */
   const shellLeagueMissing =
@@ -112,9 +115,16 @@ function DraftSettingsPageContent() {
   const [userTimeZone, setUserTimeZone] = useState<string | null>(null);
   const [leagueId, setLeagueId] = useState<string | null>(null);
   const [seasonId, setSeasonId] = useState<string | null>(null);
+  /** Season lifecycle state; anything past draft_pending locks the draft rules. */
+  const [seasonStatus, setSeasonStatus] = useState<string | null>(null);
   /** False when the page is showing a finished season, which cannot be saved. */
   const [isCurrentSeason, setIsCurrentSeason] = useState(true);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const confirmLeaveSettings = useUnsavedChangesPrompt({
+    isDirty: hasUnsavedChanges,
+    confirm,
+    detail: "Your unsaved draft settings changes are discarded.",
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,6 +143,23 @@ function DraftSettingsPageContent() {
     quietHoursEnd: "09:00",
     draftAtInput: "",
   });
+
+  /** True once the season has left draft_pending: the rules are in play. */
+  const draftHasStarted =
+    seasonStatus !== null && seasonStatus !== "draft_pending";
+  /** Heading for the lock notice; the draft can also be finished. */
+  const draftStatusLabel =
+    seasonStatus === "draft_active" ? "Draft in progress" : "Draft complete";
+  /** One-line explanation that matches the draft's actual state. */
+  const draftStatusDetail =
+    seasonStatus === "draft_active"
+      ? "The draft for this season is underway, so these settings are read-only."
+      : "The draft for this season is complete, so these settings are read-only.";
+  /**
+   * Everything except "Players can have different Total Salary": past seasons
+   * are always locked, and the current season locks once its draft starts.
+   */
+  const settingsLocked = !isCurrentSeason || draftHasStarted;
 
   useEffect(() => {
     if (
@@ -153,9 +180,10 @@ function DraftSettingsPageContent() {
 
         const { data: seasonData, error: seasonError } = await loadSeason<{
           id: string;
+          status: string;
         }>(
           resolvedLeagueId,
-          "id",
+          "id, status",
           // The settings menu links carry the season on screen; direct visits fall back
           // to the last season the member chose, and then to the newest.
           searchParams.get("seasonId") ??
@@ -168,6 +196,7 @@ function DraftSettingsPageContent() {
         }
 
         setSeasonId(seasonData.id);
+        setSeasonStatus(seasonData.status);
         setIsCurrentSeason(
           await checkIsCurrentSeason(resolvedLeagueId, seasonData.id),
         );
@@ -243,6 +272,35 @@ function DraftSettingsPageContent() {
     if (!isCurrentSeason) {
       setError("This is a past season, so its draft settings cannot be changed.");
       return;
+    }
+
+    /*
+     * The controls are already disabled once the draft starts, but compare
+     * against the loaded snapshot anyway: the salary-sharing checkbox is the
+     * only setting that may still change, and a stale DOM must not slip a draft
+     * rule through with it.
+     */
+    if (draftHasStarted) {
+      const original = originalSettingsRef.current;
+      const lockedFieldChanged =
+        draftFormat !== original.draftFormat ||
+        totalRounds !== original.totalRounds ||
+        enableCosts !== original.enableCosts ||
+        totalTokenSalary !== original.totalTokenSalary ||
+        pickTimeLimit !== original.pickTimeLimit ||
+        autoPickOnTimeout !== original.autoPickOnTimeout ||
+        skipPlayerOnTimeout !== original.skipPlayerOnTimeout ||
+        quietHoursEnabled !== original.quietHoursEnabled ||
+        quietHoursStart !== original.quietHoursStart ||
+        quietHoursEnd !== original.quietHoursEnd ||
+        draftAtInput !== original.draftAtInput;
+
+      if (lockedFieldChanged) {
+        setError(
+          "The draft has started, so only the salary-sharing setting can still change.",
+        );
+        return;
+      }
     }
 
     if (!leagueId || !seasonId) {
@@ -407,9 +465,15 @@ function DraftSettingsPageContent() {
               <button
                 type="button"
                 onClick={() =>
-                  router.push(
-                    leagueId ? `/pool?leagueId=${leagueId}` : "/pool",
-                  )
+                  void confirmLeaveSettings().then((allowed) => {
+                    if (!allowed) {
+                      return;
+                    }
+
+                    router.push(
+                      leagueId ? `/pool?leagueId=${leagueId}` : "/pool",
+                    );
+                  })
                 }
                 className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
               >
@@ -441,6 +505,18 @@ function DraftSettingsPageContent() {
           </div>
         )}
 
+        {isCurrentSeason && draftHasStarted && (
+          <div className="rounded-2xl border border-amber-800/60 bg-amber-950/40 px-5 py-4 text-sm text-amber-100">
+            <p className="font-semibold uppercase tracking-[0.15em] text-amber-300">
+              {draftStatusLabel}
+            </p>
+            <p className="mt-1">
+              {draftStatusDetail} Only &quot;Players can have different Total
+              Salary&quot; can still be changed.
+            </p>
+          </div>
+        )}
+
         {hasUnsavedChanges && (
           <div className="rounded-xl border border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-200">
             You have unsaved changes.
@@ -459,12 +535,13 @@ function DraftSettingsPageContent() {
           </div>
         )}
 
-        <fieldset
-          disabled={!isCurrentSeason}
-          className="min-w-0 border-0 p-0"
-        >
+        <div className="min-w-0">
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <fieldset
+              disabled={settingsLocked}
+              className={`min-w-0 border-0 p-0 ${settingsLocked ? "opacity-60" : ""}`}
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-lg font-semibold text-white">
                 Draft date and time
               </h2>
@@ -524,10 +601,15 @@ function DraftSettingsPageContent() {
                 />
               </div>
             </div>
+            </fieldset>
           </Card>
 
           <section className="mt-6 grid gap-6 lg:grid-cols-2">
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+            <fieldset
+              disabled={settingsLocked}
+              className={`min-w-0 border-0 p-0 ${settingsLocked ? "opacity-60" : ""}`}
+            >
             <div className="space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
@@ -595,22 +677,37 @@ function DraftSettingsPageContent() {
                 </div>
               )}
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Players can have different Total Salary</span>
-                <input
-                  type="checkbox"
-                  checked={allowPerTeamSalary}
-                  onChange={(event) => {
-                    setAllowPerTeamSalary(event.target.checked);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="h-4 w-4 accent-amber-500"
-                />
-              </label>
             </div>
+            </fieldset>
+
+            {/*
+              The one setting that stays editable after the draft starts: whether
+              teams may carry different budgets. Past seasons still lock it.
+            */}
+            <label
+              className={`mt-5 flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 ${
+                !isCurrentSeason ? "opacity-60" : ""
+              }`}
+            >
+              <span>Players can have different Total Salary</span>
+              <input
+                type="checkbox"
+                checked={allowPerTeamSalary}
+                disabled={!isCurrentSeason || isSaving}
+                onChange={(event) => {
+                  setAllowPerTeamSalary(event.target.checked);
+                  setHasUnsavedChanges(true);
+                }}
+                className="h-4 w-4 accent-amber-500 disabled:cursor-not-allowed"
+              />
+            </label>
           </Card>
 
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+            <fieldset
+              disabled={settingsLocked}
+              className={`min-w-0 border-0 p-0 ${settingsLocked ? "opacity-60" : ""}`}
+            >
             <div className="space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
@@ -723,9 +820,11 @@ function DraftSettingsPageContent() {
                 </div>
               )}
             </div>
+            </fieldset>
           </Card>
         </section>
-        </fieldset>
+        </div>
+        {confirmDialog}
     </PageShell>
   );
 }

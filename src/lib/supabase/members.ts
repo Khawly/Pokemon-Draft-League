@@ -33,6 +33,12 @@ export interface SalaryEditRow {
   member_color: string | null;
   editor_name: string | null;
   editor_color: string | null;
+  /**
+   * True for a league-wide credit (the weekly allowance) rather than one
+   * member's salary change. The row then names "All players" and shows the
+   * amount each player received.
+   */
+  leagueWide?: boolean;
 }
 
 /** Everything the members settings page needs for one league-season. */
@@ -95,6 +101,11 @@ function toMemberRow(
 /**
  * Loads one season's salary edit history, newest first.
  *
+ * Manual edits come from `member_salary_edits`, one row per member changed. The
+ * weekly allowance is recorded in `weekly_allowance_awards` once per team, so it
+ * is collapsed to one row per awarded week here: the history shows a single
+ * league-wide "+1 to every player" entry instead of one line per team.
+ *
  * Names are resolved with a second query rather than an embedded join because
  * both foreign keys point at `profiles`; the separate lookup stays readable and
  * still shows a member who has since left the league.
@@ -107,19 +118,23 @@ export async function loadSalaryEditHistory(
   leagueId: string,
   seasonId: string,
 ): Promise<SalaryEditRow[]> {
-  const { data, error } = await supabase
-    .from("member_salary_edits")
-    .select("id, user_id, previous_salary, new_salary, changed_by, created_at")
-    .eq("league_id", leagueId)
-    .eq("season_id", seasonId)
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const [editsResult, awardsResult] = await Promise.all([
+    supabase
+      .from("member_salary_edits")
+      .select("id, user_id, previous_salary, new_salary, changed_by, created_at")
+      .eq("league_id", leagueId)
+      .eq("season_id", seasonId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase
+      .from("weekly_allowance_awards")
+      .select("week_number, amount, created_at")
+      .eq("league_id", leagueId)
+      .eq("season_id", seasonId)
+      .order("created_at", { ascending: false }),
+  ]);
 
-  if (error || !data) {
-    return [];
-  }
-
-  const edits = data as {
+  const edits = (editsResult.data ?? []) as {
     id: string;
     user_id: string;
     previous_salary: number | null;
@@ -128,8 +143,36 @@ export async function loadSalaryEditHistory(
     created_at: string;
   }[];
 
+  /*
+   * Every team gets its own award row for the same closing week. Keep the
+   * latest timestamp per week so the history has one entry, not one per team.
+   */
+  const awardsByWeek = new Map<
+    number,
+    { amount: number; created_at: string }
+  >();
+
+  for (const award of (awardsResult.data ?? []) as {
+    week_number: number;
+    amount: number;
+    created_at: string;
+  }[]) {
+    const existing = awardsByWeek.get(award.week_number);
+
+    if (!existing || award.created_at > existing.created_at) {
+      awardsByWeek.set(award.week_number, {
+        amount: award.amount,
+        created_at: award.created_at,
+      });
+    }
+  }
+
   const userIds = [
-    ...new Set(edits.flatMap((edit) => [edit.user_id, edit.changed_by])),
+    ...new Set(
+      edits
+        .flatMap((edit) => [edit.user_id, edit.changed_by])
+        .filter((id): id is string => Boolean(id)),
+    ),
   ];
 
   const profileById = new Map<
@@ -155,13 +198,33 @@ export async function loadSalaryEditHistory(
     }
   }
 
-  return edits.map((edit) => ({
+  const editRows: SalaryEditRow[] = edits.map((edit) => ({
     ...edit,
     member_name: profileById.get(edit.user_id)?.display_name ?? null,
     member_color: profileById.get(edit.user_id)?.name_color ?? null,
     editor_name: profileById.get(edit.changed_by)?.display_name ?? null,
     editor_color: profileById.get(edit.changed_by)?.name_color ?? null,
   }));
+
+  const allowanceRows: SalaryEditRow[] = [...awardsByWeek.entries()].map(
+    ([weekNumber, award]) => ({
+      id: `weekly-allowance-${weekNumber}`,
+      user_id: "",
+      previous_salary: null,
+      new_salary: award.amount,
+      changed_by: "",
+      created_at: award.created_at,
+      member_name: "All players",
+      member_color: null,
+      editor_name: `Weekly allowance · Week ${weekNumber}`,
+      editor_color: null,
+      leagueWide: true,
+    }),
+  );
+
+  return [...editRows, ...allowanceRows]
+    .sort((left, right) => right.created_at.localeCompare(left.created_at))
+    .slice(0, 100);
 }
 
 /**

@@ -20,6 +20,7 @@ import { MemberName } from "@/components/member-name";
 import { MemberAvatar } from "@/components/member-avatar";
 import { useShellLeague } from "@/components/league-shell-context";
 import { PageShell, PageShellError, PageShellLoading } from "@/components/page-shell";
+import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 import { leaveLeague, transferLeagueOwnership } from "@/lib/supabase/leagues";
 import {
   loadMembersPageData,
@@ -92,6 +93,11 @@ function MembersSettingsPageContent() {
     name: string | null;
   } | null>(null);
   const [hasMemberSalaryChanges, setHasMemberSalaryChanges] = useState(false);
+  const confirmLeaveSettings = useUnsavedChangesPrompt({
+    isDirty: hasMemberSalaryChanges,
+    confirm,
+    detail: "Your unsaved salary changes are discarded.",
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -552,9 +558,17 @@ function MembersSettingsPageContent() {
               <button
                 type="button"
                 onClick={() =>
-                  router.push(
-                    leagueId ? `/dashboard?leagueId=${leagueId}` : "/dashboard",
-                  )
+                  void confirmLeaveSettings().then((allowed) => {
+                    if (!allowed) {
+                      return;
+                    }
+
+                    router.push(
+                      leagueId
+                        ? `/dashboard?leagueId=${leagueId}`
+                        : "/dashboard",
+                    );
+                  })
                 }
                 className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
               >
@@ -813,7 +827,7 @@ function MembersSettingsPageContent() {
                 Total token salary history
               </h2>
               <p className="mt-1 text-sm text-slate-400">
-                Changes to member salaries
+                Salary changes and weekly allowances
                 {season ? ` for ${formatSeasonLabel(season)}` : ""}, newest
                 first.
               </p>
@@ -839,24 +853,41 @@ function MembersSettingsPageContent() {
                   {salaryHistory.map((edit) => (
                     <tr
                       key={edit.id}
-                      className="border-b border-slate-800/80 text-slate-200"
+                      className={`border-b border-slate-800/80 text-slate-200 ${
+                        edit.leagueWide ? "bg-emerald-500/5" : ""
+                      }`}
                     >
                       <td className="px-3 py-3">
-                        <MemberName
-                          name={edit.member_name ?? "Member"}
-                          color={edit.member_color}
-                          fallback="Member"
-                          className="font-medium text-white"
-                        />
+                        {edit.leagueWide ? (
+                          <span className="font-medium text-white">
+                            All players
+                          </span>
+                        ) : (
+                          <MemberName
+                            name={edit.member_name ?? "Member"}
+                            color={edit.member_color}
+                            fallback="Member"
+                            className="font-medium text-white"
+                          />
+                        )}
                       </td>
                       <td className="px-3 py-3">
-                        <span className="text-slate-400">
-                          {edit.previous_salary ?? "Default"}
-                        </span>
-                        <span className="mx-1.5 text-slate-500">→</span>
-                        <span className="font-semibold text-amber-200">
-                          {edit.new_salary}
-                        </span>
+                        {edit.leagueWide ? (
+                          <span className="font-semibold text-emerald-300">
+                            +{edit.new_salary} token
+                            {edit.new_salary === 1 ? "" : "s"} each
+                          </span>
+                        ) : (
+                          <>
+                            <span className="text-slate-400">
+                              {edit.previous_salary ?? "Default"}
+                            </span>
+                            <span className="mx-1.5 text-slate-500">→</span>
+                            <span className="font-semibold text-amber-200">
+                              {edit.new_salary}
+                            </span>
+                          </>
+                        )}
                       </td>
                       <td className="px-3 py-3">
                         <MemberName

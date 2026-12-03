@@ -695,21 +695,6 @@ export default function SettingsPage() {
                 <div className="flex gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
                   <button
                     type="button"
-                    aria-pressed={avatarSource === "pokemon"}
-                    onClick={() => {
-                      setAvatarSource("pokemon");
-                      setAvatarPage(1);
-                    }}
-                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                      avatarSource === "pokemon"
-                        ? "bg-amber-500 text-slate-950"
-                        : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    Pokémon
-                  </button>
-                  <button
-                    type="button"
                     aria-pressed={avatarSource === "trainers"}
                     onClick={() => {
                       setAvatarSource("trainers");
@@ -722,6 +707,21 @@ export default function SettingsPage() {
                     }`}
                   >
                     Trainers
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={avatarSource === "pokemon"}
+                    onClick={() => {
+                      setAvatarSource("pokemon");
+                      setAvatarPage(1);
+                    }}
+                    className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                      avatarSource === "pokemon"
+                        ? "bg-amber-500 text-slate-950"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    Pokémon
                   </button>
                 </div>
               </div>

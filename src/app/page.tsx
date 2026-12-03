@@ -30,6 +30,10 @@ import {
 
 /** A feature shown in the landing page's capability grid. */
 interface Feature {
+  /** Emoji shown in the tile above the heading. */
+  icon: string;
+  /** Tailwind classes tinting the icon tile. */
+  tone: string;
   /** Short heading. */
   title: string;
   /** One-sentence description. */
@@ -39,31 +43,43 @@ interface Feature {
 /** The league capabilities highlighted on the landing page. */
 const FEATURES: Feature[] = [
   {
+    icon: "⚡",
+    tone: "border-amber-500/30 bg-amber-500/15 text-amber-300",
     title: "Live drafts",
     description:
       "Run snake or set drafts with pick timers, autopick, skip flags, and priority lists.",
   },
   {
+    icon: "📋",
+    tone: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
     title: "Rosters and budgets",
     description:
       "Assign tiers, track token salaries, add free agents, and keep an auditable transaction ledger.",
   },
   {
+    icon: "🔁",
+    tone: "border-sky-500/30 bg-sky-500/15 text-sky-300",
     title: "Trades",
     description:
       "Propose player or token trades, collect approvals, and settle both rosters atomically.",
   },
   {
+    icon: "📅",
+    tone: "border-violet-500/30 bg-violet-500/15 text-violet-300",
     title: "Schedules and results",
     description:
       "Share availability, agree match times, submit results, and follow live standings.",
   },
   {
+    icon: "🏆",
+    tone: "border-rose-500/30 bg-rose-500/15 text-rose-300",
     title: "Playoffs and history",
     description:
       "Run championship brackets, the consolation Toilet Bowl, and a Hall of Fame for every champion.",
   },
   {
+    icon: "🎛️",
+    tone: "border-teal-500/30 bg-teal-500/15 text-teal-300",
     title: "Commissioner tools",
     description:
       "Owners control league settings, salary rules, transaction fees, draft order, and season rollover.",
@@ -199,19 +215,6 @@ export default function Home() {
   }, [router]);
 
   /**
-   * Switches the form mode and brings the auth card into view.
-   *
-   * @param mode - Whether to show sign-in or sign-up.
-   */
-  function chooseAuth(mode: AuthMode) {
-    setAuthMode(mode);
-    document.getElementById("auth")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  }
-
-  /**
    * Opens the dashboard on the league the browser last selected, falling back
    * to the dashboard's own most-recent-league resolution.
    */
@@ -272,44 +275,25 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {isSignedIn ? (
-              <>
-                <button
-                  type="button"
-                  onClick={goToDashboard}
-                  className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
-                >
-                  Go to dashboard
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  disabled={isSigningOut}
-                  className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isSigningOut ? "Logging out..." : "Log out"}
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => chooseAuth("login")}
-                  className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
-                >
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  onClick={() => chooseAuth("signup")}
-                  className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
-                >
-                  Create account
-                </button>
-              </>
-            )}
-          </div>
+          {isSignedIn && (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={goToDashboard}
+                className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
+              >
+                Go to dashboard
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={isSigningOut}
+                className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isSigningOut ? "Logging out..." : "Log out"}
+              </button>
+            </div>
+          )}
         </header>
 
         <section className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
@@ -326,25 +310,6 @@ export default function Home() {
               Draft with your friends, manage rosters and token budgets, trade
               players, schedule matches, and crown a champion.
             </p>
-
-            {!isSignedIn && (
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => chooseAuth("signup")}
-                  className="rounded-xl bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
-                >
-                  Create an account
-                </button>
-                <button
-                  type="button"
-                  onClick={() => chooseAuth("login")}
-                  className="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
-                >
-                  Sign in
-                </button>
-              </div>
-            )}
           </div>
 
           <div id="auth" className="scroll-mt-6 lg:sticky lg:top-8">
@@ -389,9 +354,15 @@ export default function Home() {
             {FEATURES.map((feature) => (
               <article
                 key={feature.title}
-                className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 transition hover:border-slate-700"
+                className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 transition hover:-translate-y-0.5 hover:border-slate-700 hover:bg-slate-900"
               >
-                <h3 className="text-base font-semibold text-white">
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-lg ${feature.tone}`}
+                  aria-hidden="true"
+                >
+                  {feature.icon}
+                </span>
+                <h3 className="mt-4 text-base font-semibold text-white">
                   {feature.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -436,34 +407,6 @@ export default function Home() {
             ))}
           </ol>
         </section>
-
-        {!isSignedIn && (
-          <section className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 text-center sm:p-8">
-            <h2 className="text-2xl font-bold text-white">
-              Ready to start your league?
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-300">
-              Create an account or sign in to open your dashboard and get
-              started.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => chooseAuth("signup")}
-                className="rounded-xl bg-amber-500 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
-              >
-                Create account
-              </button>
-              <button
-                type="button"
-                onClick={() => chooseAuth("login")}
-                className="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
-              >
-                Sign in
-              </button>
-            </div>
-          </section>
-        )}
 
         <footer className="space-y-2 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
           <p>Pokémon Draft League — draft, trade, schedule, and crown a champion.</p>

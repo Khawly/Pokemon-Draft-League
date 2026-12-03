@@ -72,6 +72,7 @@ import { clearSelectedSeason, getSelectedSeason } from "@/lib/season-selection";
 import { clearSelectedLeague } from "@/lib/league-selection";
 import { Card } from "@/components/card";
 import { SettingInfo } from "@/components/setting-info";
+import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 
 /**
  * Picks a sensible first weekly deadline date: today when the chosen time is
@@ -212,6 +213,11 @@ function LeagueSettingsPageContent() {
   const [allowTokenTrades, setAllowTokenTrades] = useState(false);
   const [pokemonCostsEnabled, setPokemonCostsEnabled] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const confirmLeaveSettings = useUnsavedChangesPrompt({
+    isDirty: hasUnsavedChanges,
+    confirm,
+    detail: "Your unsaved league settings changes are discarded.",
+  });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -806,30 +812,6 @@ function LeagueSettingsPageContent() {
   }
 
   /**
-   * Prompts the user if there are unsaved changes before executing the next action.
-   * @param nextAction - Optional callback to execute if the user chooses to leave.
-   */
-  async function confirmLeaveWithoutSaving(nextAction?: () => void) {
-    if (!hasUnsavedChanges) {
-      nextAction?.();
-      return;
-    }
-
-    const shouldLeave = await confirm({
-      title: "Leave without saving?",
-      detail: "Your unsaved league settings changes are discarded",
-      confirmLabel: "Discard changes",
-      tone: "danger",
-    });
-
-    if (!shouldLeave) {
-      return;
-    }
-
-    nextAction?.();
-  }
-
-  /**
    * Validates, compresses, and stages a league image for upload.
    *
    * @param event - The file input change event.
@@ -1333,13 +1315,17 @@ function LeagueSettingsPageContent() {
               <button
                 type="button"
                 onClick={() =>
-                  void confirmLeaveWithoutSaving(() =>
+                  void confirmLeaveSettings().then((allowed) => {
+                    if (!allowed) {
+                      return;
+                    }
+
                     router.push(
                       leagueId
                         ? `/dashboard?leagueId=${leagueId}`
                         : "/dashboard",
-                    ),
-                  )
+                    );
+                  })
                 }
                 className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
               >

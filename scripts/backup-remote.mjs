@@ -497,7 +497,7 @@ async function main() {
     console.log("Backup complete");
     console.log(`  run:       ${runId}`);
     console.log(
-      `  database:  ${database?.bytes ? formatBytes(database.bytes) : "unknown size"}, ` +
+      `  database:  ${database?.databaseBytes ? formatBytes(database.databaseBytes) : "unknown size"}, ` +
         `${Object.keys(database?.rowCounts ?? {}).length} tables`,
     );
     console.log(

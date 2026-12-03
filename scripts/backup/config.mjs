@@ -153,12 +153,13 @@ export function runSupabase(args, { capture = false } = {}) {
 /**
  * Parses the JSON document `supabase db query --output json` prints.
  *
- * The CLI writes status lines such as "Initialising login role..." to stdout
- * when it has no terminal, so the document is not necessarily the whole stream.
- * This returns the first complete JSON object and ignores anything around it.
+ * In CI the CLI surrounds the result with status lines and, in agent mode, a
+ * leading `{"target":...}` event. This collects every complete top-level object
+ * and returns the one carrying the `rows` array, falling back to the last
+ * object when none does.
  *
  * @param {string} stdout Raw command output.
- * @returns {any} Parsed value.
+ * @returns {any} Parsed query result.
  */
 export function parseSupabaseJson(stdout) {
   const text = stdout.trim();
@@ -166,14 +167,48 @@ export function parseSupabaseJson(stdout) {
   try {
     return JSON.parse(text);
   } catch {
-    // Fall through to extracting the first complete object.
+    // Fall through to scanning for objects in the surrounding log lines.
   }
 
-  const start = text.indexOf("{");
-  if (start === -1) {
+  const objects = [];
+  let index = text.indexOf("{");
+
+  while (index !== -1) {
+    const end = findObjectEnd(text, index);
+    if (end === -1) {
+      break;
+    }
+
+    try {
+      objects.push(JSON.parse(text.slice(index, end + 1)));
+    } catch {
+      // Ignore fragments the CLI printed while starting up.
+    }
+
+    index = text.indexOf("{", end + 1);
+  }
+
+  if (objects.length === 0) {
     throw new Error("database query did not return JSON");
   }
 
+  const withRows = objects.filter(
+    (object) => object && typeof object === "object" && Array.isArray(object.rows),
+  );
+
+  return withRows.at(-1) ?? objects.at(-1);
+}
+
+/**
+ * Returns the index of the brace that closes the object starting at `start`.
+ *
+ * Tracks string state so braces inside JSON strings do not end the scan.
+ *
+ * @param {string} text Stream to scan.
+ * @param {number} start Index of the opening brace.
+ * @returns {number} Index of the closing brace, or -1 when truncated.
+ */
+function findObjectEnd(text, start) {
   let depth = 0;
   let inString = false;
   let escaped = false;
@@ -199,12 +234,12 @@ export function parseSupabaseJson(stdout) {
     } else if (character === "}") {
       depth -= 1;
       if (depth === 0) {
-        return JSON.parse(text.slice(start, index + 1));
+        return index;
       }
     }
   }
 
-  throw new Error("database query returned an incomplete JSON document");
+  return -1;
 }
 
 /**

@@ -20,9 +20,20 @@ describe("parseSupabaseJson", () => {
     expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
   });
 
+  it("skips a leading agent event and returns the query result", () => {
+    const stdout =
+      '{"target":{"kind":"linked","project_ref":"abc"}}\n{"rows":[{"ok":1}]}';
+    expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
+  });
+
   it("ignores trailing status output", () => {
     const stdout =
       '{"rows":[{"ok":1}]}\nA new version of Supabase CLI is available: v3.5.0';
+    expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
+  });
+
+  it("still finds the result when an event follows it", () => {
+    const stdout = '{"rows":[{"ok":1}]}\n{"done":true}';
     expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
   });
 
@@ -40,7 +51,7 @@ describe("parseSupabaseJson", () => {
 
   it("rejects a truncated document", () => {
     expect(() => parseSupabaseJson('{"rows":[{"ok":1}')).toThrow(
-      /incomplete JSON/,
+      /did not return JSON/,
     );
   });
 });

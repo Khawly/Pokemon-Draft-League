@@ -36,6 +36,7 @@ function parseArgs(argv) {
   const options = {
     list: false,
     drill: false,
+    latest: true,
     run: null,
     out: null,
     local: null,
@@ -48,6 +49,8 @@ function parseArgs(argv) {
       options.list = true;
     } else if (flag === "--drill") {
       options.drill = true;
+    } else if (flag === "--latest") {
+      options.latest = true;
     } else if (flag === "--run" || flag === "--out" || flag === "--local") {
       const value = argv[index + 1];
       if (!value || value.startsWith("--")) {

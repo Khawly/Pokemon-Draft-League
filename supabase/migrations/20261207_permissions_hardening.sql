@@ -56,7 +56,15 @@ REVOKE ALL ON FUNCTION public.notify_free_agency_move() FROM PUBLIC, anon, authe
 REVOKE ALL ON FUNCTION public.notify_trade_completed() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.on_league_settings_round_change() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.on_season_testbot_autopick_flags() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+-- `rls_auto_enable` is created by hand in the hosted project, not by any
+-- migration, so guard the revoke to keep a fresh database buildable.
+DO $$
+BEGIN
+  IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated';
+  END IF;
+END;
+$$;
 REVOKE ALL ON FUNCTION public.sync_salary_overrides_on_budget_change() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.update_updated_at() FROM PUBLIC, anon, authenticated;
 

@@ -285,8 +285,11 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.playoff_round_settled(UUID, UUID, INTEGER, TEXT) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.playoff_insert_game(UUID, UUID, INTEGER, UUID, UUID, TEXT, INTEGER) FROM PUBLIC;
+-- `playoff_insert_game` gains an eighth argument above, so the revoke and grant must
+-- name the new signature; PostgreSQL does not create a seven-argument overload for a
+-- defaulted parameter, and a fresh database would fail here otherwise.
+REVOKE ALL ON FUNCTION public.playoff_insert_game(UUID, UUID, INTEGER, UUID, UUID, TEXT, INTEGER, INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.playoff_advance_12(UUID, UUID, INTEGER, UUID[], TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.playoff_round_settled(UUID, UUID, INTEGER, TEXT) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.playoff_insert_game(UUID, UUID, INTEGER, UUID, UUID, TEXT, INTEGER) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.playoff_insert_game(UUID, UUID, INTEGER, UUID, UUID, TEXT, INTEGER, INTEGER) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.playoff_advance_12(UUID, UUID, INTEGER, UUID[], TEXT) TO authenticated;

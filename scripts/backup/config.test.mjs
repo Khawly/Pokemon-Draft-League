@@ -1,0 +1,46 @@
+/*
+ * Tests for the Supabase CLI JSON parser.
+ *
+ * `supabase db query --output json` writes status lines to stdout when it has
+ * no terminal, which is exactly the situation inside GitHub Actions. The parser
+ * must return the query result and ignore the surrounding prose.
+ */
+import { describe, expect, it } from "vitest";
+import { parseSupabaseJson } from "./config.mjs";
+
+describe("parseSupabaseJson", () => {
+  it("parses a clean document", () => {
+    expect(parseSupabaseJson('{"rows":[{"ok":1}]}')).toEqual({
+      rows: [{ ok: 1 }],
+    });
+  });
+
+  it("ignores a leading status line", () => {
+    const stdout = 'Initialising login role...\n{"rows":[{"ok":1}]}';
+    expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
+  });
+
+  it("ignores trailing status output", () => {
+    const stdout =
+      '{"rows":[{"ok":1}]}\nA new version of Supabase CLI is available: v3.5.0';
+    expect(parseSupabaseJson(stdout)).toEqual({ rows: [{ ok: 1 }] });
+  });
+
+  it("keeps braces that appear inside strings", () => {
+    const stdout =
+      'log line\n{"rows":[{"name":"a } b { c","nested":{"x":1}}]}\ntrailing';
+    expect(parseSupabaseJson(stdout)).toEqual({
+      rows: [{ name: "a } b { c", nested: { x: 1 } }],
+    });
+  });
+
+  it("rejects output without JSON", () => {
+    expect(() => parseSupabaseJson("nothing here")).toThrow(/did not return JSON/);
+  });
+
+  it("rejects a truncated document", () => {
+    expect(() => parseSupabaseJson('{"rows":[{"ok":1}')).toThrow(
+      /incomplete JSON/,
+    );
+  });
+});

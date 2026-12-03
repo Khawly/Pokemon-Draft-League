@@ -153,19 +153,58 @@ export function runSupabase(args, { capture = false } = {}) {
 /**
  * Parses the JSON document `supabase db query --output json` prints.
  *
- * The CLI can prepend log lines on stdout in some versions, so the parser
- * starts at the first brace rather than trusting the whole stream.
+ * The CLI writes status lines such as "Initialising login role..." to stdout
+ * when it has no terminal, so the document is not necessarily the whole stream.
+ * This returns the first complete JSON object and ignores anything around it.
  *
  * @param {string} stdout Raw command output.
  * @returns {any} Parsed value.
  */
 export function parseSupabaseJson(stdout) {
-  const start = stdout.indexOf("{");
+  const text = stdout.trim();
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Fall through to extracting the first complete object.
+  }
+
+  const start = text.indexOf("{");
   if (start === -1) {
     throw new Error("database query did not return JSON");
   }
 
-  return JSON.parse(stdout.slice(start));
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let index = start; index < text.length; index += 1) {
+    const character = text[index];
+
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (character === "\\") {
+        escaped = true;
+      } else if (character === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (character === '"') {
+      inString = true;
+    } else if (character === "{") {
+      depth += 1;
+    } else if (character === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        return JSON.parse(text.slice(start, index + 1));
+      }
+    }
+  }
+
+  throw new Error("database query returned an incomplete JSON document");
 }
 
 /**

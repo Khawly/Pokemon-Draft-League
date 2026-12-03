@@ -195,60 +195,52 @@ async function downloadStorageObjects({
   return { buckets: [...buckets].sort(), bytes, count: objects.length };
 }
 
-/** Reads the row counts and size recorded in the manifest. */
-function readDatabaseStats(remote) {
+/**
+ * Runs one SQL file against the remote project and returns its result rows.
+ *
+ * @param {string} remote `--remote=<ref>` argument.
+ * @param {string} fileName SQL file under `scripts/backup`.
+ * @returns {Array<any>} Rows returned by the query.
+ */
+function queryRemote(remote, fileName) {
+  const sqlPath = path.join(process.cwd(), "scripts", "backup", fileName);
   const { stdout } = runSupabase(
-    [
-      "db",
-      "query",
-      remote,
-      "--read-only",
-      "--file",
-      path.join(process.cwd(), "scripts", "backup", "row-counts.sql"),
-      "--output",
-      "json",
-    ],
+    ["db", "query", remote, "--read-only", "--file", sqlPath, "--output", "json"],
     { capture: true },
   );
 
-  const document = parseSupabaseJson(stdout);
-  const rows = document.rows;
-
-  if (!Array.isArray(rows) || rows.length === 0) {
-    // The restore drill compares against these counts, so a backup without them
-    // cannot be verified later.
-    throw new Error("Row count query returned no rows");
+  let document;
+  try {
+    document = parseSupabaseJson(stdout);
+  } catch (error) {
+    throw new Error(`${fileName}: ${error.message}. CLI output: ${previewOutput(stdout)}`);
   }
 
-  return rows[0].result ?? null;
+  if (!Array.isArray(document.rows) || document.rows.length === 0) {
+    throw new Error(`${fileName}: query returned no rows. CLI output: ${previewOutput(stdout)}`);
+  }
+
+  return document.rows;
+}
+
+/** Flattens CLI output into a short single line for error messages. */
+function previewOutput(stdout) {
+  const text = stdout.replace(/\s+/g, " ").trim();
+  return text.length > 600 ? `${text.slice(0, 600)}...` : text || "(empty)";
+}
+
+/** Reads the row counts and size recorded in the manifest. */
+function readDatabaseStats(remote) {
+  // The restore drill compares against these counts, so a backup without them
+  // cannot be verified later.
+  return queryRemote(remote, "row-counts.sql")[0].result ?? null;
 }
 
 /** Reads the Storage object inventory from Postgres. */
 function readStorageInventory(remote) {
-  const { stdout } = runSupabase(
-    [
-      "db",
-      "query",
-      remote,
-      "--read-only",
-      "--file",
-      path.join(process.cwd(), "scripts", "backup", "storage-inventory.sql"),
-      "--output",
-      "json",
-    ],
-    { capture: true },
-  );
-
-  const document = parseSupabaseJson(stdout);
-  const rows = document.rows;
-
-  if (!Array.isArray(rows) || rows.length === 0) {
-    // An empty inventory would silently produce a backup without avatars, so
-    // treat a missing result row as a failure rather than continuing.
-    throw new Error("Storage inventory query returned no rows");
-  }
-
-  return rows[0].objects ?? [];
+  // An empty inventory would silently produce a backup without avatars, so a
+  // missing result row is an error rather than an empty list.
+  return queryRemote(remote, "storage-inventory.sql")[0].objects ?? [];
 }
 
 /** Returns the installed Supabase CLI version, or null when unavailable. */

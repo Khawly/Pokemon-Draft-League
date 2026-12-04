@@ -791,9 +791,6 @@ export function DashboardShell({
                     <SectionLabel>
                       Standings
                     </SectionLabel>
-                    <h2 className="mt-2 text-xl font-bold text-white">
-                      Season Snapshot
-                    </h2>
                   </div>
                   <button
                     type="button"

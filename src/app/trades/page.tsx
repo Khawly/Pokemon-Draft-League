@@ -75,6 +75,7 @@ import {
 } from "@/lib/supabase/trades";
 import { Card } from "@/components/card";
 import { SectionLabel } from "@/components/section-label";
+import { SettingInfo } from "@/components/setting-info";
 import { Button } from "@/components/button";
 
 /** Pill styling per status, so a trade's state is legible without reading the text. */
@@ -182,7 +183,7 @@ interface PokemonPickerProps {
 }
 
 /**
- * A searchable, multi-select list of roster Pokémon.
+ * A multi-select list of roster Pokémon.
  *
  * Selection is a set of slugs rather than a checkbox grid so the parent can price
  * the trade on every toggle without the list owning any trade state.
@@ -198,20 +199,6 @@ function PokemonPicker({
   costsEnabled,
   disabled = false,
 }: PokemonPickerProps) {
-  const [search, setSearch] = useState("");
-
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    if (!query) {
-      return roster;
-    }
-    return roster.filter((row) =>
-      `${row.name} ${row.species_name} ${row.pokemon_id} ${row.types.join(" ")}`
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [roster, search]);
-
   const selectedTier = useMemo(
     () =>
       totalTierValue(roster.filter((row) => selected.includes(row.pokemon_id))),
@@ -231,25 +218,13 @@ function PokemonPicker({
         )}
       </div>
 
-      <input
-        type="text"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Find Pokemon"
-        aria-label={`Search the Pokemon to ${title.toLowerCase()}`}
-        disabled={disabled}
-        className="mt-3 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
-      />
-
       {roster.length === 0 ? (
         <p className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-500">
           No roster to choose from.
         </p>
-      ) : filtered.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-500">No Pokémon match that search.</p>
       ) : (
         <ul className="mt-3 space-y-1">
-          {filtered.map((row) => {
+          {roster.map((row) => {
             const isSelected = selected.includes(row.pokemon_id);
 
             return (
@@ -1084,13 +1059,13 @@ function ProposalBuilder({
       </div>
       {tokenTradesAllowed && (
         <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <SectionLabel>
-            Tokens
-          </SectionLabel>
-          <p className="mt-1 text-sm text-slate-400">
-            Tokens you send come out of your budget; tokens you receive go onto
-            theirs. Leave both blank to trade Pokémon only.
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <SectionLabel>Tokens</SectionLabel>
+            <SettingInfo label="Tokens">
+              Tokens you send come out of your budget; tokens you receive go
+              onto theirs. Leave both blank to trade Pokémon only.
+            </SettingInfo>
+          </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <TokenAmountField
@@ -1116,15 +1091,16 @@ function ProposalBuilder({
       )}
 
       <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-        <SectionLabel>
-          Projected balances
-        </SectionLabel>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <SectionLabel>Projected balances</SectionLabel>
+          <SettingInfo label="Projected balances">
+            Choose a member to see what this trade would do for both of you. Each
+            side shows its current balance, the tokens moved, and the projected
+            balance after the trade.
+          </SettingInfo>
+        </div>
 
-        {!recipient ? (
-          <p className="mt-3 text-sm text-slate-500">
-            Choose a member to see what this trade would do for both of you.
-          </p>
-        ) : (
+        {recipient && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <BalanceBreakdown
               label="You"
@@ -1227,7 +1203,7 @@ function TokenAmountField({
           disabled={disabled}
           placeholder="0"
           onChange={(event) => onChange(event.target.value)}
-          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-28 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
         />
         <span className="shrink-0 text-sm text-slate-500">tokens</span>
       </div>

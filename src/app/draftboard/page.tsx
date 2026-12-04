@@ -10,14 +10,25 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useShellLeague } from "@/components/league-shell-context";
-import { loadDraftboardData, saveDraftPositions, startDraft, type DraftboardGoods, type DraftboardMember } from "@/lib/supabase/draftboard";
+import {
+  loadDraftboardData,
+  saveDraftPositions,
+  startDraft,
+  type DraftboardGoods,
+  type DraftboardMember,
+} from "@/lib/supabase/draftboard";
 import { createLeagueInvite } from "@/lib/supabase/invites";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
 import { useConfirm } from "@/components/confirm-dialog";
 import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 import { MemberName } from "@/components/member-name";
 import { MemberAvatar } from "@/components/member-avatar";
-import { PageShell, PageShellCard, PageShellError, PageShellLoading } from "@/components/page-shell";
+import {
+  PageShell,
+  PageShellCard,
+  PageShellError,
+  PageShellLoading,
+} from "@/components/page-shell";
 import { getSelectedSeason } from "@/lib/season-selection";
 import { formatDateTimeInZone, formatTimeZoneLabel } from "@/lib/datetime";
 import { useUserTimeZone } from "@/lib/user-timezone";
@@ -385,7 +396,8 @@ function DraftBoardPageContent() {
           : null;
       })
       .filter(
-        (entry): entry is { userId: string; position: number } => entry !== null,
+        (entry): entry is { userId: string; position: number } =>
+          entry !== null,
       );
 
     if (dirtyEntries.length === 0) {
@@ -497,7 +509,11 @@ function DraftBoardPageContent() {
 
   if (!goods) {
     return (
-      <PageShellCard tone="error" widthClassName="max-w-2xl" paddingClassName="px-6 py-5">
+      <PageShellCard
+        tone="error"
+        widthClassName="max-w-2xl"
+        paddingClassName="px-6 py-5"
+      >
         {error ?? "The draft board could not be loaded."}
       </PageShellCard>
     );
@@ -506,153 +522,151 @@ function DraftBoardPageContent() {
   return (
     <PageShell>
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">
-                Draft Board
-              </p>
-              <h1 className="mt-2 text-3xl font-bold text-white">
-                {goods.league.name}
-              </h1>
-              <p className="mt-1 text-sm text-slate-400">
-                {formatSeasonLabel(goods.season)} ·{" "}
-                {goods.season
-                  ? (statusLabel[goods.season.status] ?? goods.season.status)
-                  : "No season available"}
-              </p>
-              {goods.scheduledAt && (
-                <p className="mt-2 inline-flex w-fit items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200">
-                  Draft scheduled for{" "}
-                  {formatDateTimeInZone(goods.scheduledAt, timeZone)} (
-                  {formatTimeZoneLabel(timeZone)})
-                  {goods.season?.status === "draft_pending"
-                    ? " · starts automatically"
-                    : ""}
-                </p>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={!canPreviewDraft}
-                onClick={() =>
-                  void confirmLeaveBoard().then((allowed) => {
-                    if (!allowed) {
-                      return;
-                    }
-
-                    router.push(
-                      `/draft?leagueId=${goods.league.id}&preview=1`,
-                    );
-                  })
-                }
-                className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {goods.season && goods.season.status !== "draft_pending"
-                  ? "View Draft"
-                  : "Preview Draft"}
-              </button>
-
-              {goods.isOwner && goods.season && (
-                <>
-                  <button
-                    type="button"
-                    disabled={!canStartDraft || isStarting}
-                    onClick={handleStartDraft}
-                    className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {isStarting ? "Starting..." : "Start Draft"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void confirmLeaveBoard().then((allowed) => {
-                        if (!allowed) {
-                          return;
-                        }
-
-                        router.push(
-                          `/pool?leagueId=${goods.league.id}&view=tier`,
-                        );
-                      })
-                    }
-                    className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
-                  >
-                    Draft Pool
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-
-          {!goods.isOwner && (
-            <p className="mt-3 text-sm text-slate-400">
-              The league owner prepares the draft here. Hang tight while they
-              fill the Player slots.
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">
+              Draft Board
             </p>
-          )}
-        </header>
-
-        {error && (
-          <div className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm text-red-200">
-            {error}
+            <h1 className="mt-2 text-3xl font-bold text-white">
+              {goods.league.name}
+            </h1>
+            <p className="mt-1 text-sm text-slate-400">
+              {formatSeasonLabel(goods.season)} ·{" "}
+              {goods.season
+                ? (statusLabel[goods.season.status] ?? goods.season.status)
+                : "No season available"}
+            </p>
+            {goods.scheduledAt && (
+              <p className="mt-2 inline-flex w-fit items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200">
+                Draft scheduled for{" "}
+                {formatDateTimeInZone(goods.scheduledAt, timeZone)} (
+                {formatTimeZoneLabel(timeZone)})
+                {goods.season?.status === "draft_pending"
+                  ? " · starts automatically"
+                  : ""}
+              </p>
+            )}
           </div>
-        )}
 
-        {successMessage && (
-          <div className="rounded-xl border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-200">
-            {successMessage}
-          </div>
-        )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={!canPreviewDraft}
+              onClick={() =>
+                void confirmLeaveBoard().then((allowed) => {
+                  if (!allowed) {
+                    return;
+                  }
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section className="space-y-6">
-            <InviteCard
-              inviteUrl={inviteUrl}
-              copied={copied}
-              isBusy={isBusy}
-              isOwner={goods.isOwner}
-              onCopy={handleCopyLink}
-              onRegenerate={handleRegenerateInvite}
-            />
+                  router.push(`/draft?leagueId=${goods.league.id}&preview=1`);
+                })
+              }
+              className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {goods.season && goods.season.status !== "draft_pending"
+                ? "View Draft"
+                : "Preview Draft"}
+            </button>
 
             {goods.isOwner && goods.season && (
-              <ChecklistCard
-                goods={goods}
-                slotsFilled={slotsFilled}
-                positionsAssigned={positionsAssigned}
-                poolComplete={poolComplete}
-                checklistComplete={checklistComplete}
-                takenPositions={takenPositions}
-                onOpenDraftSettings={() =>
-                  void confirmLeaveBoard().then((allowed) => {
-                    if (allowed) {
-                      router.push(`/pool?leagueId=${goods.league.id}`);
-                    }
-                  })
-                }
-              />
+              <>
+                <button
+                  type="button"
+                  disabled={!canStartDraft || isStarting}
+                  onClick={handleStartDraft}
+                  className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isStarting ? "Starting..." : "Start Draft"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    void confirmLeaveBoard().then((allowed) => {
+                      if (!allowed) {
+                        return;
+                      }
+
+                      router.push(
+                        `/pool?leagueId=${goods.league.id}&view=tier`,
+                      );
+                    })
+                  }
+                  className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
+                >
+                  Draft Pool
+                </button>
+              </>
             )}
-          </section>
-
-          <section className="space-y-6">
-            <PlayerListCard
-              goods={goods}
-              members={effectiveMembers}
-              isBusy={isBusy}
-              // A past season's draft order is a record, not something to re-stage.
-              isOwner={goods.isOwner && goods.isCurrentSeason}
-              hasPositionChanges={hasPositionChanges}
-              onStagePosition={handleStagePosition}
-              onRandomize={handleRandomizePositions}
-              onSavePositions={handleSavePositions}
-            />
-          </section>
-
-          {confirmDialog}
+          </div>
         </div>
+
+        {!goods.isOwner && (
+          <p className="mt-3 text-sm text-slate-400">
+            The league owner prepares the draft here. Hang tight while they fill
+            the Player slots.
+          </p>
+        )}
+      </header>
+
+      {error && (
+        <div className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm text-red-200">
+          {error}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="rounded-xl border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-200">
+          {successMessage}
+        </div>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className="space-y-6">
+          <InviteCard
+            inviteUrl={inviteUrl}
+            copied={copied}
+            isBusy={isBusy}
+            isOwner={goods.isOwner}
+            onCopy={handleCopyLink}
+            onRegenerate={handleRegenerateInvite}
+          />
+
+          {goods.isOwner && goods.season && (
+            <ChecklistCard
+              goods={goods}
+              slotsFilled={slotsFilled}
+              positionsAssigned={positionsAssigned}
+              poolComplete={poolComplete}
+              checklistComplete={checklistComplete}
+              takenPositions={takenPositions}
+              onOpenDraftSettings={() =>
+                void confirmLeaveBoard().then((allowed) => {
+                  if (allowed) {
+                    router.push(`/pool?leagueId=${goods.league.id}`);
+                  }
+                })
+              }
+            />
+          )}
+        </section>
+
+        <section className="space-y-6">
+          <PlayerListCard
+            goods={goods}
+            members={effectiveMembers}
+            isBusy={isBusy}
+            // A past season's draft order is a record, not something to re-stage.
+            isOwner={goods.isOwner && goods.isCurrentSeason}
+            hasPositionChanges={hasPositionChanges}
+            onStagePosition={handleStagePosition}
+            onRandomize={handleRandomizePositions}
+            onSavePositions={handleSavePositions}
+          />
+        </section>
+
+        {confirmDialog}
+      </div>
     </PageShell>
   );
 }
@@ -947,18 +961,20 @@ function PlayerListCard({
               onClick={onRandomize}
               className="shrink-0 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Randomize positions
+              Randomize Positions
             </button>
           </div>
         )}
       </div>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
+        <table className="w-auto text-left text-sm">
           <thead>
             <tr className="border-b border-slate-800 text-slate-400">
-              <th className="px-3 py-3 font-medium">Player</th>
-              <th className="px-3 py-3 font-medium">Draft Position</th>
+              <th className="whitespace-nowrap px-2 py-3 font-medium">
+                Draft Position
+              </th>
+              <th className="px-2 py-3 font-medium">Player</th>
             </tr>
           </thead>
           <tbody>
@@ -966,7 +982,7 @@ function PlayerListCard({
               <tr>
                 <td
                   colSpan={2}
-                  className="px-3 py-6 text-center text-slate-400"
+                  className="px-2 py-6 text-center text-slate-400"
                 >
                   No players in this league yet.
                 </td>
@@ -981,34 +997,7 @@ function PlayerListCard({
                   key={member.user_id}
                   className="border-b border-slate-800/80 text-slate-200"
                 >
-                  <td className="px-3 py-3">
-                    <div className="flex items-center gap-3">
-                      <MemberAvatar
-                        name={membersDisplayName(member)}
-                        color={member.name_color}
-                        avatarUrl={member.avatar_url}
-                        initials={member.avatar_initials}
-                        size={36}
-                      />
-                      <div>
-                        <MemberName
-                          name={membersDisplayName(member)}
-                          color={member.name_color}
-                          className="truncate text-sm font-medium text-slate-100"
-                          fallback="Unnamed Trainer"
-                        />
-                        <p className="truncate text-xs text-slate-500">
-                          {member.role === "owner"
-                            ? "Owner"
-                            : member.role === "admin"
-                              ? "Admin"
-                              : "Member"}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="px-3 py-3">
+                  <td className="px-2 py-3">
                     {isOwner ? (
                       <select
                         value={position ?? ""}
@@ -1019,7 +1008,7 @@ function PlayerListCard({
                             Number(event.target.value),
                           )
                         }
-                        className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-sm text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <option value="" disabled>
                           Position
@@ -1046,6 +1035,33 @@ function PlayerListCard({
                         {position != null ? `Pick #${position}` : "—"}
                       </span>
                     )}
+                  </td>
+
+                  <td className="px-2 py-3">
+                    <div className="flex items-center gap-3">
+                      <MemberAvatar
+                        name={membersDisplayName(member)}
+                        color={member.name_color}
+                        avatarUrl={member.avatar_url}
+                        initials={member.avatar_initials}
+                        size={36}
+                      />
+                      <div>
+                        <MemberName
+                          name={membersDisplayName(member)}
+                          color={member.name_color}
+                          className="truncate text-sm font-medium text-slate-100"
+                          fallback="Unnamed Trainer"
+                        />
+                        <p className="truncate text-xs text-slate-500">
+                          {member.role === "owner"
+                            ? "Owner"
+                            : member.role === "admin"
+                              ? "Admin"
+                              : "Member"}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               );

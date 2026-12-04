@@ -356,15 +356,17 @@ export default function Home() {
                 key={feature.title}
                 className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 transition hover:-translate-y-0.5 hover:border-slate-700 hover:bg-slate-900"
               >
-                <span
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-lg ${feature.tone}`}
-                  aria-hidden="true"
-                >
-                  {feature.icon}
-                </span>
-                <h3 className="mt-4 text-base font-semibold text-white">
-                  {feature.title}
-                </h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-base font-semibold text-white">
+                    {feature.title}
+                  </h3>
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-lg ${feature.tone}`}
+                    aria-hidden="true"
+                  >
+                    {feature.icon}
+                  </span>
+                </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">
                   {feature.description}
                 </p>

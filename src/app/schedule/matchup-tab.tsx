@@ -1040,7 +1040,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
       </SectionCard>
 
       <SectionCard
-        title="Upcoming matches"
+        title="Upcoming Matches"
         action={
           upcomingWeekOptions.length > 0 ? (
             <select
@@ -1236,7 +1236,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
       </SectionCard>
 
       <SectionCard
-        title="Match history"
+        title="Match History"
         action={
           historyWeekOptions.length > 0 ? (
             <select

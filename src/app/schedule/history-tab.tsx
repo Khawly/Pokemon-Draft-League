@@ -46,7 +46,7 @@ export function HistoryTab({
 }: HistoryTabProps) {
   return (
     <>
-      <SectionCard title="Match history">
+      <SectionCard title="Match History">
         {history.length === 0 ? (
           <p className="text-sm text-slate-400">
             No games have been posted yet.

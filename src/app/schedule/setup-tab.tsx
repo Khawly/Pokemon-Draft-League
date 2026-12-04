@@ -5,6 +5,7 @@
 "use client";
 
 import { ManualScheduleEditor } from "@/components/manual-schedule-editor";
+import { SettingInfo } from "@/components/setting-info";
 import * as scheduleApi from "@/lib/supabase/schedule";
 import type { SchedulePageGoods } from "@/lib/supabase/schedule";
 
@@ -61,7 +62,7 @@ export function SetupTab({
 }: SetupTabProps) {
   return (
     <SectionCard
-      title="Schedule setup"
+      title="Schedule Setup"
       action={
         scheduleMode === "automatic" ? (
           <button
@@ -75,8 +76,11 @@ export function SetupTab({
         ) : null
       }
     >
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <span className="text-sm text-slate-400">Schedule method</span>
+      <div
+        role="group"
+        aria-label="Schedule method"
+        className="mb-5 flex flex-wrap items-center gap-2"
+      >
         {(
           [
             ["automatic", "Automatic"],
@@ -99,10 +103,17 @@ export function SetupTab({
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        <Field label="Regular season weeks">
+        <Field
+          label="Regular season weeks"
+          hint={
+            form.weeks === 0
+              ? "No regular season: the playoff bracket is the whole season and its seeds are drawn at random."
+              : undefined
+          }
+        >
           <input
             type="number"
-            min={1}
+            min={0}
             max={52}
             step={1}
             value={form.weeks}
@@ -188,34 +199,29 @@ export function SetupTab({
       </div>
 
       <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-        <label className="flex items-center justify-between gap-3 text-sm text-slate-200">
-          <span>Toilet Bowl bracket</span>
+        <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <label htmlFor="toilet-bowl-enabled" className="cursor-pointer">
+              Toilet Bowl bracket
+            </label>
+            <SettingInfo label="Toilet Bowl bracket">
+              Every team that misses the playoff field plays its own
+              single-elimination consolation bracket, seeded by the regular
+              season standings. It appears on the Playoffs tab and advances with
+              the same button. Its winner does not get the champion crown.
+            </SettingInfo>
+          </span>
           <input
+            id="toilet-bowl-enabled"
             type="checkbox"
             checked={goods.settings?.enable_toilet_bowl === true}
             disabled={isSavingToilet}
             onChange={(event) => onToggleToiletBowl(event.target.checked)}
             className="h-4 w-4 accent-amber-500"
           />
-        </label>
-        <p className="mt-2 text-xs text-slate-500">
-          Every team that misses the playoff field plays its own
-          single-elimination consolation bracket, seeded by the regular season
-          standings. It appears on the Playoffs tab and advances with the same
-          button. Its winner does not get the champion crown.
-        </p>
+        </div>
       </div>
-      {scheduleMode === "automatic" ? (
-        <p className="mt-4 text-sm text-slate-400">
-          Generate button is enabled once regular season weeks is a valid integer
-          of at least 1. Generating replaces the current season&apos;s schedule
-          and draws every matchup and home/away side at random, so regenerating
-          produces a different schedule. Each team meets each other team once per
-          round-robin pass, so weeks beyond a full pass re-draw the matchups
-          instead of replaying them. The playoff bracket is advanced from the
-          Playoffs tab once the draft is complete.
-        </p>
-      ) : (
+      {scheduleMode === "manual" && (
         <div className="mt-6 border-t border-slate-800 pt-5">
           <ManualScheduleEditor
             teams={goods.teams.map((team) => ({

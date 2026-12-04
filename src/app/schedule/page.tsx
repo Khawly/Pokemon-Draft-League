@@ -785,7 +785,7 @@ function SchedulePageContent({
     let playoffTeams: number;
 
     try {
-      weeks = requireInteger(form.weeks, "Regular season weeks", 1, 52);
+      weeks = requireInteger(form.weeks, "Regular season weeks", 0, 52);
       playoffTeams = requireInteger(
         form.playoffTeams,
         "Playoff teams",
@@ -795,6 +795,12 @@ function SchedulePageContent({
 
       if (playoffTeams === 1) {
         throw new Error("Playoff teams must be 0 or at least 2.");
+      }
+
+      if (weeks === 0 && playoffTeams < 2) {
+        throw new Error(
+          "A league with no regular season needs at least two playoff teams.",
+        );
       }
     } catch (caughtError) {
       setError(
@@ -813,7 +819,7 @@ function SchedulePageContent({
           ? `This replaces the schedule with ${matchCount} week${
               matchCount === 1 ? "" : "s"
             } of round-robin matchups. Every existing match and result is removed.`
-          : "This replaces the season schedule. Every existing match and result is removed.",
+          : "This removes every existing match and result and starts the season with no regular-season weeks. The playoff bracket opens after the draft.",
       confirmLabel: "Regenerate",
       tone: "danger",
     });
@@ -1050,7 +1056,7 @@ function SchedulePageContent({
   const generateDisabled =
     isBusy ||
     !Number.isInteger(form.weeks) ||
-    form.weeks < 1 ||
+    form.weeks < 0 ||
     form.weeks > 52 ||
     !Number.isInteger(form.playoffTeams) ||
     (form.playoffTeams !== 0 &&
@@ -1178,14 +1184,6 @@ function SchedulePageContent({
                   ? "Paused by the league owner; matches are not being closed yet."
                   : `Unreported matches close at this time (shown in ${formatTimeZoneLabel(timeZone)}).`}
               </p>
-            </div>
-          )}
-
-          {goods.isCurrentSeason && !hasDeadline && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 px-5 py-3 text-sm text-slate-400">
-              {weekProgress?.deadline_enabled
-                ? "Weekly deadlines are enabled for this league, but no first deadline date has been set yet."
-                : "This league has no weekly deadline; matchups stay open until both players agree on a time."}
             </div>
           )}
 

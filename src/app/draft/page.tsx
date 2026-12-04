@@ -1949,7 +1949,7 @@ function PickConfirm({
         className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl shadow-slate-950/60"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 className="text-lg font-bold text-white">Draft this Pokémon?</h2>
+        <h2 className="text-lg font-bold text-white">Draft This Pokémon?</h2>
         <div className="mt-4 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
           <Sprite spriteId={row.dex} name={row.species_name} size={56} />
           <div className="min-w-0 flex-1">
@@ -2054,7 +2054,7 @@ function RoundPicker({
         className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl shadow-slate-950/60"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 className="text-lg font-bold text-white">Add to priority list</h2>
+        <h2 className="text-lg font-bold text-white">Add To Priority List</h2>
         <p className="mt-1 text-sm text-slate-400">
           Choose the round to add this Pokémon to.
         </p>

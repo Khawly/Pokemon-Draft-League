@@ -14,6 +14,7 @@ import { loadDraftboardData, saveDraftPositions, startDraft, type DraftboardGood
 import { createLeagueInvite } from "@/lib/supabase/invites";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
 import { useConfirm } from "@/components/confirm-dialog";
+import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 import { MemberName } from "@/components/member-name";
 import { MemberAvatar } from "@/components/member-avatar";
 import { PageShell, PageShellCard, PageShellError, PageShellLoading } from "@/components/page-shell";
@@ -205,6 +206,12 @@ function DraftBoardPageContent() {
       ),
     [stagedPositions, goods],
   );
+
+  const confirmLeaveBoard = useUnsavedChangesPrompt({
+    isDirty: hasPositionChanges,
+    confirm,
+    detail: "Your unsaved draft position changes are discarded.",
+  });
 
   // The draft can only start once every slot is filled, each player has a
   // unique draft position, and the pool is set up.
@@ -530,7 +537,15 @@ function DraftBoardPageContent() {
                 type="button"
                 disabled={!canPreviewDraft}
                 onClick={() =>
-                  router.push(`/draft?leagueId=${goods.league.id}&preview=1`)
+                  void confirmLeaveBoard().then((allowed) => {
+                    if (!allowed) {
+                      return;
+                    }
+
+                    router.push(
+                      `/draft?leagueId=${goods.league.id}&preview=1`,
+                    );
+                  })
                 }
                 className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -553,7 +568,15 @@ function DraftBoardPageContent() {
                   <button
                     type="button"
                     onClick={() =>
-                      router.push(`/pool?leagueId=${goods.league.id}&view=tier`)
+                      void confirmLeaveBoard().then((allowed) => {
+                        if (!allowed) {
+                          return;
+                        }
+
+                        router.push(
+                          `/pool?leagueId=${goods.league.id}&view=tier`,
+                        );
+                      })
                     }
                     className="rounded-xl border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
                   >
@@ -604,7 +627,11 @@ function DraftBoardPageContent() {
                 checklistComplete={checklistComplete}
                 takenPositions={takenPositions}
                 onOpenDraftSettings={() =>
-                  router.push(`/pool?leagueId=${goods.league.id}`)
+                  void confirmLeaveBoard().then((allowed) => {
+                    if (allowed) {
+                      router.push(`/pool?leagueId=${goods.league.id}`);
+                    }
+                  })
                 }
               />
             )}

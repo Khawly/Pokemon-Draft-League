@@ -44,7 +44,7 @@ export function PlayoffsTab({
 }: PlayoffsTabProps) {
   return (
     <SectionCard
-      title="Playoff bracket"
+      title="Playoff Bracket"
       action={
         goods.isOwner &&
         goods.isCurrentSeason &&

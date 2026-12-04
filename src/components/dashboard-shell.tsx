@@ -113,7 +113,6 @@ function RulesPanel({ rules, timeZone, isOwner, leagueId }: RulesPanelProps) {
           <SectionLabel>
             Rules
           </SectionLabel>
-          <h2 className="mt-2 text-xl font-bold text-white">League rules</h2>
         </div>
         <button
           type="button"
@@ -557,8 +556,8 @@ export function DashboardShell({
                   </SectionLabel>
                   <h2 className="mt-2 text-xl font-bold text-white">
                     {goods.currentWeek != null
-                      ? `Week ${goods.currentWeek} matchups`
-                      : "Upcoming matches"}
+                      ? `Week ${goods.currentWeek} Matchups`
+                      : "Upcoming Matches"}
                   </h2>
                 </div>
                 <button
@@ -793,7 +792,7 @@ export function DashboardShell({
                       Standings
                     </SectionLabel>
                     <h2 className="mt-2 text-xl font-bold text-white">
-                      Season snapshot
+                      Season Snapshot
                     </h2>
                   </div>
                   <button
@@ -901,7 +900,7 @@ export function DashboardShell({
             />
 
             <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-              <h2 className="text-lg font-semibold text-white">Draft preview</h2>
+              <h2 className="text-lg font-semibold text-white">Draft Preview</h2>
               <p className="mt-1 text-sm text-slate-400">
                 {goods.season?.status === "draft_active"
                   ? "The draft is under way. Open the arena to follow the picks live."

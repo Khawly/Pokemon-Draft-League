@@ -18,6 +18,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MemberName } from "@/components/member-name";
+import { useConfirm } from "@/components/confirm-dialog";
+import { SettingInfo } from "@/components/setting-info";
+import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 import { loadRulesPageData, normalizeRulesText, saveLeagueRules, type LeagueRules } from "@/lib/supabase/rules";
 import { useUserTimeZone } from "@/lib/user-timezone";
 import { formatDateTimeInZone } from "@/lib/datetime";
@@ -49,6 +52,7 @@ export default function RulesPage() {
 function RulesPageContent() {
   const router = useRouter();
   const timeZone = useUserTimeZone();
+  const { confirm, confirmDialog } = useConfirm();
   const shellLeague = useShellLeague();
   /** True when the shell resolved no league for this member. */
   const shellLeagueMissing =
@@ -209,6 +213,12 @@ function RulesPageContent() {
   const hasUnsavedChanges =
     isOwner && isCurrentSeason && draft !== savedContent;
 
+  useUnsavedChangesPrompt({
+    isDirty: hasUnsavedChanges,
+    confirm,
+    detail: "Your unsaved rule changes are discarded.",
+  });
+
   if (shellLeagueMissing) {
     return (
       <PageShellError>
@@ -228,15 +238,8 @@ function RulesPageContent() {
             Rules
           </p>
           <h1 className="mt-2 text-3xl font-bold text-white">
-            {leagueName || "League rules"}
+            {leagueName || "League Rules"}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            {!isCurrentSeason
-              ? "The rules as they stood for this season. Only the current season can be edited."
-              : isOwner
-                ? "Set the rules for this season. Members see them as soon as you save."
-                : "The rules the league owner has set for this season."}
-          </p>
         </header>
 
         {!isCurrentSeason && (
@@ -260,11 +263,13 @@ function RulesPageContent() {
 
         {isOwner && isCurrentSeason && (
           <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <h2 className="text-lg font-semibold text-white">Edit rules</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Type the rules below, or load them from a text file. Nothing is
-              published until you save.
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 className="text-lg font-semibold text-white">Edit Rules</h2>
+              <SettingInfo label="Edit Rules">
+                Type the rules below, or load them from a text file. Nothing is
+                published until you save.
+              </SettingInfo>
+            </div>
 
             <textarea
               value={draft}
@@ -319,7 +324,7 @@ function RulesPageContent() {
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-semibold text-white">League rules</h2>
+            <h2 className="text-lg font-semibold text-white">League Rules</h2>
             {rules && (
               <p className="text-xs text-slate-500">
                 Last updated {formatDateTimeInZone(rules.updatedAt, timeZone)}
@@ -360,6 +365,7 @@ function RulesPageContent() {
             </p>
           )}
         </section>
+      {confirmDialog}
     </PageShell>
   );
 }

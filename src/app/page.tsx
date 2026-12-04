@@ -45,14 +45,14 @@ const FEATURES: Feature[] = [
   {
     icon: "⚡",
     tone: "border-amber-500/30 bg-amber-500/15 text-amber-300",
-    title: "Live drafts",
+    title: "Live Drafts",
     description:
       "Run snake or set drafts with pick timers, autopick, skip flags, and priority lists.",
   },
   {
     icon: "📋",
     tone: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
-    title: "Rosters and budgets",
+    title: "Rosters And Budgets",
     description:
       "Assign tiers, track token salaries, add free agents, and keep an auditable transaction ledger.",
   },
@@ -66,21 +66,21 @@ const FEATURES: Feature[] = [
   {
     icon: "📅",
     tone: "border-violet-500/30 bg-violet-500/15 text-violet-300",
-    title: "Schedules and results",
+    title: "Schedules And Results",
     description:
       "Share availability, agree match times, submit results, and follow live standings.",
   },
   {
     icon: "🏆",
     tone: "border-rose-500/30 bg-rose-500/15 text-rose-300",
-    title: "Playoffs and history",
+    title: "Playoffs And History",
     description:
       "Run championship brackets, the consolation Toilet Bowl, and a Hall of Fame for every champion.",
   },
   {
     icon: "🎛️",
     tone: "border-teal-500/30 bg-teal-500/15 text-teal-300",
-    title: "Commissioner tools",
+    title: "Commissioner Tools",
     description:
       "Owners control league settings, salary rules, transaction fees, draft order, and season rollover.",
   },

@@ -213,6 +213,8 @@ function LeagueSettingsPageContent() {
   const [allowTokenTrades, setAllowTokenTrades] = useState(false);
   const [pokemonCostsEnabled, setPokemonCostsEnabled] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  /** True briefly after the league id is copied, for button feedback. */
+  const [copiedLeagueId, setCopiedLeagueId] = useState(false);
   const confirmLeaveSettings = useUnsavedChangesPrompt({
     isDirty: hasUnsavedChanges,
     confirm,
@@ -1300,6 +1302,21 @@ function LeagueSettingsPageContent() {
     }
   }
 
+  /** Copies the league's UUID to the clipboard with brief button feedback. */
+  async function handleCopyLeagueId() {
+    if (!leagueId) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(leagueId);
+      setCopiedLeagueId(true);
+      setTimeout(() => setCopiedLeagueId(false), 1600);
+    } catch {
+      setError("Unable to copy the league ID.");
+    }
+  }
+
   return (
     <PageShell>
         <header
@@ -1613,7 +1630,7 @@ function LeagueSettingsPageContent() {
               </label>
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
-                <p className="font-medium text-slate-200">Approval logic</p>
+                <p className="font-medium text-slate-200">Approval Logic</p>
                 <p className="mt-2 text-slate-400">
                   {adminsApproveTrades
                     ? "Trade approval is enabled. Voting requires a majority of owners and admins when the voting option is turned on."
@@ -1626,7 +1643,7 @@ function LeagueSettingsPageContent() {
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
           <div className="flex flex-wrap items-center gap-1.5">
-            <h2 className="text-xl font-bold text-white">Season deadlines</h2>
+            <h2 className="text-xl font-bold text-white">Season Deadlines</h2>
             <SettingInfo label="Season deadlines">
               Optional cut-off times for trading and free agent pickups. Leave a
               checkbox off to keep that window open for the season. These are
@@ -1909,7 +1926,7 @@ function LeagueSettingsPageContent() {
 
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
-                <p className="font-medium text-slate-200">Deadline preview</p>
+                <p className="font-medium text-slate-200">Deadline Preview</p>
                 {deadlineEnabled && deadlinePreview ? (
                   <p className="mt-2 text-slate-400">
                     First deadline:{" "}
@@ -1928,7 +1945,7 @@ function LeagueSettingsPageContent() {
 
               {deadlineSettings?.week_deadline_enabled && (
                 <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
-                  <p className="font-medium text-slate-200">Current state</p>
+                  <p className="font-medium text-slate-200">Current State</p>
                   <ul className="mt-2 space-y-1 text-slate-400">
                     <li>
                       Week {Math.max(deadlineSettings.current_week, 1)} of{" "}
@@ -1960,7 +1977,7 @@ function LeagueSettingsPageContent() {
 
               {progressState && (
                 <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
-                  <p className="font-medium text-slate-200">Week progression</p>
+                  <p className="font-medium text-slate-200">Week Progression</p>
                   <p className="mt-1 text-slate-400">
                     Progress the week yourself instead of waiting for the
                     deadline. Unreported matches of the closing week are settled
@@ -2101,6 +2118,15 @@ function LeagueSettingsPageContent() {
               className="rounded-xl border border-red-700 bg-red-950/60 px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-500 hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isDeletingLeague ? "Deleting league..." : "Delete League"}
+            </button>
+
+            <button
+              type="button"
+              disabled={!leagueId}
+              onClick={() => void handleCopyLeagueId()}
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {copiedLeagueId ? "Copied!" : "Copy League ID"}
             </button>
           </div>
         </section>

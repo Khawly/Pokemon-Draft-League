@@ -93,6 +93,8 @@ function MembersSettingsPageContent() {
     name: string | null;
   } | null>(null);
   const [hasMemberSalaryChanges, setHasMemberSalaryChanges] = useState(false);
+  /** The member id currently showing "Copied!" feedback. */
+  const [copiedMemberId, setCopiedMemberId] = useState<string | null>(null);
   const confirmLeaveSettings = useUnsavedChangesPrompt({
     isDirty: hasMemberSalaryChanges,
     confirm,
@@ -517,6 +519,21 @@ function MembersSettingsPageContent() {
     }
   }
 
+  /** Copies a member's UUID with brief feedback on the clicked row. */
+  async function handleCopyMemberId(userId: string) {
+    try {
+      await navigator.clipboard.writeText(userId);
+      setCopiedMemberId(userId);
+      setTimeout(() => setCopiedMemberId(null), 1600);
+    } catch {
+      setError("Unable to copy the member ID.");
+    }
+  }
+
+  const ownerCount = members.filter((member) => member.role === "owner").length;
+  const adminCount = members.filter((member) => member.role === "admin").length;
+  const plainMemberCount = members.length - ownerCount - adminCount;
+
   if (shellLeagueMissing) {
     return (
       <PageShellError>
@@ -591,53 +608,80 @@ function MembersSettingsPageContent() {
         )}
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold text-white">League Members</h2>
-            <div className="flex items-center gap-3">
-              <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-300">
-                {members.length} {members.length === 1 ? "member" : "members"}
-              </span>
-              <button
-                type="button"
-                onClick={handleLeaveLeague}
-                disabled={isBusy}
-                className="rounded-xl border border-red-800 bg-red-950/60 px-3 py-2 text-sm font-medium text-red-200 transition hover:bg-red-900/80 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Leave League
-              </button>
+          <div className="mb-5 flex flex-col gap-4 border-b border-slate-800 pb-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-2xl font-bold text-white">League Members</h2>
+                <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-xs font-semibold text-slate-300">
+                  {members.length}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-medium text-amber-200">
+                  {ownerCount} {ownerCount === 1 ? "Owner" : "Owners"}
+                </span>
+                <span className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-medium text-sky-200">
+                  {adminCount} {adminCount === 1 ? "Admin" : "Admins"}
+                </span>
+                <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 font-medium text-slate-300">
+                  {plainMemberCount}{" "}
+                  {plainMemberCount === 1 ? "Member" : "Members"}
+                </span>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={handleLeaveLeague}
+              disabled={isBusy}
+              className="shrink-0 rounded-xl border border-red-900 bg-red-950/40 px-3.5 py-2 text-sm font-medium text-red-300 transition hover:border-red-700 hover:bg-red-950/70 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Leave League
+            </button>
           </div>
 
           {!isOwner && !error && (
-            <div className="rounded-xl border border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-200">
+            <div className="mb-4 rounded-xl border border-amber-700/70 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
               You can view the member list, but only the league owner can manage
               roles and remove members.
             </div>
           )}
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/40">
             <table className="min-w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="px-3 py-3 font-medium">Member</th>
-                  <th className="px-3 py-3 font-medium">Role</th>
+              <thead className="bg-slate-950/80 text-[11px] uppercase tracking-[0.12em] text-slate-500">
+                <tr className="border-b border-slate-800">
+                  <th className="px-4 py-3 font-semibold">Member</th>
+                  <th className="px-4 py-3 font-semibold">Role</th>
                   {allowPerTeamSalary && (
-                    <th className="px-3 py-3 font-medium">
+                    <th className="px-4 py-3 font-semibold">
                       Total Token Salary
                     </th>
                   )}
-                  <th className="px-3 py-3 font-medium">Joined</th>
-                  <th className="px-3 py-3 font-medium text-right">Actions</th>
+                  {isOwner && (
+                    <th className="px-4 py-3 font-semibold">ID</th>
+                  )}
+                  <th className="px-4 py-3 font-semibold">Joined</th>
+                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-800/70">
                 {members.length === 0 && (
                   <tr>
                     <td
-                      colSpan={4}
-                      className="px-3 py-6 text-center text-slate-400"
+                      colSpan={
+                        4 +
+                        (isOwner ? 1 : 0) +
+                        (allowPerTeamSalary ? 1 : 0)
+                      }
+                      className="px-4 py-12 text-center"
                     >
-                      No active members found.
+                      <p className="text-sm font-medium text-slate-300">
+                        No members yet
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Invite trainers from the league dashboard to fill the
+                        league.
+                      </p>
                     </td>
                   </tr>
                 )}
@@ -660,9 +704,9 @@ function MembersSettingsPageContent() {
                   return (
                     <tr
                       key={member.user_id}
-                      className="border-b border-slate-800/80 text-slate-200"
+                      className="text-slate-200 transition hover:bg-slate-900/60"
                     >
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <MemberAvatar
                             name={member.display_name}
@@ -670,36 +714,35 @@ function MembersSettingsPageContent() {
                             avatarUrl={member.avatar_url}
                             initials={member.avatar_initials}
                             size={40}
-                            className="border-transparent"
+                            className="border-transparent ring-1 ring-slate-700/80"
                           />
-                          <div>
-                            <MemberName
-                              name={member.display_name}
-                              color={member.name_color}
-                              className="font-medium text-white"
-                              fallback="Member"
-                            />
-                            {isCurrentUser && (
-                              <div className="text-xs text-amber-300">You</div>
-                            )}
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <MemberName
+                                name={member.display_name}
+                                color={member.name_color}
+                                className="font-medium text-white"
+                                fallback="Member"
+                              />
+                            </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-3">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${
+                          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize ${
                             member.role === "owner"
-                                ? "border-amber-600 bg-amber-950/60 text-amber-200"
-                                : member.role === "admin"
-                                  ? "border-sky-600 bg-sky-950/60 text-sky-200"
-                                  : "border-slate-700 bg-slate-950 text-slate-300"
+                              ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
+                              : member.role === "admin"
+                                ? "border-sky-500/40 bg-sky-500/10 text-sky-200"
+                                : "border-slate-700 bg-slate-900 text-slate-300"
                           }`}
                         >
                           {member.role}
                         </span>
                       </td>
                       {allowPerTeamSalary && (
-                        <td className="px-3 py-3">
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             {isOwner ? (
                               <input
@@ -717,7 +760,7 @@ function MembersSettingsPageContent() {
                                     event.target.value,
                                   )
                                 }
-                                className="w-32 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-slate-100 outline-none transition focus:border-amber-400"
+                                className="w-28 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100 outline-none transition focus:border-amber-400"
                               />
                             ) : (
                               <span className="text-slate-300">
@@ -727,7 +770,7 @@ function MembersSettingsPageContent() {
                               </span>
                             )}
                             {isOwner && (
-                              <span className="w-32 shrink-0 truncate text-xs text-slate-500">
+                              <span className="w-28 shrink-0 truncate text-xs text-slate-500">
                                 {salaryChanged ? (
                                   <>
                                     Previous:{" "}
@@ -741,12 +784,28 @@ function MembersSettingsPageContent() {
                           </div>
                         </td>
                       )}
-                      <td className="px-3 py-3 text-slate-400">
+                      {isOwner && (
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleCopyMemberId(member.user_id)
+                            }
+                            aria-label={`Copy ${member.display_name ?? "member"} ID`}
+                            className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 transition hover:border-slate-500 hover:text-slate-200"
+                          >
+                            {copiedMemberId === member.user_id
+                              ? "Copied!"
+                              : "Copy ID"}
+                          </button>
+                        </td>
+                      )}
+                      <td className="px-4 py-3 text-xs text-slate-400">
                         {member.joined_at
                           ? formatDateTimeInZone(member.joined_at, timeZone)
                           : "—"}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-3">
                         {canManage ? (
                           <div className="flex flex-wrap justify-end gap-2">
                             {member.role === "admin" ? (
@@ -821,18 +880,9 @@ function MembersSettingsPageContent() {
         </section>
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-white">
-                Total token salary history
-              </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                Salary changes and weekly allowances
-                {season ? ` for ${formatSeasonLabel(season)}` : ""}, newest
-                first.
-              </p>
-            </div>
-          </div>
+          <h2 className="text-2xl font-bold text-white">
+            Total Token Salary History
+          </h2>
 
           {salaryHistory.length === 0 ? (
             <p className="mt-4 rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3 text-sm text-slate-400">

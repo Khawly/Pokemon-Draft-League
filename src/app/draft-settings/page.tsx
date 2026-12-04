@@ -543,7 +543,7 @@ function DraftSettingsPageContent() {
             >
               <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-lg font-semibold text-white">
-                Draft date and time
+                Draft Date And Time
               </h2>
               <SettingInfo label="Draft date and time">
                 When the draft is scheduled to start. Every other member is

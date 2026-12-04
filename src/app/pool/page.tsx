@@ -52,6 +52,7 @@ import {
 } from "@/lib/supabase/draft-pools";
 import { AbilityTooltip } from "@/components/ability-tooltip";
 import { useConfirm } from "@/components/confirm-dialog";
+import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 import { LoadingGif } from "@/components/loading-gif";
 import { PageShell, PageShellError, PageShellLoading } from "@/components/page-shell";
 import { TablePagination } from "@/components/table-pagination";
@@ -575,6 +576,13 @@ function PoolPageContent() {
     }
     return false;
   }, [rows, savedRows, poolName, savedPoolName]);
+
+  useUnsavedChangesPrompt({
+    isDirty,
+    confirm,
+    detail: "Your unsaved draft pool changes are discarded.",
+  });
+
   useEffect(() => {
     if (shellLeague.isResolving || shellLeague.signedOut) {
       return;

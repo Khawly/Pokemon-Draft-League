@@ -251,14 +251,6 @@ export function ManualScheduleEditor({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-400">
-        Pick each week&apos;s matchups by hand. Every week starts with a full
-        slate of pairings. A team can play at most once in a week, and any team
-        you leave out rests that week, so clear a pairing to give teams a bye.
-        Saving replaces the season&apos;s current schedule, including any results
-        already recorded.
-      </p>
-
       {problems.length > 0 && (
         <div className="rounded-xl border border-rose-800 bg-rose-950/40 p-3 text-sm text-rose-200">
           <p className="font-semibold">Fix these before saving</p>

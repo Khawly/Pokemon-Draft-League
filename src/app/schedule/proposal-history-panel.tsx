@@ -51,7 +51,7 @@ export function ProposalHistoryPanel({
 }: ProposalHistoryPanelProps) {
   if (isLoading) {
     return (
-      <SectionCard title="Match proposal history">
+      <SectionCard title="Match Proposal History">
         <p className="text-sm text-slate-400">
           <LoadingGif label="Loading the match proposal log" />
         </p>
@@ -61,7 +61,7 @@ export function ProposalHistoryPanel({
 
   if (loadError) {
     return (
-      <SectionCard title="Match proposal history">
+      <SectionCard title="Match Proposal History">
         <p className="text-sm text-rose-300">{loadError}</p>
       </SectionCard>
     );
@@ -69,7 +69,7 @@ export function ProposalHistoryPanel({
 
   if (groups.length === 0) {
     return (
-      <SectionCard title="Match proposal history">
+      <SectionCard title="Match Proposal History">
         <p className="text-sm text-slate-400">
           No match times have been proposed this season.
         </p>
@@ -78,7 +78,7 @@ export function ProposalHistoryPanel({
   }
 
   return (
-    <SectionCard title="Match proposal history">
+    <SectionCard title="Match Proposal History">
       <p className="mb-4 text-sm text-slate-400">
         Every proposed match time this season and how it was answered. Times are
         converted into your own zone and labelled with it, since each was

@@ -191,7 +191,7 @@ export function PreDraftPanel({ leagueId, seasonId }: PreDraftPanelProps) {
         Before the draft
       </p>
       <h2 className="mt-2 text-xl font-bold text-white">
-        Get your league ready
+        Get Your League Ready
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-slate-400">
         The draft has not started yet. These are the things you can set up
@@ -224,7 +224,7 @@ export function PreDraftPanel({ leagueId, seasonId }: PreDraftPanelProps) {
         </PreDraftTask>
 
         <PreDraftTask
-          title="Draft pool"
+          title="Draft Pool"
           description="Choose which Pokémon are available in the draft and assign each one its tier before picks begin."
         >
           <button
@@ -237,20 +237,7 @@ export function PreDraftPanel({ leagueId, seasonId }: PreDraftPanelProps) {
         </PreDraftTask>
 
         <PreDraftTask
-          title="League rules"
-          description="Write the rules your trainers should read before the draft, from scheduling expectations to trade limits."
-        >
-          <button
-            type="button"
-            onClick={() => router.push(routeFor("rules", leagueId))}
-            className={pageButtonClass}
-          >
-            Edit rules
-          </button>
-        </PreDraftTask>
-
-        <PreDraftTask
-          title="Invite trainers"
+          title="Invite Trainers"
           description="Share the invite link so players can join, fill the open player slots, and see the league before the draft."
         >
           <button

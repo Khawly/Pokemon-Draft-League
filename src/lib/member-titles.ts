@@ -1,21 +1,23 @@
 /*
  * Shared member title vocabulary.
  *
- * A title is a decorative badge beside a member's name. Most titles come from
- * the previous season's results, but the league owner can override one from
- * Members Settings. "none" is an explicit N/A override: it suppresses an
- * inherited crown or E4 badge. A null database value means "no override", so
- * the automatic previous-season honor still applies.
+ * A title is a decorative badge beside a member's name. The authoritative titles
+ * come from the previous season's results: the champion crown, the E4 badge, and
+ * the Toilet Bowl title. Those earned titles always win. The league owner can
+ * still assign a fallback title from Members Settings for a member who earned
+ * nothing; "none" clears that fallback. A null database value means "no manual
+ * title", so the automatic previous-season honor still applies.
  */
 
 /** The badge a member can wear beside their name. */
 export type MemberHonor = "champion" | "elite" | "toilet" | null;
 
 /**
- * A stored title override.
+ * A stored manual title.
  *
- * `"none"` is not the same as null: null defers to the automatic honor, while
- * "none" tells the app to draw no badge even if one would otherwise apply.
+ * `"none"` is not the same as null: null is simply unset, while "none" is an
+ * explicit "no manual title". Neither can suppress an earned honor: the
+ * previous season's crown, E4 badge, or Toilet Bowl title takes precedence.
  */
 export type MemberTitle = "champion" | "elite" | "toilet" | "none";
 

@@ -437,7 +437,9 @@ export async function updateMemberRole(
  * Stores or clears a member's title override.
  *
  * The caller must be the league owner; the membership update policy enforces
- * that. `"none"` is an explicit N/A that suppresses an inherited crown or E4.
+ * that. The stored title is a fallback only: an earned crown, E4 badge, or
+ * Toilet Bowl title from the previous season always wins. `"none"` is an
+ * explicit "no manual title".
  *
  * @param leagueId - The league the member belongs to.
  * @param userId - The member whose title changes.

@@ -59,8 +59,10 @@ export default function MembersSettingsPage() {
 /**
  * One member's Title cell.
  *
- * The select is owner-only. It shows the stored override when one exists;
- * otherwise it shows the automatic previous-season honor, or N/A.
+ * The select is owner-only. An earned crown, E4 badge, or Toilet Bowl title
+ * from the previous season wins over any stored value and is shown read-only,
+ * so it cannot be overwritten by mistake. Otherwise the select shows the
+ * stored manual title, or N/A.
  *
  * @param props.member - The member whose title is shown.
  * @param props.canEdit - Whether the viewer owns the league.
@@ -80,7 +82,8 @@ function MemberTitleCell({
   onChange: (userId: string, title: MemberTitle) => void;
 }) {
   const honor = useMemberHonor(member.user_id, member.display_name);
-  const current: MemberTitle = member.title ?? honor ?? "none";
+  const earned = honor !== null;
+  const current: MemberTitle = honor ?? member.title ?? "none";
 
   if (!canEdit) {
     return <MemberTitleBadge honor={current === "none" ? null : current} />;
@@ -89,7 +92,8 @@ function MemberTitleCell({
   return (
     <select
       value={current}
-      disabled={isBusy}
+      disabled={isBusy || earned}
+      title={earned ? "Earned in the previous season" : undefined}
       onChange={(event) =>
         onChange(member.user_id, event.target.value as MemberTitle)
       }
@@ -510,7 +514,7 @@ function MembersSettingsPageContent() {
    * Stages a member's title override until Save Changes is pressed.
    *
    * @param targetUserId - The member whose title changes.
-   * @param nextTitle - The staged title; "none" suppresses an inherited honor.
+   * @param nextTitle - The staged title; "none" clears the manual fallback.
    */
   function handleMemberTitleChange(
     targetUserId: string,

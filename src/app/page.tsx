@@ -89,17 +89,17 @@ const FEATURES: Feature[] = [
 /** The three-step explanation near the bottom of the page. */
 const STEPS = [
   {
-    title: "Create your league",
+    title: "Create Your League",
     description:
       "Name the league, choose the player count, and invite your trainers with a private link.",
   },
   {
-    title: "Build the pool and draft",
+    title: "Build The Pool And Draft",
     description:
       "Configure the Pokémon pool and tiers, set the draft order, then run the draft live.",
   },
   {
-    title: "Play out the season",
+    title: "Play Out The Season",
     description:
       "Manage rosters, trade, schedule matches, report results, and crown a champion.",
   },
@@ -299,12 +299,12 @@ export default function Home() {
         <section className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div className="space-y-6">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-400">
-              League management, built for trainers
+              League Management, Built For Trainers
             </p>
             <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Run your Pokémon league from the{" "}
-              <span className="text-amber-400">first pick</span> to the{" "}
-              <span className="text-amber-400">final crown</span>.
+              Run Your Pokémon League From The{" "}
+              <span className="text-amber-400">First Pick</span> To The{" "}
+              <span className="text-amber-400">Final Crown</span>.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
               Draft with your friends, manage rosters and token budgets, trade
@@ -316,10 +316,10 @@ export default function Home() {
             {isSignedIn ? (
               <div className="rounded-2xl border border-slate-700 bg-slate-900/90 p-6 shadow-2xl shadow-slate-950/60 backdrop-blur-sm sm:p-8">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400">
-                  You are signed in
+                  You Are Signed In
                 </p>
                 <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
-                  Welcome back
+                  Welcome Back
                   {signedInLabel ? `, ${signedInLabel}` : ""}.
                 </h2>
                 <p className="mt-2 text-sm text-slate-400">
@@ -340,13 +340,13 @@ export default function Home() {
         <section aria-labelledby="features-heading" className="space-y-6">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">
-              What is inside
+              What Is Inside
             </p>
             <h2
               id="features-heading"
               className="mt-2 text-2xl font-bold text-white sm:text-3xl"
             >
-              Everything your league needs.
+              Everything Your League Needs.
             </h2>
           </div>
 
@@ -381,13 +381,13 @@ export default function Home() {
         >
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">
-              How it works
+              How It Works
             </p>
             <h2
               id="how-heading"
               className="mt-2 text-2xl font-bold text-white sm:text-3xl"
             >
-              From league setup to championship night.
+              From League Setup To Championship Night.
             </h2>
           </div>
 

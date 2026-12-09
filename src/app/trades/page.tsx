@@ -1017,7 +1017,7 @@ function ProposalBuilder({
       <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
         <label className="block">
           <span className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-            Trade with
+            Trade With
           </span>
           <select
             value={recipientId}
@@ -1042,14 +1042,14 @@ function ProposalBuilder({
 
       <div className="grid gap-4 lg:grid-cols-2">
         <PokemonPicker
-          title="You send"
+          title="You Send"
           roster={goods.myTeam.roster}
           selected={offer}
           onToggle={toggle(offer, setOffer)}
           costsEnabled={costsEnabled}
         />
         <PokemonPicker
-          title="You receive"
+          title="You Receive"
           roster={recipient?.roster ?? []}
           selected={request}
           onToggle={toggle(request, setRequest)}
@@ -1092,8 +1092,8 @@ function ProposalBuilder({
 
       <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
         <div className="flex flex-wrap items-center gap-1.5">
-          <SectionLabel>Projected balances</SectionLabel>
-          <SettingInfo label="Projected balances">
+          <SectionLabel>Projected Balances</SectionLabel>
+          <SettingInfo label="Projected Balances">
             Choose a member to see what this trade would do for both of you. Each
             side shows its current balance, the tokens moved, and the projected
             balance after the trade.

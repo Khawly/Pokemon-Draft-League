@@ -75,7 +75,7 @@ import { Card } from "@/components/card";
 import { SettingInfo } from "@/components/setting-info";
 
 /** Sprites shown per page in the avatar picker. */
-const AVATAR_PAGE_SIZE = 30;
+const AVATAR_PAGE_SIZE = 36;
 
 /** Upper bound used when loading the full match list for pagination. */
 const AVATAR_RESULT_LIMIT = 10_000;
@@ -936,7 +936,6 @@ export default function SettingsPage() {
                 fallback="Trainer"
               />
             </p>
-            <p className="text-sm text-slate-400">Trainer profile</p>
             <button
               type="button"
               onClick={handleAvatarClear}
@@ -964,9 +963,9 @@ export default function SettingsPage() {
                     htmlFor="avatar-sprite-search"
                     className="text-sm font-medium text-slate-300"
                   >
-                    Avatar sprite
+                    Avatar Sprite
                   </label>
-                  <SettingInfo label="Avatar sprite">
+                  <SettingInfo label="Avatar Sprite">
                     Choose a bundled Pokémon or trainer sprite to use as your
                     avatar instead of an uploaded picture.
                   </SettingInfo>
@@ -1139,7 +1138,7 @@ export default function SettingsPage() {
           <div className="space-y-5">
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-300">
-                Display name
+                Display Name
               </label>
               <input
                 type="text"
@@ -1163,11 +1162,11 @@ export default function SettingsPage() {
               */}
             <div>
               <span className="mb-2 block text-sm font-medium text-slate-300">
-                Name color
+                Name Color
               </span>
               <div
                 role="radiogroup"
-                aria-label="Name color"
+                aria-label="Name Color"
                 className="flex flex-wrap gap-2"
               >
                 {NAME_COLOR_OPTIONS.map((option) => {
@@ -1195,7 +1194,7 @@ export default function SettingsPage() {
 
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-300">
-                Pokémon Showdown username
+                Pokémon Showdown Username
               </label>
               <input
                 type="text"
@@ -1210,28 +1209,11 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-slate-300">
-                Default avatar initials
-              </label>
-              <input
-                type="text"
-                value={avatarInitials}
-                onChange={(event) =>
-                  handleFieldChange(setAvatarInitials, event.target.value)
-                }
-                maxLength={2}
-                pattern="[A-Za-z0-9]{1,2}"
-                title="One or two letters or numbers"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
-              />
-            </div>
-
-            <div>
               <div className="mb-2 flex items-center gap-1.5">
                 <label className="text-sm font-medium text-slate-300">
-                  Time zone
+                  Time Zone
                 </label>
-                <SettingInfo label="Time zone">
+                <SettingInfo label="Time Zone">
                   Every date and time on league pages, including match times and
                   the weekly deadline, is shown in this zone.
                 </SettingInfo>

@@ -249,7 +249,7 @@ function TeamStatsTable({
     <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <SectionLabel>Team stats</SectionLabel>
+          <SectionLabel>Team Stats</SectionLabel>
           <h2 className="mt-1 text-xl font-bold text-white">{teamName}</h2>
         </div>
 
@@ -540,7 +540,7 @@ function DefensiveTypingGrid({
     <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <SectionLabel>Defensive typing</SectionLabel>
+          <SectionLabel>Defensive Typing</SectionLabel>
           <h2 className="mt-1 text-xl font-bold text-white">{teamName}</h2>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">
@@ -650,7 +650,7 @@ function DefensiveTypingGrid({
                   scope="row"
                   className="sticky left-0 bg-slate-900 px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wider text-red-300"
                 >
-                  TOTAL Weaknesses
+                  Total Weaknesses
                 </th>
                 {TYPE_LIST.map((type) => (
                   <td
@@ -668,7 +668,7 @@ function DefensiveTypingGrid({
                   scope="row"
                   className="sticky left-0 bg-slate-900 px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wider text-green-300"
                 >
-                  TOTAL Resists
+                  Total Resists
                 </th>
                 {TYPE_LIST.map((type) => (
                   <td
@@ -733,7 +733,7 @@ function MatchHistory({
 
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-      <SectionLabel>Match history</SectionLabel>
+      <SectionLabel>Match History</SectionLabel>
       <h2 className="mt-1 text-xl font-bold text-white">{teamName}</h2>
 
       {matches.length === 0 ? (
@@ -1308,7 +1308,7 @@ function TeamsPageContent({
       {!goods.isCurrentSeason && (
         <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
           <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-            Viewing history
+            Viewing History
           </p>
           <p className="mt-1">
             This is not the league&apos;s current season, so its rosters are

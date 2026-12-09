@@ -188,7 +188,7 @@ export function PreDraftPanel({ leagueId, seasonId }: PreDraftPanelProps) {
   return (
     <section className="rounded-2xl border border-amber-500/30 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">
-        Before the draft
+        Before The Draft
       </p>
       <h2 className="mt-2 text-xl font-bold text-white">
         Get Your League Ready

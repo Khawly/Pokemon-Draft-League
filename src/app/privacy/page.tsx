@@ -66,10 +66,10 @@ interface PolicySection {
 const POLICY_SECTIONS: PolicySection[] = [
   {
     id: "collect",
-    heading: "What we collect and why",
+    heading: "What We Collect And Why",
     subsections: [
       {
-        title: "Your account",
+        title: "Your Account",
         paragraphs: [
           "When you sign up we ask for a display name, email address and password. Your password is stored only as a one-way hash. We use your email to sign you in and to send verification and password reset emails. We don't send marketing email.",
           "You can also add your Pokémon Showdown username, a name color and a profile image. Your Showdown username lets us match the replays you submit to your team.",
@@ -77,7 +77,7 @@ const POLICY_SECTIONS: PolicySection[] = [
         ],
       },
       {
-        title: "Your leagues and games",
+        title: "Your Leagues And Games",
         paragraphs: [
           "We store what you and your leagues do on Pokémon Draft League: leagues, teams, drafts and pick queues, rosters, trades, free-agent pickups, salary transactions, schedules, availability and time zones, agreed match times, predictions, results, standings, playoffs, honors and badges, and league rules.",
           "When you submit a Pokémon Showdown replay, our server reads the public replay to work out the winner. The replay is already public on Pokémon Showdown, and we keep only the link you gave us, not a private copy of the battle.",
@@ -90,13 +90,13 @@ const POLICY_SECTIONS: PolicySection[] = [
         ],
       },
       {
-        title: "Your browser",
+        title: "Your Browser",
         paragraphs: [
           "We keep your sign-in token and a few preferences, like your selected league and season and your time zone, in your browser's local storage and a session cookie. Pokémon Draft League doesn't set cookies for analytics, ads or tracking.",
         ],
       },
       {
-        title: "Logs and email",
+        title: "Logs And Email",
         paragraphs: [
           "Like most websites, our servers and hosting providers log requests, including IP address, browser type, the page requested and the time. We use these logs to keep the site secure and to fix problems. If you email us, we keep the conversation so we have it if you write again.",
         ],
@@ -105,7 +105,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "who-can-see",
-    heading: "Who can see your information",
+    heading: "Who Can See Your Information",
     bullets: [
       "Players in your leagues see your display name, profile image, team, roster, trades, results, schedule availability and Showdown username. They don't see your email address.",
       "League owners and admins can also see the league's settings and member list, and can remove members or edit league data.",
@@ -116,7 +116,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "providers",
-    heading: "Service providers",
+    heading: "Service Providers",
     paragraphs: [
       "These companies help us run Pokémon Draft League. Each handles your information under its own privacy policy.",
     ],
@@ -133,7 +133,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "sharing",
-    heading: "When we share information",
+    heading: "When We Share Information",
     bullets: [
       "With the service providers above, to run the site.",
       "With your leagues, as described above.",
@@ -144,7 +144,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "legal-bases",
-    heading: "Legal bases (EU and UK)",
+    heading: "Legal Bases (EU And UK)",
     paragraphs: ["If you're in the EU or the UK, we rely on:"],
     bullets: [
       "Contract: to run your account and your leagues.",
@@ -155,7 +155,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "rights",
-    heading: "Your rights",
+    heading: "Your Rights",
     paragraphs: ["Wherever you live, you can ask us to:"],
     bullets: [
       "Show you the personal information we have about you, and give you a copy.",
@@ -169,7 +169,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "retention",
-    heading: "How long we keep it",
+    heading: "How Long We Keep It",
     bullets: [
       "Account and league information: while your account is open.",
       "After you close your account: we remove your display name, avatar, Showdown username, time zone, Discord link and sign-in details from our live systems within 30 days, and our backups roll over on a regular schedule. League records other players rely on, like past results, standings and trades, stay under the team names used at the time; your personal profile details are anonymized.",
@@ -186,7 +186,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "storage",
-    heading: "Where your information is stored",
+    heading: "Where Your Information Is Stored",
     paragraphs: [
       "Our hosting and database providers process information in the United States and other countries where they operate. If you use the site from somewhere else, your information is transferred to those locations so we can provide the service you asked for.",
     ],

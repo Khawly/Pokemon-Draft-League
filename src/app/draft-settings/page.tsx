@@ -495,7 +495,7 @@ function DraftSettingsPageContent() {
         {!isCurrentSeason && (
           <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
             <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-              Viewing history
+              Viewing History
             </p>
             <p className="mt-1">
               This is not the league&apos;s current season, so its draft settings
@@ -563,7 +563,7 @@ function DraftSettingsPageContent() {
                   htmlFor="draft-date"
                   className="mb-2 block text-sm font-medium text-slate-300"
                 >
-                  Draft date
+                  Draft Date
                 </label>
                 <DateFieldWithCalendar
                   id="draft-date"
@@ -585,7 +585,7 @@ function DraftSettingsPageContent() {
                   htmlFor="draft-time"
                   className="mb-2 block text-sm font-medium text-slate-300"
                 >
-                  Draft time
+                  Draft Time
                 </label>
                 <input
                   id="draft-time"
@@ -613,7 +613,7 @@ function DraftSettingsPageContent() {
             <div className="space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Draft format
+                  Draft Format
                 </label>
                 <select
                   value={draftFormat}
@@ -630,7 +630,7 @@ function DraftSettingsPageContent() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Total rounds
+                  Total Rounds
                 </label>
                 <input
                   type="number"
@@ -646,7 +646,7 @@ function DraftSettingsPageContent() {
               </div>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Enable Costs for Pokémon</span>
+                <span>Enable Costs For Pokémon</span>
                 <input
                   type="checkbox"
                   checked={enableCosts}
@@ -689,7 +689,7 @@ function DraftSettingsPageContent() {
                 !isCurrentSeason ? "opacity-60" : ""
               }`}
             >
-              <span>Players can have different Total Salary</span>
+              <span>Players Can Have Different Total Salary</span>
               <input
                 type="checkbox"
                 checked={allowPerTeamSalary}
@@ -711,7 +711,7 @@ function DraftSettingsPageContent() {
             <div className="space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Pick time limit (minutes)
+                  Pick Time Limit (Minutes)
                 </label>
                 <input
                   type="number"
@@ -727,7 +727,7 @@ function DraftSettingsPageContent() {
               </div>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Auto-pick when time expires</span>
+                <span>Auto-Pick When Time Expires</span>
                 <input
                   type="checkbox"
                   checked={autoPickOnTimeout}
@@ -742,7 +742,7 @@ function DraftSettingsPageContent() {
               </label>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Skip player when time runs out</span>
+                <span>Skip Player When Time Runs Out</span>
                 <input
                   type="checkbox"
                   checked={skipPlayerOnTimeout}
@@ -757,7 +757,7 @@ function DraftSettingsPageContent() {
               </label>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Quiet hours enabled</span>
+                <span>Quiet Hours Enabled</span>
                 <input
                   type="checkbox"
                   checked={quietHoursEnabled}
@@ -774,9 +774,9 @@ function DraftSettingsPageContent() {
                   <div>
                     <div className="mb-2 flex items-center gap-1.5">
                       <label className="text-sm font-medium text-slate-300">
-                        Quiet hours start
+                        Quiet Hours Start
                       </label>
-                      <SettingInfo label="Quiet hours start">
+                      <SettingInfo label="Quiet Hours Start">
                         Times are in {userTimeZone ?? "UTC"}, from your user
                         settings. The draft is held for the whole window, and
                         anyone looking at the board sees it converted to their own
@@ -797,9 +797,9 @@ function DraftSettingsPageContent() {
                   <div>
                     <div className="mb-2 flex items-center gap-1.5">
                       <label className="text-sm font-medium text-slate-300">
-                        Quiet hours end
+                        Quiet Hours End
                       </label>
-                      <SettingInfo label="Quiet hours end">
+                      <SettingInfo label="Quiet Hours End">
                         Times are in {userTimeZone ?? "UTC"}, from your user
                         settings. The draft is held for the whole window, and
                         anyone looking at the board sees it converted to their own

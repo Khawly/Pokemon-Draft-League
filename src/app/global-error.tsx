@@ -58,7 +58,7 @@ export default function GlobalError({
           }}
         >
           <h1 style={{ margin: 0, fontSize: "1.5rem", color: "#ffffff" }}>
-            Something went wrong
+            Something Went Wrong
           </h1>
           <p style={{ marginTop: "0.75rem", lineHeight: 1.6, color: "#fecdd3" }}>
             The app hit an unexpected error. Your league data is unchanged; try

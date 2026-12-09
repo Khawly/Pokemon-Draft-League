@@ -362,7 +362,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
               <div className="w-full rounded-xl border border-slate-800 bg-slate-950/60 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-200">
-                    Winner prediction
+                    Winner Prediction
                   </p>
                   <span
                     className={`text-xs font-medium ${
@@ -789,7 +789,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                   </select>
                 </Field>
                 <Field
-                  label="Replay link (optional)"
+                  label="Replay Link (Optional)"
                   hint={
                     replayRead.status === "loading"
                       ? "Reading the battle log..."
@@ -809,7 +809,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                   />
                 </Field>
                 <Field
-                  label="Winner's surviving Pokemon (optional)"
+                  label="Winner's Surviving Pokemon (Optional)"
                   hint={
                     reportDifferential == null
                       ? null
@@ -919,7 +919,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                               )}
                             </select>
                           </Field>
-                          <Field label="Replay link">
+                          <Field label="Replay Link">
                             <input
                               type="url"
                               value={editUrl}
@@ -1183,7 +1183,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                 {goods.isCurrentSeason && predictionIsOpen(match) ? (
                   <div className="mt-2 border-t border-slate-700/60 pt-2">
                     <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                      Winner prediction
+                      Winner Prediction
                     </p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div className="flex justify-center">

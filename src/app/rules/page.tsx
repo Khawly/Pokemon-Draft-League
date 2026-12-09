@@ -245,7 +245,7 @@ function RulesPageContent() {
         {!isCurrentSeason && (
           <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
             <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-              Viewing history
+              Viewing History
             </p>
             <p className="mt-1">
               This is not the league&apos;s current season, so its rules are

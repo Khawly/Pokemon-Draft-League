@@ -66,13 +66,13 @@ export default function CreateLeaguePage() {
           Create New League
         </p>
         <h1 className="mt-3 text-3xl font-bold text-white">
-          Start a new league
+          Start A New League
         </h1>
 
         <form onSubmit={handleCreateLeague} className="mt-8 space-y-6">
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-300">
-              League name
+              League Name
             </label>
             <input
               type="text"
@@ -87,7 +87,7 @@ export default function CreateLeaguePage() {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-300">
-              Number of players
+              Number Of Players
             </label>
             <input
               type="number"

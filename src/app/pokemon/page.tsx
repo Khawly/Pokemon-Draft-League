@@ -652,7 +652,7 @@ function PickupConfirmDialog({
         {isOwner && (
           <label className="mt-4 block">
             <span className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-              Add to team
+              Add To Team
             </span>
             <select
               value={teamId ?? ""}
@@ -844,7 +844,7 @@ function TransactionHistory({
   return (
     <aside className="w-full min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
       <SectionLabel>
-        Transaction history
+        Transaction History
       </SectionLabel>
 
       {transactions.length === 0 ? (
@@ -1506,10 +1506,10 @@ function PokemonPageContent() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <SectionLabel>
-                  Free agents
+                  Free Agents
                 </SectionLabel>
                 <h2 className="mt-1 text-xl font-bold text-white">
-                  {filtered.length} available
+                  {filtered.length} Available
                 </h2>
               </div>
             </div>

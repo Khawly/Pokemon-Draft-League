@@ -162,7 +162,7 @@ function InviteContent({ params }: { params: Promise<{ token: string }> }) {
               🥚
             </p>
             <h1 className="mt-4 text-2xl font-bold text-white">
-              Invite not found
+              Invite Not Found
             </h1>
             <p className="mt-3 text-sm text-slate-300">{error}</p>
             <button

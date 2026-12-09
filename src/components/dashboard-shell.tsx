@@ -184,7 +184,7 @@ function RosterStrip({ roster }: RosterStripProps) {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-        My team
+        My Team
       </p>
 
       <ul className="flex flex-wrap items-center gap-2">
@@ -700,7 +700,7 @@ export function DashboardShell({
             <aside className="space-y-6 xl:col-start-2 xl:row-span-2 xl:row-start-1">
               <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
                 <div className="flex items-start justify-between gap-3">
-                  <SectionLabel>Next match</SectionLabel>
+                  <SectionLabel>Next Match</SectionLabel>
                   {goods.nextMatch && (
                     <MatchStatusBadge status={goods.nextMatch.status} />
                   )}

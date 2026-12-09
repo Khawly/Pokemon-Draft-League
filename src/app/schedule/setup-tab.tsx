@@ -104,7 +104,7 @@ export function SetupTab({
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <Field
-          label="Regular season weeks"
+          label="Regular Season Weeks"
           hint={
             form.weeks === 0
               ? "No regular season: the playoff bracket is the whole season and its seeds are drawn at random."
@@ -124,7 +124,7 @@ export function SetupTab({
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           />
         </Field>
-        <Field label="Match format">
+        <Field label="Match Format">
           <select
             value={form.matchFormat}
             onChange={(event) =>
@@ -139,7 +139,7 @@ export function SetupTab({
             <option value="best_of_3">Best of 3</option>
           </select>
         </Field>
-        <Field label={`Playoff teams (max ${maxPlayoffTeams})`}>
+        <Field label={`Playoff Teams (Max ${maxPlayoffTeams})`}>
           <input
             type="number"
             min={0}
@@ -155,7 +155,7 @@ export function SetupTab({
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           />
         </Field>
-        <Field label="Playoff match format">
+        <Field label="Playoff Match Format">
           <select
             value={form.playoffMatchFormat}
             onChange={(event) =>
@@ -172,7 +172,7 @@ export function SetupTab({
             <option value="best_of_3">Best of 3</option>
           </select>
         </Field>
-        <Field label="Playoff format">
+        <Field label="Playoff Format">
           <select
             value={form.playoffFormat}
             onChange={(event) =>
@@ -189,7 +189,7 @@ export function SetupTab({
             <option value="double_elimination">Double Elimination</option>
           </select>
         </Field>
-        <Field label="First-round byes (calculated)">
+        <Field label="First-Round Byes (Calculated)">
           <div className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
             {form.playoffTeams >= 2 && form.playoffTeams <= maxPlayoffTeams
               ? byes
@@ -202,9 +202,9 @@ export function SetupTab({
         <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
           <span className="flex min-w-0 items-center gap-1.5">
             <label htmlFor="toilet-bowl-enabled" className="cursor-pointer">
-              Toilet Bowl bracket
+              Toilet Bowl Bracket
             </label>
-            <SettingInfo label="Toilet Bowl bracket">
+            <SettingInfo label="Toilet Bowl Bracket">
               Every team that misses the playoff field plays its own
               single-elimination consolation bracket, seeded by the regular
               season standings. It appears on the Playoffs tab and advances with

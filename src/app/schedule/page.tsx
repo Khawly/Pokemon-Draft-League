@@ -1152,7 +1152,7 @@ function SchedulePageContent({
           {!goods.isCurrentSeason && (
             <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
               <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-                Viewing history
+                Viewing History
               </p>
               <p className="mt-1">
                 This is not the league&apos;s current season, so it is
@@ -1173,7 +1173,7 @@ function SchedulePageContent({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
-                  Weekly deadline
+                  Weekly Deadline
                 </p>
                 <p className="mt-1 text-lg font-semibold text-amber-100">
                   {formatInTimeZone(deadlineInstant as Date, timeZone)}

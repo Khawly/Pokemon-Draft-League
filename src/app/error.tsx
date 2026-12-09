@@ -33,7 +33,7 @@ export default function AppError({
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-16">
       <div className="rounded-2xl border border-rose-800 bg-rose-950/40 p-6 shadow-lg shadow-slate-950/30">
-        <h1 className="text-xl font-bold text-white">Something went wrong</h1>
+        <h1 className="text-xl font-bold text-white">Something Went Wrong</h1>
         <p className="mt-2 text-sm text-rose-200">
           This page could not be rendered. Your league data is unchanged; try
           loading the page again.

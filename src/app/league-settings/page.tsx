@@ -1364,7 +1364,7 @@ function LeagueSettingsPageContent() {
         {!isCurrentSeason && (
           <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
             <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-              Viewing history
+              Viewing History
             </p>
             <p className="mt-1">
               This is not the league&apos;s current season, so its settings are
@@ -1401,7 +1401,7 @@ function LeagueSettingsPageContent() {
             <div className="space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
-                  League name
+                  League Name
                 </label>
                 <input
                   type="text"
@@ -1419,9 +1419,9 @@ function LeagueSettingsPageContent() {
               <div>
                 <div className="mb-2 flex items-center gap-1.5">
                   <label className="text-sm font-medium text-slate-300">
-                    League image
+                    League Image
                   </label>
-                  <SettingInfo label="League image">
+                  <SettingInfo label="League Image">
                     PNG, JPG, or WebP, 100 KB max. Shown to the left of the
                     league name on the dashboard.
                   </SettingInfo>
@@ -1470,9 +1470,9 @@ function LeagueSettingsPageContent() {
                 <div>
                   <div className="mb-2 flex items-center gap-1.5">
                     <label className="text-sm font-medium text-slate-300">
-                      Season name
+                      Season Name
                     </label>
-                    <SettingInfo label="Season name">
+                    <SettingInfo label="Season Name">
                       Optional. Replaces &quot;Season {seasonNumber ?? "N"}&quot;
                       across the league for the current season. Leave blank to
                       keep the numbered label.
@@ -1493,7 +1493,7 @@ function LeagueSettingsPageContent() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Number of players
+                  Number Of Players
                 </label>
                 <input
                   type="number"
@@ -1560,7 +1560,7 @@ function LeagueSettingsPageContent() {
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
             <div className="space-y-5">
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owner has to approve trades</span>
+                <span>Owner Has To Approve Trades</span>
                 <input
                   type="checkbox"
                   checked={adminsApproveTrades}
@@ -1577,7 +1577,7 @@ function LeagueSettingsPageContent() {
               </label>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owners/Admins vote on approving trades</span>
+                <span>Owners/Admins Vote On Approving Trades</span>
                 <input
                   type="checkbox"
                   checked={ownersAdminsVoteOnTrades}
@@ -1598,7 +1598,7 @@ function LeagueSettingsPageContent() {
               */}
               {pokemonCostsEnabled && (
                 <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                  <span>Allow tokens to be traded</span>
+                  <span>Allow Tokens To Be Traded</span>
                   <input
                     type="checkbox"
                     checked={allowTokenTrades}
@@ -1617,7 +1617,7 @@ function LeagueSettingsPageContent() {
                 matchup card, the same as the owner.
               */}
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Admins can edit all matchup cards</span>
+                <span>Admins Can Edit All Matchup Cards</span>
                 <input
                   type="checkbox"
                   checked={adminsEditMatchups}
@@ -1661,9 +1661,9 @@ function LeagueSettingsPageContent() {
                     htmlFor="trade-deadline-enabled"
                     className="cursor-pointer"
                   >
-                    Trade deadline
+                    Trade Deadline
                   </label>
-                  <SettingInfo label="Trade deadline">
+                  <SettingInfo label="Trade Deadline">
                     After this time, members cannot propose, accept, or approve
                     trades.
                   </SettingInfo>
@@ -1687,7 +1687,7 @@ function LeagueSettingsPageContent() {
               {tradeDeadlineEnabled && (
                 <div className="mt-3">
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                    Trades close
+                    Trades Close
                   </label>
                   <DateFieldWithCalendar
                     type="datetime-local"
@@ -1710,9 +1710,9 @@ function LeagueSettingsPageContent() {
                     htmlFor="free-agency-deadline-enabled"
                     className="cursor-pointer"
                   >
-                    Free agency deadline
+                    Free Agency Deadline
                   </label>
-                  <SettingInfo label="Free agency deadline">
+                  <SettingInfo label="Free Agency Deadline">
                     After this time, members cannot pick up free agents. The
                     league owner can still add or drop Pokémon on any team.
                   </SettingInfo>
@@ -1736,7 +1736,7 @@ function LeagueSettingsPageContent() {
               {freeAgencyDeadlineEnabled && (
                 <div className="mt-3">
                   <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-                    Pickups close
+                    Pickups Close
                   </label>
                   <DateFieldWithCalendar
                     type="datetime-local"
@@ -1797,9 +1797,9 @@ function LeagueSettingsPageContent() {
               <div>
                 <div className="mb-2 flex items-center gap-1.5">
                   <label className="text-sm font-medium text-slate-300">
-                    League format
+                    League Format
                   </label>
-                  <SettingInfo label="League format">
+                  <SettingInfo label="League Format">
                     Pokemon per side. A match nobody reports by the deadline is a
                     double loss: both teams take the loss and{" "}
                     {forfeitDifferential} KO differential
@@ -1823,7 +1823,7 @@ function LeagueSettingsPageContent() {
               </div>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Close each week automatically</span>
+                <span>Close Each Week Automatically</span>
                 <input
                   type="checkbox"
                   checked={deadlineEnabled}
@@ -1841,9 +1841,9 @@ function LeagueSettingsPageContent() {
                   <div>
                     <div className="mb-2 flex items-center gap-1.5">
                       <label className="text-sm font-medium text-slate-300">
-                        First deadline date
+                        First Deadline Date
                       </label>
-                      <SettingInfo label="First deadline date">
+                      <SettingInfo label="First Deadline Date">
                         The deadline repeats every 7 days from this date.
                       </SettingInfo>
                     </div>
@@ -1861,7 +1861,7 @@ function LeagueSettingsPageContent() {
 
                   <div>
                     <label className="mb-2 block text-sm font-medium text-slate-300">
-                      Deadline time
+                      Deadline Time
                     </label>
                     <input
                       type="time"
@@ -1878,7 +1878,7 @@ function LeagueSettingsPageContent() {
 
                   <div>
                     <label className="mb-2 block text-sm font-medium text-slate-300">
-                      Time zone
+                      Time Zone
                     </label>
                     <select
                       value={deadlineTimeZone}

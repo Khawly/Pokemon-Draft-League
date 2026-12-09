@@ -18,7 +18,7 @@ export default function NotFound() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
           404
         </p>
-        <h1 className="mt-1 text-xl font-bold text-white">Page not found</h1>
+        <h1 className="mt-1 text-xl font-bold text-white">Page Not Found</h1>
         <p className="mt-2 text-sm text-slate-400">
           That page does not exist, or it belonged to a league you no longer have
           access to.

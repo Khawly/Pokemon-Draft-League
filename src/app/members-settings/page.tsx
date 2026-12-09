@@ -895,7 +895,7 @@ function MembersSettingsPageContent() {
                   <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
                     <th className="px-3 py-2 font-medium">Member</th>
                     <th className="px-3 py-2 font-medium">Change</th>
-                    <th className="px-3 py-2 font-medium">Changed by</th>
+                    <th className="px-3 py-2 font-medium">Changed By</th>
                     <th className="px-3 py-2 font-medium">When</th>
                   </tr>
                 </thead>

@@ -66,7 +66,7 @@ export function AuthForm({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const title = useMemo(
-    () => (mode === "login" ? "Welcome back" : "Create your account"),
+    () => (mode === "login" ? "Welcome Back" : "Create Your Account"),
     [mode],
   );
 
@@ -146,7 +146,7 @@ export function AuthForm({
     <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900/90 p-6 shadow-2xl shadow-slate-950/60 backdrop-blur-sm sm:p-8">
       <div className="mb-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
-          Account access
+          Account Access
         </p>
         <h2 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
           {title}
@@ -187,7 +187,7 @@ export function AuthForm({
         {mode === "signup" && (
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-300">
-              Display name
+              Display Name
             </span>
             <input
               type="text"

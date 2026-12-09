@@ -127,7 +127,7 @@ export default function ResetPasswordPage() {
         {state === "invalid" && (
           <div className="space-y-4">
             <h1 className="text-2xl font-bold text-white sm:text-3xl">
-              Reset link expired
+              Reset Link Expired
             </h1>
             <p className="text-sm leading-relaxed text-slate-400">
               This password reset link is invalid, has expired, or was opened in
@@ -146,7 +146,7 @@ export default function ResetPasswordPage() {
         {state === "done" && (
           <div className="space-y-4">
             <h1 className="text-2xl font-bold text-white sm:text-3xl">
-              Password updated
+              Password Updated
             </h1>
             <p className="text-sm leading-relaxed text-slate-400">
               Your new password is saved and you are signed in. Use it the next
@@ -166,10 +166,10 @@ export default function ResetPasswordPage() {
           <>
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
-                Account recovery
+                Account Recovery
               </p>
               <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
-                Set a new password
+                Set A New Password
               </h1>
               <p className="mt-2 text-sm text-slate-400">
                 Choose a password for your account. The reset link has already
@@ -180,7 +180,7 @@ export default function ResetPasswordPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-slate-300">
-                  New password
+                  New Password
                 </span>
                 <input
                   type="password"
@@ -196,7 +196,7 @@ export default function ResetPasswordPage() {
 
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-slate-300">
-                  Confirm new password
+                  Confirm New Password
                 </span>
                 <input
                   type="password"

@@ -9,6 +9,7 @@
 
 import { useEffect } from "react";
 
+import { recoverFromChunkError } from "@/lib/chunk-recovery";
 import { reportClientError } from "@/lib/report-client-error";
 
 /**
@@ -26,6 +27,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    if (recoverFromChunkError(error)) return;
     console.error(error);
     reportClientError(error);
   }, [error]);

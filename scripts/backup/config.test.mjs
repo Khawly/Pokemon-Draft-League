@@ -1,12 +1,30 @@
 /*
- * Tests for the Supabase CLI JSON parser.
+ * Tests for the backup command helpers.
  *
  * `supabase db query --output json` writes status lines to stdout when it has
- * no terminal, which is exactly the situation inside GitHub Actions. The parser
- * must return the query result and ignore the surrounding prose.
+ * no terminal, which is exactly the situation inside GitHub Actions, and error
+ * messages must never echo the pooler URL's password.
  */
 import { describe, expect, it } from "vitest";
-import { parseSupabaseJson } from "./config.mjs";
+import { parseSupabaseJson, redactSecrets } from "./config.mjs";
+
+describe("redactSecrets", () => {
+  it("hides the credentials in a pooler URL", () => {
+    expect(
+      redactSecrets(
+        "--remote=postgresql://postgres.abc:super-secret@aws-0-us-east-2.pooler.supabase.com:5432/postgres",
+      ),
+    ).toBe(
+      "--remote=postgresql://***@aws-0-us-east-2.pooler.supabase.com:5432/postgres",
+    );
+  });
+
+  it("leaves text without a connection URL alone", () => {
+    expect(redactSecrets("supabase db dump failed")).toBe(
+      "supabase db dump failed",
+    );
+  });
+});
 
 describe("parseSupabaseJson", () => {
   it("parses a clean document", () => {

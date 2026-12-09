@@ -19,6 +19,7 @@ import {
   parseSupabaseJson,
   readGitCommit,
   readProjectRef,
+  redactSecrets,
   requireEnv,
   resolveSupabaseUrl,
   runSupabase,
@@ -227,7 +228,7 @@ function queryRemote(remote, fileName) {
 
 /** Flattens CLI output into a short single line for error messages. */
 function previewOutput(stdout) {
-  const text = stdout.replace(/\s+/g, " ").trim();
+  const text = redactSecrets(stdout).replace(/\s+/g, " ").trim();
   return text.length > 600 ? `${text.slice(0, 600)}...` : text || "(empty)";
 }
 
@@ -268,11 +269,35 @@ async function assertBucketAccess(r2) {
 }
 
 /**
+ * Builds the `--remote` target used by every Supabase CLI database command.
+ *
+ * The direct database host is IPv6-only, and GitHub-hosted runners have no
+ * IPv6, so CI must go through the IPv4 session pooler. That needs the database
+ * password; without it the command falls back to the project ref, which still
+ * works from a machine with IPv6.
+ *
+ * @param {string} projectRef Linked project reference.
+ * @returns {string} Argument for the CLI.
+ */
+function buildRemoteTarget(projectRef) {
+  const password = process.env.SUPABASE_DB_PASSWORD?.trim();
+  const poolerHost = process.env.SUPABASE_POOLER_HOST?.trim();
+
+  if (!password || !poolerHost) {
+    return `--remote=${projectRef}`;
+  }
+
+  const user = encodeURIComponent(`postgres.${projectRef}`);
+  const secret = encodeURIComponent(password);
+  return `--remote=postgresql://${user}:${secret}@${poolerHost}:5432/postgres`;
+}
+
+/**
  * Builds, seals, uploads, and rotates one backup run.
  */
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  loadEnvFiles();
+  loadEnvFiles([".env.local", ".env", ".env.backup.local"]);
 
   const supabaseUrl = resolveSupabaseUrl();
   const secretKey = requireEnv("SUPABASE_SECRET_KEY");
@@ -290,9 +315,10 @@ async function main() {
     );
   }
 
-  // Passing the ref explicitly means CI never has to `supabase link`, which
-  // would otherwise require the database password as another secret.
-  const remote = `--remote=${projectRef}`;
+  // Passing the ref explicitly means CI never has to `supabase link`. The
+  // pooler URL is used when the database password is configured, because the
+  // direct host is IPv6-only and the runners are IPv4-only.
+  const remote = buildRemoteTarget(projectRef);
 
   const r2 = options.dryRun
     ? null

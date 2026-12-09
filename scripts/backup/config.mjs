@@ -114,6 +114,19 @@ export function readProjectRef() {
 }
 
 /**
+ * Hides credentials embedded in a connection URL before logging it.
+ *
+ * The pooler URL carries the database password, so an error must never print
+ * it in full even though CI also masks the secret.
+ *
+ * @param {string} value Text that may contain a connection URL.
+ * @returns {string} Text with the userinfo section replaced.
+ */
+export function redactSecrets(value) {
+  return value.replace(/postgres(?:ql)?:\/\/[^@\s]+@/gi, "postgresql://***@");
+}
+
+/**
  * Runs the Supabase CLI with this Node binary, which avoids the `npx`
  * shell-quoting problems on Windows.
  *
@@ -141,9 +154,9 @@ export function runSupabase(args, { capture = false } = {}) {
   });
 
   if (result.status !== 0) {
-    const detail = capture ? (result.stderr ?? "").trim() : "";
+    const detail = redactSecrets((result.stderr ?? "").trim());
     throw new Error(
-      `supabase ${args.join(" ")} failed with exit code ${result.status}.${detail ? `\n${detail}` : ""}`,
+      `supabase ${redactSecrets(args.join(" "))} failed with exit code ${result.status}.${detail ? `\n${detail}` : ""}`,
     );
   }
 

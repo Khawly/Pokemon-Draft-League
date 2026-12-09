@@ -104,16 +104,20 @@ workflow and the drill both read them.
 |---|---|
 | `SUPABASE_ACCESS_TOKEN` | Supabase personal access token |
 | `SUPABASE_PROJECT_REF` | `gxycierqhlhrlktovdsa` |
+| `SUPABASE_DB_PASSWORD` | Database password, used for the IPv4 pooler connection |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://gxycierqhlhrlktovdsa.supabase.co` |
-| `SUPABASE_SECRET_KEY` | Service role key, used to download Storage objects |
+| `SUPABASE_SECRET_KEY` | New secret key (`sb_secret_...`), used to download Storage objects |
 | `BACKUP_PASSPHRASE` | The passphrase from step 2 |
 | `R2_ACCOUNT_ID` | Cloudflare account id |
 | `R2_ACCESS_KEY_ID` | R2 token access key id |
 | `R2_SECRET_ACCESS_KEY` | R2 token secret |
 | `R2_BUCKET` | Bucket name, for example `pdl-backups` |
 
-The database password is not needed: the script passes the project ref to
-`supabase db dump` directly, so CI never links the project.
+Supabase's direct database host (`db.<ref>.supabase.co`) is IPv6-only, and
+GitHub-hosted runners have no IPv6. The workflow therefore connects through the
+IPv4 session pooler (`aws-0-<region>.pooler.supabase.com:5432`), which is why
+the database password is required. Without it the script falls back to the
+direct host, which only works from a machine with IPv6.
 
 Run the workflow once with **Run workflow → dry_run** to build and encrypt a
 backup without uploading, then run it normally.

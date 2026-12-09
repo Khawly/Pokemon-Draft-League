@@ -1513,13 +1513,15 @@ const PoolPanel = memo(function PoolPanel({
   }
 
   // Whether this row can be drafted right now (must be the user's turn in a
-  // live draft, the Pokemon still in the pool, and affordable under the salary
-  // budget). Shared by the table rows and the tier list cards. A pending
-  // season is a preview of the order, so it must not make rows pickable.
+  // live, unpaused draft, the Pokemon still in the pool, and affordable under
+  // the salary budget). Shared by the table rows and the tier list cards. A
+  // pending season is a preview of the order, so it must not make rows
+  // pickable, and a paused draft keeps the pool browsable but not selectable.
   function canPickRow(row: DraftPoolRow): boolean {
     const isTaken = picked.has(row.pokemon_id);
     if (isTaken || goods.userRole === null) return false;
     if (goods.season?.status !== "draft_active") return false;
+    if (goods.season?.draft_paused_at != null) return false;
     if (!sliceOf(goods).isMyTurn) return false;
     return (
       mySalary?.remaining != null &&
@@ -1951,7 +1953,12 @@ function PickConfirm({
       >
         <h2 className="text-lg font-bold text-white">Draft This Pokémon?</h2>
         <div className="mt-4 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-          <Sprite spriteId={row.dex} name={row.species_name} size={56} />
+          {/*
+            The form's own sprite id, not the species dex number: an alternate
+            form such as raichu-alola carries a 10001+ id, and drawing row.dex
+            would show the base form in the confirmation.
+          */}
+          <Sprite spriteId={row.spriteId} name={row.species_name} size={56} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-slate-100">
               {row.species_name}
@@ -2060,7 +2067,7 @@ function RoundPicker({
         </p>
 
         <div className="mt-4 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-          <Sprite spriteId={row.dex} name={row.species_name} size={48} />
+          <Sprite spriteId={row.spriteId} name={row.species_name} size={48} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-slate-100">
               {row.species_name}
@@ -2717,11 +2724,15 @@ function DraftArena({ leagueId }: { leagueId: string }) {
    * Realtime is the primary signal that the draft has moved, and the poll below is
    * only a slow safety net.
    *
-   * draft_picks is the table that matters: a manual pick, a bot auto-pick, and a
-   * timeout resolution all write a row to it, so one subscription covers every way
-   * the draft can advance. Without this the page had to poll a 12-request load every
-   * five seconds purely to notice a pick, which put up to five seconds of lag on
-   * every turn change and on a timer expiring.
+   * draft_picks is the table that matters for a pick: a manual pick, a bot
+   * auto-pick, and a timeout resolution all write a row to it, so one subscription
+   * covers every way the draft can advance. Without this the page had to poll a
+   * 12-request load every five seconds purely to notice a pick, which put up to
+   * five seconds of lag on every turn change and on a timer expiring.
+   *
+   * seasons is watched for the pause/resume stamp (and for a draft being started or
+   * completed elsewhere). It is separate from the pick tables because freezing the
+   * clock does not write a pick.
    *
    * Priority lists and round flags are watched too so an edit made on another device
    * shows up here. The pending-confirmation dialog is paused rather than dropped, so
@@ -2732,6 +2743,7 @@ function DraftArena({ leagueId }: { leagueId: string }) {
     leagueId,
     watchers: [
       { table: "draft_picks", onChange: () => void refreshGoods() },
+      { table: "seasons", onChange: () => void refreshGoods() },
       { table: "draft_priority_lists", onChange: () => void refreshGoods() },
       { table: "draft_round_settings", onChange: () => void refreshGoods() },
     ],
@@ -2947,6 +2959,7 @@ function DraftArena({ leagueId }: { leagueId: string }) {
     (pokemonId: string | null) => {
       if (!goods || busyPick || !pokemonId || !goods.isCurrentSeason) return;
       if (goods.season?.status !== "draft_active") return;
+      if (goods.season?.draft_paused_at != null) return;
       const row = goods.poolRows.find(
         (candidate) => candidate.pokemon_id === pokemonId,
       );
@@ -2998,17 +3011,30 @@ function DraftArena({ leagueId }: { leagueId: string }) {
 
   async function handlePick(pokemonId: string | null) {
     if (!goods || busyPick || !goods.isCurrentSeason) return;
+
+    /*
+     * The owner can pause while a confirmation dialog is open, and the dialog
+     * deliberately defers realtime refreshes. Close it and explain rather than
+     * sending a pick the database will now reject.
+     */
+    if (goods.season?.draft_paused_at != null) {
+      setPendingPickId(null);
+      setError("The draft is paused. Wait for the owner to resume it.");
+      flushDraftRealtime();
+      return;
+    }
+
     setBusyPick(true);
     setPendingPickId(null);
     try {
       await submitDraftPick(goods.league.id, pokemonId);
       await refreshGoods();
-      // The draft moving is exactly the event realtime was holding while the
-      // confirmation dialog was open; apply it now the dialog is dismissed.
-      flushDraftRealtime();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Pick failed.");
     } finally {
+      // The draft moving (or the owner pausing) is exactly the event realtime
+      // was holding while the confirmation dialog was open; apply it now.
+      flushDraftRealtime();
       setBusyPick(false);
     }
   }
@@ -3272,12 +3298,30 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       )}
 
       {/*
-       * Only a live draft can put someone on the clock. A pending season is
-       * a preview of the order, so the computed first pick must not read as
-       * an actionable turn.
+       * A paused draft freezes the clock for everyone. The banner is shown to
+       * every member, not just the on-clock player, so nobody wonders why the
+       * pool stopped responding.
        */}
       {goods.isCurrentSeason &&
         goods.season?.status === "draft_active" &&
+        goods.season.draft_paused_at != null && (
+          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4 text-sm text-amber-200">
+            <p className="font-semibold">Draft paused</p>
+            <p className="mt-0.5 text-amber-200/70">
+              Picks and passes are disabled until the league owner resumes the
+              draft. You can still edit your priority list.
+            </p>
+          </div>
+        )}
+
+      {/*
+       * Only a live, unpaused draft can put someone on the clock. A pending
+       * season is a preview of the order, so the computed first pick must not
+       * read as an actionable turn.
+       */}
+      {goods.isCurrentSeason &&
+        goods.season?.status === "draft_active" &&
+        goods.season.draft_paused_at == null &&
         slice?.isMyTurn &&
         !slice.isOver && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-5 py-4">

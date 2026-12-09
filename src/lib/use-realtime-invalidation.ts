@@ -39,9 +39,13 @@ import { supabase } from "@/lib/supabase/client";
  * rule in 20261029_realtime_publication.sql has an exception here.
  *
  * The draft tables let the draft page learn that a pick happened by event instead
- * of by polling. draft_picks is the one that matters: manual picks, bot auto-picks
- * and timeout resolutions all write to it, so one subscription covers every way the
- * draft can move. See supabase/migrations/20261109_proposals_league_id_and_draft_realtime.sql.
+ * of by polling. draft_picks is the one that matters for a pick: manual picks, bot
+ * auto-picks and timeout resolutions all write to it, so one subscription covers
+ * every way the draft can advance. seasons is watched separately because a pause
+ * or resume only stamps the season row; without it, other members kept a running
+ * clock until the next poll. See
+ * supabase/migrations/20261109_proposals_league_id_and_draft_realtime.sql and
+ * 20261225_draft_pause_realtime_and_pick_guard.sql.
  */
 type RealtimeTable =
   | "matches"
@@ -50,7 +54,8 @@ type RealtimeTable =
   | "trades"
   | "draft_picks"
   | "draft_priority_lists"
-  | "draft_round_settings";
+  | "draft_round_settings"
+  | "seasons";
 
 /**
  * Tables with no `league_id` column, which therefore cannot be filtered by league.

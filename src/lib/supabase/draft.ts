@@ -229,6 +229,193 @@ teams?: { team_name?: string; owner_user_id?: string } | null;
   profiles?: { display_name?: string | null; name_color?: string | null } | null;
 };
 
+/** One row of the settings columns the arena reads. */
+type DraftSettingsRow = {
+  draft_format: string;
+  total_rounds: number;
+  enable_pokemon_costs: boolean;
+  total_token_salary: number | null;
+  allow_per_team_salary: boolean;
+  pick_time_limit_minutes: number;
+  auto_pick_on_timeout: boolean;
+  skip_player_on_timeout: boolean;
+  quiet_hours_enabled?: boolean | null;
+  quiet_hours_start_est?: string | null;
+  quiet_hours_end_est?: string | null;
+  quiet_hours_timezone?: string | null;
+};
+
+/** One row of the member's priority list. */
+type PriorityRow = {
+  round_number: number;
+  pokemon_id: string;
+  auto_pick: boolean;
+  skip_pick: boolean;
+};
+
+/** One row of the member's per-round Auto-Pick / Skip-Pick flags. */
+type RoundFlagRow = {
+  round_number: number;
+  auto_pick: boolean;
+  skip_pick: boolean;
+};
+
+/** One row of a team's token ledger. */
+type LedgerRow = {
+  team_id: string;
+  cost_delta: number;
+};
+
+/*
+ * Shared column lists so the full loader and the live poll cannot drift apart
+ * and start returning shapes the arena does not expect.
+ */
+const DRAFT_SEASON_COLUMNS =
+  "id, season_number, status, name, draft_started_at, draft_completed_at, draft_pick_started_at, draft_paused_at";
+
+const DRAFT_SETTINGS_COLUMNS =
+  "draft_format, total_rounds, enable_pokemon_costs, total_token_salary, allow_per_team_salary, pick_time_limit_minutes, auto_pick_on_timeout, skip_player_on_timeout, quiet_hours_enabled, quiet_hours_start_est, quiet_hours_end_est, quiet_hours_timezone";
+
+const DRAFT_PICK_COLUMNS =
+  "id, team_id, round_number, pick_in_round, overall_pick, pokemon_id, species_name, tier_value, cost_delta, is_pass, created_at, teams: team_id (team_name, owner_user_id), profiles: user_id (display_name, name_color)";
+
+/**
+ * The parts of the draft that can change while the arena is open.
+ *
+ * The league, teams, members, and pool are fixed once a draft is under way, so
+ * the poll re-reads only the season clock, settings, pick ledger, token spend,
+ * the member's priority list, and their round flags.
+ */
+export type DraftLiveData = {
+  season: DraftSeason | null;
+  settings: DraftSettings | null;
+  picks: DraftPick[];
+  priority: DraftPriorityEntry[];
+  spentByTeam: Map<string, number>;
+  roundFlags: Map<number, { autoPick: boolean; skipPick: boolean }>;
+};
+
+/**
+ * Maps a settings row to the arena's settings shape.
+ *
+ * @param row - The settings row, or null when none is saved.
+ * @returns The settings, or null.
+ */
+function mapDraftSettings(row: DraftSettingsRow | null): DraftSettings | null {
+  return row
+    ? {
+        draft_format: row.draft_format === "snake" ? "snake" : "set",
+        total_rounds: row.total_rounds,
+        enable_pokemon_costs: row.enable_pokemon_costs,
+        total_token_salary: row.total_token_salary,
+        allow_per_team_salary: row.allow_per_team_salary,
+        pick_time_limit_minutes: row.pick_time_limit_minutes,
+        auto_pick_on_timeout: row.auto_pick_on_timeout,
+        skip_player_on_timeout: row.skip_player_on_timeout,
+        quiet_hours_enabled: Boolean(row.quiet_hours_enabled),
+        quiet_hours_start: row.quiet_hours_start_est || null,
+        quiet_hours_end: row.quiet_hours_end_est || null,
+        quiet_hours_timezone: row.quiet_hours_timezone || null,
+      }
+    : null;
+}
+
+/**
+ * Maps pick-ledger rows to the arena's pick shape.
+ *
+ * @param rows - The pick rows.
+ * @returns The picks.
+ */
+function mapPicks(rows: PickLedgerRow[]): DraftPick[] {
+  return rows.map((row) => ({
+    id: row.id,
+    team_id: row.team_id,
+    owner_user_id: row.teams?.owner_user_id ?? "",
+    team_name: row.teams?.team_name ?? "—",
+    picker_display_name: row.profiles?.display_name ?? null,
+    picker_name_color: row.profiles?.name_color ?? null,
+    round_number: row.round_number,
+    pick_in_round: row.pick_in_round,
+    overall_pick: row.overall_pick,
+    pokemon_id: row.pokemon_id,
+    species_name: row.species_name,
+    tier_value: row.tier_value,
+    cost_delta: row.cost_delta,
+    is_pass: row.is_pass,
+    created_at: row.created_at,
+  }));
+}
+
+/**
+ * Sums a season's token ledger per team.
+ *
+ * @param rows - The ledger rows.
+ * @returns Spend keyed by team id.
+ */
+function mapLedger(rows: LedgerRow[]): Map<string, number> {
+  const spentByTeam = new Map<string, number>();
+
+  for (const row of rows) {
+    spentByTeam.set(
+      row.team_id,
+      (spentByTeam.get(row.team_id) ?? 0) + row.cost_delta,
+    );
+  }
+
+  return spentByTeam;
+}
+
+/**
+ * Maps the member's priority rows, resolving names and sprites from the pool.
+ *
+ * @param rows - The priority rows.
+ * @param poolRows - The pool rows already loaded for the arena.
+ * @returns The priority entries.
+ */
+function mapPriorityRows(
+  rows: PriorityRow[],
+  poolRows: DraftPoolRow[],
+): DraftPriorityEntry[] {
+  const poolByPokemon = new Map(
+    poolRows.map((row) => [row.pokemon_id, row]),
+  );
+
+  return rows.map((row) => {
+    const poolRow = poolByPokemon.get(row.pokemon_id);
+    const catalog = getPokemonEntryBySlug(row.pokemon_id);
+
+    return {
+      round_number: row.round_number,
+      pokemon_id: row.pokemon_id,
+      species_name: poolRow?.species_name ?? catalog?.name ?? row.pokemon_id,
+      tier_value: poolRow?.tier_value ?? 0,
+      type_primary: poolRow?.type_primary ?? null,
+      type_secondary: poolRow?.type_secondary ?? null,
+      bst: poolRow?.bst ?? null,
+      auto_pick: Boolean(row.auto_pick),
+      skip_pick: Boolean(row.skip_pick),
+      spriteId: catalog?.spriteId ?? poolRow?.spriteId ?? 0,
+    };
+  });
+}
+
+/**
+ * Maps the member's per-round Auto-Pick / Skip-Pick flags.
+ *
+ * @param rows - The round-setting rows.
+ * @returns Flags keyed by round number.
+ */
+function mapRoundFlags(
+  rows: RoundFlagRow[],
+): Map<number, { autoPick: boolean; skipPick: boolean }> {
+  return new Map(
+    rows.map((row) => [
+      row.round_number,
+      { autoPick: Boolean(row.auto_pick), skipPick: Boolean(row.skip_pick) },
+    ]),
+  );
+}
+
 /**
  * Loads the complete draft state for a league for the signed-in user.
  *
@@ -266,7 +453,7 @@ export async function loadDraftData(
 
   const { data: seasonRow, error: seasonError } = await loadSeason<DraftSeason>(
     leagueId,
-    "id, season_number, status, name, draft_started_at, draft_completed_at, draft_pick_started_at, draft_paused_at",
+    DRAFT_SEASON_COLUMNS,
     seasonId,
   );
 
@@ -314,9 +501,7 @@ const [
   ] = await Promise.all([
       supabase
         .from("league_settings")
-        .select(
-          "draft_format, total_rounds, enable_pokemon_costs, total_token_salary, allow_per_team_salary, pick_time_limit_minutes, auto_pick_on_timeout, skip_player_on_timeout, quiet_hours_enabled, quiet_hours_start_est, quiet_hours_end_est, quiet_hours_timezone",
-        )
+        .select(DRAFT_SETTINGS_COLUMNS)
         .eq("season_id", season.id)
         .maybeSingle(),
       supabase
@@ -332,9 +517,7 @@ const [
         .eq("is_active", true),
       supabase
         .from("draft_picks")
-        .select(
-          "id, team_id, round_number, pick_in_round, overall_pick, pokemon_id, species_name, tier_value, cost_delta, is_pass, created_at, teams: team_id (team_name, owner_user_id), profiles: user_id (display_name, name_color)",
-        )
+        .select(DRAFT_PICK_COLUMNS)
         .eq("league_id", leagueId)
         // Without this a league's second season would show the first season's picks.
         .eq("season_id", season.id)
@@ -364,48 +547,11 @@ supabase
     throw new Error("Draft state could not be loaded.");
   }
 
-  const spentByTeam = new Map<string, number>();
-  for (const row of (ledgerResult.data ?? []) as {
-    team_id: string;
-    cost_delta: number;
-  }[]) {
-    spentByTeam.set(
-      row.team_id,
-      (spentByTeam.get(row.team_id) ?? 0) + row.cost_delta,
-    );
-  }
+  const spentByTeam = mapLedger((ledgerResult.data ?? []) as LedgerRow[]);
 
-  const settingsRow = settingsResult.data as {
-    draft_format: string;
-    total_rounds: number;
-    enable_pokemon_costs: boolean;
-    total_token_salary: number | null;
-    allow_per_team_salary: boolean;
-    pick_time_limit_minutes: number;
-auto_pick_on_timeout: boolean;
-    skip_player_on_timeout: boolean;
-    quiet_hours_enabled?: boolean | null;
-    quiet_hours_start_est?: string | null;
-    quiet_hours_end_est?: string | null;
-    quiet_hours_timezone?: string | null;
-  } | null;
-
-  const settings: DraftSettings | null = settingsRow
-    ? {
-        draft_format: settingsRow.draft_format === "snake" ? "snake" : "set",
-        total_rounds: settingsRow.total_rounds,
-        enable_pokemon_costs: settingsRow.enable_pokemon_costs,
-        total_token_salary: settingsRow.total_token_salary,
-        allow_per_team_salary: settingsRow.allow_per_team_salary,
-        pick_time_limit_minutes: settingsRow.pick_time_limit_minutes,
-        auto_pick_on_timeout: settingsRow.auto_pick_on_timeout,
-        skip_player_on_timeout: settingsRow.skip_player_on_timeout,
-        quiet_hours_enabled: Boolean(settingsRow.quiet_hours_enabled),
-        quiet_hours_start: settingsRow.quiet_hours_start_est || null,
-        quiet_hours_end: settingsRow.quiet_hours_end_est || null,
-        quiet_hours_timezone: settingsRow.quiet_hours_timezone || null,
-      }
-    : null;
+  const settings = mapDraftSettings(
+    settingsResult.data as DraftSettingsRow | null,
+  );
 
   const teams = ((teamResult.data ?? []) as DraftTeam[]).map((team) => ({
     id: team.id,
@@ -459,23 +605,7 @@ const memberRows = (memberResult.data ?? []) as {
     }
   }
 
-  const picks = ((pickResult.data ?? []) as PickLedgerRow[]).map((row) => ({
-    id: row.id,
-    team_id: row.team_id,
-    owner_user_id: row.teams?.owner_user_id ?? "",
-    team_name: row.teams?.team_name ?? "—",
-picker_display_name: row.profiles?.display_name ?? null,
-    picker_name_color: row.profiles?.name_color ?? null,
-    round_number: row.round_number,
-    pick_in_round: row.pick_in_round,
-    overall_pick: row.overall_pick,
-    pokemon_id: row.pokemon_id,
-    species_name: row.species_name,
-    tier_value: row.tier_value,
-    cost_delta: row.cost_delta,
-    is_pass: row.is_pass,
-    created_at: row.created_at,
-  }));
+  const picks = mapPicks((pickResult.data ?? []) as PickLedgerRow[]);
 
   // Resolve pool ids (active pool when set, otherwise every pool), then page
   // through the in-pool species rows past the response cap like the pool page.
@@ -542,31 +672,10 @@ picker_display_name: row.profiles?.display_name ?? null,
     throw new Error("Your priority list could not be loaded.");
   }
 
-  const poolByPokemon = new Map(
-    poolRowsMapped.map((row) => [row.pokemon_id, row]),
+  const priority = mapPriorityRows(
+    (priorityRows ?? []) as PriorityRow[],
+    poolRowsMapped,
   );
-
-  const priority = ((priorityRows ?? []) as {
-    round_number: number;
-    pokemon_id: string;
-    auto_pick: boolean;
-    skip_pick: boolean;
-  }[]).map((row): DraftPriorityEntry => {
-    const poolRow = poolByPokemon.get(row.pokemon_id);
-    const catalog = getPokemonEntryBySlug(row.pokemon_id);
-    return {
-      round_number: row.round_number,
-      pokemon_id: row.pokemon_id,
-      species_name: poolRow?.species_name ?? catalog?.name ?? row.pokemon_id,
-      tier_value: poolRow?.tier_value ?? 0,
-      type_primary: poolRow?.type_primary ?? null,
-      type_secondary: poolRow?.type_secondary ?? null,
-      bst: poolRow?.bst ?? null,
-      auto_pick: Boolean(row.auto_pick),
-      skip_pick: Boolean(row.skip_pick),
-      spriteId: catalog?.spriteId ?? poolRow?.spriteId ?? 0,
-    };
-  });
 
   const myTeam = teams.find((team) => team.owner_user_id === user.id);
 
@@ -582,12 +691,7 @@ picker_display_name: row.profiles?.display_name ?? null,
     throw new Error("Your round settings could not be loaded.");
   }
 
-  const roundFlags = new Map<number, { autoPick: boolean; skipPick: boolean }>(
-    (roundFlagRows ?? []).map((row) => [
-      row.round_number,
-      { autoPick: Boolean(row.auto_pick), skipPick: Boolean(row.skip_pick) },
-    ]),
-  );
+  const roundFlags = mapRoundFlags((roundFlagRows ?? []) as RoundFlagRow[]);
 
   return {
     ...base,
@@ -602,6 +706,124 @@ poolRows: poolRowsMapped,
     roundFlags,
     userRole: members.find((member) => member.user_id === user.id)?.role ?? null,
     myTeamId: myTeam?.id ?? null,
+  };
+}
+
+/**
+ * Loads only the draft state that can change while the arena is open.
+ *
+ * The league, teams, members, and pool are fixed once a draft is under way, so
+ * the poll re-reads the season clock, settings, the pick ledger, the member's
+ * priority list and round flags, and the token spend those picks feed. The
+ * caller merges the result over the payload it already has.
+ *
+ * @param leagueId - The league whose draft to read.
+ * @param seasonId - The season to read, or null for the league's newest.
+ * @param options.currentUserId - The signed-in member, for their priority and
+ *   round flags. Avoids an Auth round trip on every poll.
+ * @param options.poolRows - The pool already loaded, used to label priority
+ *   entries without re-reading the pool.
+ * @param options.quietHoursTimeZone - The owner-zone override resolved by the
+ *   full load, so the poll does not revert it to the stored fallback.
+ * @returns A Promise resolving to the live {@link DraftLiveData}.
+ * @throws When the season or any live query fails.
+ */
+export async function loadDraftLiveData(
+  leagueId: string,
+  seasonId: string | null | undefined,
+  options: {
+    currentUserId: string;
+    poolRows: DraftPoolRow[];
+    quietHoursTimeZone?: string | null;
+  },
+): Promise<DraftLiveData> {
+  const { data: seasonRow, error: seasonError } = await loadSeason<DraftSeason>(
+    leagueId,
+    DRAFT_SEASON_COLUMNS,
+    seasonId,
+  );
+
+  if (seasonError) {
+    throw new Error("This league's season could not be loaded.");
+  }
+
+  const season = (seasonRow as DraftSeason | null) ?? null;
+
+  if (!season) {
+    return {
+      season: null,
+      settings: null,
+      picks: [],
+      priority: [],
+      spentByTeam: new Map<string, number>(),
+      roundFlags: new Map<number, { autoPick: boolean; skipPick: boolean }>(),
+    };
+  }
+
+  const [
+    settingsResult,
+    pickResult,
+    ledgerResult,
+    priorityResult,
+    roundFlagResult,
+  ] = await Promise.all([
+    supabase
+      .from("league_settings")
+      .select(DRAFT_SETTINGS_COLUMNS)
+      .eq("season_id", season.id)
+      .maybeSingle(),
+    supabase
+      .from("draft_picks")
+      .select(DRAFT_PICK_COLUMNS)
+      .eq("league_id", leagueId)
+      .eq("season_id", season.id)
+      .order("overall_pick", { ascending: true }),
+    supabase
+      .from("transactions")
+      .select("team_id, cost_delta")
+      .eq("season_id", season.id),
+    supabase
+      .from("draft_priority_lists")
+      .select("round_number, pokemon_id, auto_pick, skip_pick")
+      .eq("league_id", leagueId)
+      .eq("season_id", season.id)
+      .eq("user_id", options.currentUserId)
+      .order("round_number", { ascending: true })
+      .order("slot_index", { ascending: true }),
+    supabase
+      .from("draft_round_settings")
+      .select("round_number, auto_pick, skip_pick")
+      .eq("season_id", season.id)
+      .eq("user_id", options.currentUserId),
+  ]);
+
+  if (
+    settingsResult.error ||
+    pickResult.error ||
+    priorityResult.error ||
+    roundFlagResult.error
+  ) {
+    throw new Error("Draft state could not be loaded.");
+  }
+
+  const settings = mapDraftSettings(
+    settingsResult.data as DraftSettingsRow | null,
+  );
+
+  if (settings && options.quietHoursTimeZone) {
+    settings.quiet_hours_timezone = options.quietHoursTimeZone;
+  }
+
+  return {
+    season,
+    settings,
+    picks: mapPicks((pickResult.data ?? []) as PickLedgerRow[]),
+    priority: mapPriorityRows(
+      (priorityResult.data ?? []) as PriorityRow[],
+      options.poolRows,
+    ),
+    spentByTeam: mapLedger((ledgerResult.data ?? []) as LedgerRow[]),
+    roundFlags: mapRoundFlags((roundFlagResult.data ?? []) as RoundFlagRow[]),
   };
 }
 

@@ -54,6 +54,7 @@ import {
   getPickDeadlineMs,
   getTeamSalary,
   loadDraftData,
+  loadDraftLiveData,
   resetDraft,
   resolveQuietHours,
   resolveDraftTimeout,
@@ -905,7 +906,7 @@ function PickBoard({ goods }: ArenaPanelProps) {
           No players in this league yet.
         </div>
       ) : layout === "table" ? (
-        <PickBoardTable goods={goods} rows={rows} rounds={rounds} />
+        <PickBoardTable rows={rows} rounds={rounds} />
       ) : (
         <PickBoardCards
           goods={goods}
@@ -1011,7 +1012,6 @@ function PickBoardCards({
                 />
                 <p className="truncate text-[10px] uppercase tracking-wider text-slate-500">
                   Pick #{row.draftPosition ?? index + 1}
-                  {row.userId === goods.currentUserId ? " · You" : ""}
                 </p>
                 {salary && (
                   <p
@@ -1025,7 +1025,7 @@ function PickBoardCards({
               </div>
               {isOnClock && (
                 <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold uppercase text-amber-300">
-                  On clock
+                  On Clock
                 </span>
               )}
             </div>
@@ -1183,16 +1183,13 @@ function PickBoardCards({
  * The player column is sticky because the round count is wide enough that scrolling
  * right would otherwise lose track of whose row you are reading.
  *
- * @param props.goods - The loaded draft state, used to mark the viewer's own row.
  * @param props.rows - Per-player rows from {@link usePickBoardRows}.
  * @returns The pick board table markup.
  */
 function PickBoardTable({
-  goods,
   rows,
   rounds,
 }: {
-  goods: DraftGoods;
   rows: PickBoardRow[];
   rounds: number[];
 }) {
@@ -1232,9 +1229,6 @@ function PickBoardTable({
               */}
               <td className="sticky left-0 z-10 whitespace-nowrap bg-slate-900 px-3 py-2 font-medium text-slate-100">
                 <MemberName name={row.name} color={row.nameColor} />
-                {row.userId === goods.currentUserId && (
-                  <span className="ml-1 text-slate-500">· You</span>
-                )}
               </td>
 
               <td
@@ -2597,11 +2591,11 @@ function EmptyDraft({ leagueName }: { leagueName: string }) {
  * It still runs because realtime is best-effort: a dropped websocket, a reconnect
  * mid-draft, or a change made by something outside the app would otherwise leave the
  * arena showing stale state indefinitely, and a draft has a per-pick timer running
- * against that state. Twenty seconds is slow enough to be negligible next to the
- * ~144 requests/minute a five-second poll costs, and fast enough that a genuinely
- * missed event is corrected well before a timer expires.
+ * against that state. A minute apart, and reading only the fields a pick can move,
+ * keeps that correction cheap enough to run for a whole draft without competing with
+ * the pick writes.
  */
-const POLL_INTERVAL_MS = 20000;
+const POLL_INTERVAL_MS = 60_000;
 
 /** Custom MIME type carrying a pool `pokemon_id` on the drag payload. */
 const DND_POKEMON = "application/x-draft-pokemon-id";
@@ -2661,6 +2655,10 @@ function DraftArena({ leagueId }: { leagueId: string }) {
   const { confirm, confirmDialog } = useConfirm();
   const isTouch = useCoarsePointer();
   const [goods, setGoods] = useState<DraftGoods | null>(null);
+  const goodsRef = useRef<DraftGoods | null>(null);
+  useEffect(() => {
+    goodsRef.current = goods;
+  }, [goods]);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [priorityEntries, setPriorityEntries] = useState<DraftPriorityEntry[]>(
@@ -2708,14 +2706,41 @@ function DraftArena({ leagueId }: { leagueId: string }) {
     [],
   );
 
-  // Reloads the full draft state after a pick, timer resolution, or save, using
-  // the same server-state adoption path as the poll.
-  const refreshGoods = useCallback(async () => {
+  // Reloads the whole payload: the first load, and after an action that can
+  // change the league or season shape (a reset).
+  const reloadDraft = useCallback(async () => {
     const next = await loadDraftData(leagueId, getSelectedSeason(leagueId));
     setGoods(next);
     applyServerState({
       priority: next.priority,
       roundFlags: next.roundFlags,
+    });
+    setError(null);
+  }, [leagueId, applyServerState]);
+
+  /*
+   * Reloads only the live slice after a pick, timer resolution, priority save,
+   * or another member's event. The pool, teams, and members are fixed while
+   * the arena is open, so re-reading them on every event was most of the
+   * request volume.
+   */
+  const refreshGoods = useCallback(async () => {
+    const current = goodsRef.current;
+
+    if (!current) {
+      return;
+    }
+
+    const live = await loadDraftLiveData(leagueId, current.season?.id ?? null, {
+      currentUserId: current.currentUserId,
+      poolRows: current.poolRows,
+      quietHoursTimeZone: current.settings?.quiet_hours_timezone ?? null,
+    });
+
+    setGoods((previous) => (previous ? { ...previous, ...live } : previous));
+    applyServerState({
+      priority: live.priority,
+      roundFlags: live.roundFlags,
     });
     setError(null);
   }, [leagueId, applyServerState]);
@@ -2809,23 +2834,22 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       if (cancelled) return;
 
       /*
-       * A hidden tab is not showing the pool, so reloading it spends the request on
-       * nothing. This poll is a full twelve-request payload every twenty seconds, which
-       * is about a hundred megabytes of API logs a day for a tab left open and unlooked
-       * at; the server sweep advances turns regardless, so nothing is
-       * missed. Coming back to the tab refreshes immediately (below).
+       * A hidden tab is not showing the pool, so reloading it spends the request
+       * on nothing; the server sweep advances turns regardless. Coming back to
+       * the tab refreshes immediately (below).
+       *
+       * The first call has no payload yet and does the full load. After that
+       * this poll is a safety net for a missed realtime event, not the way a
+       * pick is noticed, so it re-reads only the live slice once a minute.
        */
       if (isDocumentHidden(document.visibilityState)) return;
 
       try {
-        const next = await loadDraftData(leagueId, getSelectedSeason(leagueId));
-        if (cancelled) return;
-        setGoods(next);
-        applyServerState({
-          priority: next.priority,
-          roundFlags: next.roundFlags,
-        });
-        setError(null);
+        if (!goodsRef.current) {
+          await reloadDraft();
+        } else {
+          await refreshGoods();
+        }
       } catch (cause) {
         if (cancelled) return;
         setError(cause instanceof Error ? cause.message : "Draft load failed.");
@@ -2850,7 +2874,7 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       clearInterval(tickTimer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [leagueId, applyServerState]);
+  }, [reloadDraft, refreshGoods]);
 
   // Seeding of local priority entries happens in the load callbacks alongside
   // setGoods, so the entries stay in sync without a separate sync-in-effect pass.
@@ -3053,7 +3077,7 @@ function DraftArena({ leagueId }: { leagueId: string }) {
     setError(null);
     try {
       await resetDraft(goods.league.id);
-      await refreshGoods();
+      await reloadDraft();
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Unable to reset the draft.",
@@ -3281,7 +3305,7 @@ function DraftArena({ leagueId }: { leagueId: string }) {
       {!goods.isCurrentSeason && (
         <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
           <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-            Viewing history
+            Viewing History
           </p>
           <p className="mt-1">
             This is not the league&apos;s current season, so its draft is

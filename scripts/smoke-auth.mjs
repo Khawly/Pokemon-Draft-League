@@ -35,7 +35,10 @@ function check(name, condition, detail = "") {
   }
 
   failures.push(name);
-  console.log(`  FAIL  ${name}${detail ? ` (${detail})` : ""}`);
+  const message = `${name}${detail ? ` (${detail})` : ""}`;
+  console.log(`  FAIL  ${message}`);
+  // Surface the specific check in the Actions run, not just the exit code.
+  console.log(`::error title=Auth smoke test::${message}`);
 }
 
 /** Waits for the server to answer, or throws when it exits first. */
@@ -211,9 +214,11 @@ try {
     missing.status === 404,
     `status ${missing.status}`,
   );
+  const missingBody = await missing.text();
   check(
     "custom 404 renders",
-    (await missing.text()).includes("Page not found"),
+    missingBody.toLowerCase().includes("page not found"),
+    "404 heading missing",
   );
 
   const robots = await fetch(`${BASE}/robots.txt`, {

@@ -84,28 +84,50 @@ function discordIdentityId(identity: UserIdentity): string | null {
 }
 
 /**
- * Reads a display name from a Discord identity.
+ * Normalizes a Discord username.
+ *
+ * Older Supabase payloads put the legacy `name` value, such as
+ * `khawly#0`, in the identity. The handle is the part before the
+ * discriminator; modern usernames have no `#` at all.
+ *
+ * @param value - The raw provider value.
+ * @returns The handle without a legacy discriminator.
+ */
+function normalizeDiscordUsername(value: string): string {
+  const trimmed = value.trim();
+  return trimmed.replace(/#\d{1,4}$/, "").trim() || trimmed;
+}
+
+/**
+ * Reads a handle from a Discord identity.
  *
  * Discord's provider payload has used `username`, `user_name`,
- * `preferred_username`, and `global_name` over time, so all are accepted.
+ * `preferred_username`, `full_name`, and the legacy `name` field over time.
+ * `full_name` is the current username, so it wins over the legacy
+ * `name` (which can still carry a `#0` discriminator).
  *
  * @param identity - The linked identity.
- * @returns The best available name, or null.
+ * @returns The best available handle, or null.
  */
 export function discordUsername(identity: UserIdentity): string | null {
   const data = identity.identity_data ?? {};
+  const customClaims =
+    typeof data.custom_claims === "object" && data.custom_claims !== null
+      ? (data.custom_claims as Record<string, unknown>)
+      : {};
   const candidates = [
     data.username,
     data.user_name,
     data.preferred_username,
+    data.full_name,
     data.global_name,
     data.name,
-    data.full_name,
+    customClaims.global_name,
   ];
 
   for (const candidate of candidates) {
     if (typeof candidate === "string" && candidate.trim()) {
-      return candidate.trim();
+      return normalizeDiscordUsername(candidate);
     }
   }
 

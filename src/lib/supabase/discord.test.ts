@@ -89,6 +89,31 @@ describe("discordUsername", () => {
     ).toBe("current");
   });
 
+  it("prefers the modern handle over the legacy discriminated name", () => {
+    expect(
+      discordUsername(
+        identity({
+          full_name: "khawly",
+          name: "khawly#0",
+          custom_claims: { global_name: "Display Name" },
+        }),
+      ),
+    ).toBe("khawly");
+  });
+
+  it("strips a legacy discriminator when only the name field is present", () => {
+    expect(discordUsername(identity({ name: "khawly#0" }))).toBe("khawly");
+    expect(discordUsername(identity({ name: "khawly#1234" }))).toBe("khawly");
+  });
+
+  it("falls back to the custom global name", () => {
+    expect(
+      discordUsername(
+        identity({ custom_claims: { global_name: "Display Name" } }),
+      ),
+    ).toBe("Display Name");
+  });
+
   it("ignores blank values", () => {
     expect(
       discordUsername(identity({ username: "  ", name: "Display Name" })),

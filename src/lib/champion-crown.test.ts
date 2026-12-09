@@ -87,7 +87,7 @@ describe("memberHonor", () => {
     expect(memberHonor(honors, "other-id", "Elite One")).toBeNull();
   });
 
-  it("lets an earned honor overwrite an owner-assigned title", () => {
+  it("lets the owner replace an earned honor with another preset", () => {
     const titled = crownKeys({
       crownedUserIds: ["champion-id"],
       crownedNames: ["Champion"],
@@ -99,10 +99,10 @@ describe("memberHonor", () => {
       ],
     });
 
-    // Last season's results are authoritative, so the stored titles do not win.
-    expect(memberHonor(titled, "champion-id", "Champion")).toBe("champion");
-    expect(memberHonor(titled, "elite-id", "Elite One")).toBe("elite");
-    expect(memberHonor(titled, null, "Champion")).toBe("champion");
+    // A stored preset is the owner's correction, so it wins over the automatic one.
+    expect(memberHonor(titled, "champion-id", "Champion")).toBe("toilet");
+    expect(memberHonor(titled, "elite-id", "Elite One")).toBe("champion");
+    expect(memberHonor(titled, null, "Champion")).toBe("toilet");
   });
 
   it("does not let none suppress an earned honor", () => {

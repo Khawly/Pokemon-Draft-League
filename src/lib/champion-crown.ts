@@ -10,10 +10,10 @@
  * the Toilet Bowl is the consolation bracket, so its winner is never also a playoff
  * finisher.
  *
- * An earned honor always wins. The previous season's results are authoritative, so a
- * crown, E4 badge, or Toilet Bowl title overwrites whatever the owner assigned before.
- * An owner-assigned title is only a fallback for a member who earned nothing last
- * season; "none" clears that fallback and never suppresses an earned honor.
+ * The automatic honor is the default. The owner can replace a preset with another one
+ * from Members Settings, and that choice wins. "none" (N/A) is not an override: it
+ * clears the manual choice, so the previous season's crown, E4 badge, or Toilet Bowl
+ * title still applies. That is what lets an earned title show over an old N/A.
  */
 
 import type { MemberHonor, MemberTitle } from "@/lib/member-titles";
@@ -128,13 +128,14 @@ export function crownKeys(honors: CrownHonorSets = {}): CrownKeys {
  * Resolves whether a member is the champion, an elite finisher, the previous
  * season's Toilet Bowl holder, or neither.
  *
- * The earned honors are checked first, in order: champion, then E4, then Toilet
- * Bowl. They overwrite any stored title because the previous season's results
- * are authoritative. An owner-assigned title is consulted only when the member
- * earned nothing; "none" simply means no manual fallback.
+ * An owner-assigned preset (Crown, E4, or Toilet Bowl) wins, because it is how
+ * the owner corrects or adjusts an automatic award. "none" is not a preset: it
+ * means no manual choice, so the automatic honor still applies.
  *
- * An id is exact, so it is checked before the name. A name is only consulted
- * when the caller has no id, which keeps a namesake from inheriting an honor.
+ * Without a manual preset, the earned honors apply in order: champion, then E4,
+ * then Toilet Bowl. An id is exact, so it is checked before the name. A name is
+ * only consulted when the caller has no id, which keeps a namesake from
+ * inheriting an honor.
  *
  * @param crown - The published keys.
  * @param userId - The member's id, or nullish when the caller does not know it.
@@ -149,6 +150,11 @@ export function memberHonor(
   const trimmed = name?.trim().toLowerCase();
 
   if (userId) {
+    const manual = crown.manualUserTitles.get(userId);
+    if (manual !== undefined && manual !== "none") {
+      return manual;
+    }
+
     if (crown.userIds.has(userId)) {
       return "champion";
     }
@@ -157,16 +163,16 @@ export function memberHonor(
       return "elite";
     }
 
-    if (crown.toiletUserIds.has(userId)) {
-      return "toilet";
-    }
-
-    const manual = crown.manualUserTitles.get(userId);
-    return manual === undefined || manual === "none" ? null : manual;
+    return crown.toiletUserIds.has(userId) ? "toilet" : null;
   }
 
   if (!trimmed) {
     return null;
+  }
+
+  const manual = crown.manualNameTitles.get(trimmed);
+  if (manual !== undefined && manual !== "none") {
+    return manual;
   }
 
   if (crown.names.has(trimmed)) {
@@ -177,12 +183,7 @@ export function memberHonor(
     return "elite";
   }
 
-  if (crown.toiletNames.has(trimmed)) {
-    return "toilet";
-  }
-
-  const manual = crown.manualNameTitles.get(trimmed);
-  return manual === undefined || manual === "none" ? null : manual;
+  return crown.toiletNames.has(trimmed) ? "toilet" : null;
 }
 
 /**

@@ -257,10 +257,9 @@ export interface MemberTitleAssignment {
  * Loads the owner-assigned title overrides for a league.
  *
  * A null title is not returned: null means "no manual title", while "none" is
- * an explicit N/A. Either way the stored value is only a fallback; an earned
- * crown, E4 badge, or Toilet Bowl title from the previous season always wins.
- * The display name is included so surfaces that only have a name can still
- * match the manual title.
+ * the N/A option that clears one. Either way the automatic honor still applies;
+ * a stored Crown, E4, or Toilet Bowl preset overrides it. The display name is
+ * included so surfaces that only have a name can still match the manual title.
  *
  * @param leagueId - The league whose titles to read.
  * @returns The assignments, or an empty list when the read fails.

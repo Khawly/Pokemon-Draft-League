@@ -437,9 +437,9 @@ export async function updateMemberRole(
  * Stores or clears a member's title override.
  *
  * The caller must be the league owner; the membership update policy enforces
- * that. The stored title is a fallback only: an earned crown, E4 badge, or
- * Toilet Bowl title from the previous season always wins. `"none"` is an
- * explicit "no manual title".
+ * that. A stored preset (Crown, E4, Toilet Bowl) overrides the automatic honor
+ * from the previous season. `"none"` is the N/A option: it clears the preset,
+ * so the automatic honor applies again.
  *
  * @param leagueId - The league the member belongs to.
  * @param userId - The member whose title changes.

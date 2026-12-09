@@ -86,6 +86,10 @@ work):
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public publishable key |
 | `SUPABASE_SECRET_KEY` | Server-only service role used by the heartbeat and account deletion |
 | `HEARTBEAT_SECRET` | Optional; bearer token for the HTTP heartbeat route |
+| `RESEND_API_KEY` | Optional; lets the Contact Support form email `pkdlsupport@gmail.com` |
+
+Without `RESEND_API_KEY` the support page still renders and offers a direct
+mailto link instead of server-side delivery.
 
 Keep the `DEV_*` values and `NEXT_PUBLIC_DEV_AUTO_LOGIN` out of production; the
 dev-login route already refuses to run when `NODE_ENV` is `production`.

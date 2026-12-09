@@ -298,6 +298,10 @@ export interface UserProfileRow {
   avatar_initials: string | null;
   timezone: string | null;
   name_color: string | null;
+  discord_user_id: string | null;
+  discord_username: string | null;
+  discord_dm_enabled: boolean | null;
+  discord_dm_error: string | null;
 }
 
 /**
@@ -360,7 +364,7 @@ export async function loadUserProfile(
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "display_name, pokemon_showdown_username, avatar_url, avatar_initials, timezone, name_color",
+      "display_name, pokemon_showdown_username, avatar_url, avatar_initials, timezone, name_color, discord_user_id, discord_username, discord_dm_enabled, discord_dm_error",
     )
     .eq("id", userId)
     .maybeSingle();

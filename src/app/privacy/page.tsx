@@ -73,6 +73,7 @@ const POLICY_SECTIONS: PolicySection[] = [
         paragraphs: [
           "When you sign up we ask for a display name, email address and password. Your password is stored only as a one-way hash. We use your email to sign you in and to send verification and password reset emails. We don't send marketing email.",
           "You can also add your Pokémon Showdown username, a name color and a profile image. Your Showdown username lets us match the replays you submit to your team.",
+          "Connecting Discord is optional. We store your Discord user id, username and a direct-message channel so the league bot can tell you when your draft pick clock starts. You can turn those messages off or disconnect Discord at any time in User Settings.",
         ],
       },
       {
@@ -123,6 +124,7 @@ const POLICY_SECTIONS: PolicySection[] = [
       "Supabase: authentication, database, file storage and realtime updates (supabase.com/privacy).",
       "Vercel: hosting and request logs (vercel.com/legal/privacy-policy).",
       "PayPal: donations (paypal.com/us/legalhub/privacy-full).",
+      "Discord: delivering the optional draft-turn direct messages you ask for (discord.com/privacy).",
       "Pokémon Showdown: reading the public replays you submit (pokemonshowdown.com/privacy).",
     ],
     paragraphsAfter: [
@@ -162,7 +164,7 @@ const POLICY_SECTIONS: PolicySection[] = [
       "Stop or limit a use of it, or object to one.",
     ],
     paragraphsAfter: [
-      "You can change your display name, profile image, name color, Showdown username, time zone and availability yourself in User Settings. For anything else, including deleting your account, email us from the address on your account. We may need to confirm it's you, and we'll answer within 30 days. You can also complain to your local data protection authority.",
+      "You can change your display name, profile image, name color, Showdown username, time zone, availability and Discord connection yourself in User Settings. For anything else, including deleting your account, email us from the address on your account. We may need to confirm it's you, and we'll answer within 30 days. You can also complain to your local data protection authority.",
     ],
   },
   {
@@ -170,7 +172,7 @@ const POLICY_SECTIONS: PolicySection[] = [
     heading: "How long we keep it",
     bullets: [
       "Account and league information: while your account is open.",
-      "After you close your account: we remove your display name, avatar, Showdown username, time zone and sign-in details from our live systems within 30 days, and our backups roll over on a regular schedule. League records other players rely on, like past results, standings and trades, stay under the team names used at the time; your personal profile details are anonymized.",
+      "After you close your account: we remove your display name, avatar, Showdown username, time zone, Discord link and sign-in details from our live systems within 30 days, and our backups roll over on a regular schedule. League records other players rely on, like past results, standings and trades, stay under the team names used at the time; your personal profile details are anonymized.",
       "Logs: only as long as we need them for security and fixing problems.",
       "Donation records: as long as tax and accounting rules require. PayPal keeps its own records under its privacy policy.",
     ],

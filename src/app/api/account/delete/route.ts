@@ -118,6 +118,11 @@ export async function POST(request: Request) {
         pokemon_showdown_username: null,
         timezone: "UTC",
         name_color: null,
+        discord_user_id: null,
+        discord_username: null,
+        discord_dm_enabled: false,
+        discord_dm_channel_id: null,
+        discord_dm_error: null,
         updated_at: new Date().toISOString(),
       })
       .eq("id", userId);

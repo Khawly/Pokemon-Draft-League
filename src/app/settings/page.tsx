@@ -5,7 +5,7 @@
  * Showdown username, avatar initials), pick a Pokemon or trainer sprite avatar,
  * choose the color their name is shown in, pick the time zone league dates and
  * times are shown in, declare the weekly window they are available for a match,
- * sign out, and delete their account.
+ * connect Discord for draft-turn DMs, sign out, and delete their account.
  */
 "use client";
 
@@ -19,6 +19,17 @@ import {
   updateUserProfile,
 } from "@/lib/supabase/auth";
 import { deleteAccount } from "@/lib/supabase/account";
+import {
+  connectionFromProfile,
+  type DiscordConnection,
+} from "@/lib/supabase/discord";
+import {
+  clearDiscordConnection,
+  completeDiscordConnection,
+  setDiscordDmEnabled,
+  startDiscordLink,
+  unlinkDiscordIdentity,
+} from "@/lib/supabase/discord-link";
 import { useConfirm } from "@/components/confirm-dialog";
 import {
   browserTimeZone,
@@ -124,6 +135,18 @@ export default function SettingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  /** The member's linked Discord account and draft-DM preference. */
+  const [discord, setDiscord] = useState<DiscordConnection>(() =>
+    connectionFromProfile(null),
+  );
+  /** Which Discord action is in flight, so the card cannot double-submit. */
+  const [discordBusy, setDiscordBusy] = useState<
+    "idle" | "connecting" | "saving"
+  >("idle");
+  const [discordNotice, setDiscordNotice] = useState<string | null>(null);
+  const [discordError, setDiscordError] = useState<string | null>(null);
+  /** Guards the one-time handling of the OAuth return query string. */
+  const discordReturnHandledRef = useRef(false);
   const originalProfileRef = useRef({
     displayName: "Trainer",
     showdownUsername: "",
@@ -189,6 +212,8 @@ export default function SettingsPage() {
           loadOwnAvailabilityWeek(currentUser.id),
         ]);
 
+        setDiscord(connectionFromProfile(data));
+
         const nextDisplayName =
           data?.display_name ||
           (currentUser.user_metadata?.display_name as string | undefined) ||
@@ -245,6 +270,87 @@ export default function SettingsPage() {
 
     loadProfile();
   }, [router]);
+
+  /*
+   * Finishes the Discord link after Supabase redirects back here. The OAuth
+   * code exchange can complete just after the page mounts, so the server call
+   * is retried briefly while the identity is still missing. The guard is a ref
+   * rather than state because Strict Mode runs the effect twice and the second
+   * run must not restart the completion.
+   */
+  useEffect(() => {
+    if (isLoading || discordReturnHandledRef.current) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const linked = params.get("discord") === "linked";
+    const oauthError = params.get("error_description") ?? params.get("error");
+
+    if (!linked && !oauthError) {
+      return;
+    }
+
+    discordReturnHandledRef.current = true;
+
+    async function finishDiscordLink() {
+      try {
+        if (oauthError) {
+          setDiscordError(
+            oauthError === "access_denied"
+              ? "Discord connection was cancelled."
+              : oauthError,
+          );
+          return;
+        }
+
+        setDiscordBusy("connecting");
+
+        for (let attempt = 0; attempt < 8; attempt += 1) {
+          try {
+            const connection = await completeDiscordConnection();
+
+            setDiscord(connection);
+            setDiscordNotice(
+              connection.username
+                ? `Connected as @${connection.username}.`
+                : "Discord connected.",
+            );
+            if (connection.dmError) {
+              setDiscordError(connection.dmError);
+            }
+            setDiscordBusy("idle");
+            return;
+          } catch (caughtError) {
+            const message =
+              caughtError instanceof Error
+                ? caughtError.message
+                : "Discord could not be connected.";
+
+            // The identity is attached a moment after the redirect; retry that
+            // case, but stop on a configuration or permission error.
+            if (!/not linked/i.test(message) || attempt === 7) {
+              setDiscordError(message);
+              setDiscordBusy("idle");
+              return;
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, 750));
+          }
+        }
+
+        setDiscordBusy("idle");
+      } finally {
+        /*
+         * Remove the OAuth code only after the exchange had time to finish.
+         * Stripping it before Supabase reads it would make the link fail.
+         */
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+    }
+
+    void finishDiscordLink();
+  }, [isLoading]);
 
   useEffect(() => {
     if (!hasChanges) {
@@ -592,6 +698,179 @@ export default function SettingsPage() {
           : "Your account could not be deleted.",
       );
       setIsDeletingAccount(false);
+    }
+  }
+
+  /**
+   * Starts the Discord OAuth link, or re-stores a still-linked identity after a
+   * previous disconnect failed to unlink it.
+   */
+  async function handleConnectDiscord() {
+    if (discordBusy !== "idle") {
+      return;
+    }
+
+    setDiscordError(null);
+    setDiscordNotice(null);
+
+    await confirmLeaveWithoutSaving(async () => {
+      setDiscordBusy("connecting");
+
+      try {
+        await startDiscordLink();
+
+        // Only reached when the browser did not navigate to Discord.
+        setDiscordBusy("idle");
+      } catch (caughtError) {
+        const message =
+          caughtError instanceof Error
+            ? caughtError.message
+            : "Discord could not be connected.";
+
+        /*
+         * A disconnect clears the DM preference even if unlinking the auth
+         * identity failed. Re-running the server check restores the card
+         * instead of telling the member their own Discord is already linked.
+         */
+        if (/already linked|identity.*linked/i.test(message)) {
+          try {
+            const connection = await completeDiscordConnection();
+            setDiscord(connection);
+            setDiscordNotice(
+              connection.username
+                ? `Connected as @${connection.username}.`
+                : "Discord connected.",
+            );
+            if (connection.dmError) {
+              setDiscordError(connection.dmError);
+            }
+          } catch (retryError) {
+            setDiscordError(
+              retryError instanceof Error
+                ? retryError.message
+                : "Discord could not be connected.",
+            );
+          }
+        } else {
+          setDiscordError(message);
+        }
+
+        setDiscordBusy("idle");
+      }
+    });
+  }
+
+  /**
+   * Re-runs the server-side bot check for an already-linked account, used after
+   * the member joins the league Discord server.
+   */
+  async function handleRetryDiscordConnection() {
+    if (discordBusy !== "idle") {
+      return;
+    }
+
+    setDiscordBusy("connecting");
+    setDiscordError(null);
+    setDiscordNotice(null);
+
+    try {
+      const connection = await completeDiscordConnection();
+      setDiscord(connection);
+      setDiscordNotice(
+        connection.username
+          ? `Connected as @${connection.username}.`
+          : "Discord connected.",
+      );
+      if (connection.dmError) {
+        setDiscordError(connection.dmError);
+      }
+    } catch (caughtError) {
+      setDiscordError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Discord could not be checked.",
+      );
+    } finally {
+      setDiscordBusy("idle");
+    }
+  }
+
+  /**
+   * Saves the draft-DM preference immediately rather than through the form's
+   * Save changes button, so a member can turn DMs off without editing anything
+   * else.
+   *
+   * @param enabled - Whether the member wants draft DMs.
+   */
+  async function handleDiscordDmToggle(enabled: boolean) {
+    if (discordBusy === "saving") {
+      return;
+    }
+
+    setDiscordBusy("saving");
+    setDiscordError(null);
+    setDiscordNotice(null);
+
+    try {
+      setDiscord(await setDiscordDmEnabled(enabled));
+      setDiscordNotice(
+        enabled ? "Draft DMs are on." : "Draft DMs are off.",
+      );
+    } catch (caughtError) {
+      setDiscordError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Your Discord preference could not be saved.",
+      );
+    } finally {
+      setDiscordBusy("idle");
+    }
+  }
+
+  /** Stops draft DMs and clears the stored Discord link. */
+  async function handleDisconnectDiscord() {
+    if (discordBusy === "saving") {
+      return;
+    }
+
+    const confirmed = await confirm({
+      title: "Disconnect Discord?",
+      detail:
+        "You will stop getting a Discord DM when it is your turn to draft. You can connect again at any time.",
+      confirmLabel: "Disconnect",
+      tone: "danger",
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    setDiscordBusy("saving");
+    setDiscordError(null);
+    setDiscordNotice(null);
+
+    try {
+      // Clear the preference first: if unlinking the auth identity fails, the
+      // outbox must still stop sending to this account.
+      await clearDiscordConnection();
+
+      try {
+        await unlinkDiscordIdentity();
+      } catch {
+        // The DM preference is already off; the identity can be reused by a
+        // later connect, and a retry is not worth blocking the disconnect.
+      }
+
+      setDiscord(connectionFromProfile(null));
+      setDiscordNotice("Discord disconnected. You will not get draft DMs.");
+    } catch (caughtError) {
+      setDiscordError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Discord could not be disconnected.",
+      );
+    } finally {
+      setDiscordBusy("idle");
     }
   }
 
@@ -1054,6 +1333,118 @@ export default function SettingsPage() {
               {!availabilityWeeksEqual(savedAvailability, availability) && (
                 <p className="mt-2 text-xs text-amber-300">
                   Availability has unsaved changes.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+                    Discord Notifications
+                  </h2>
+                  <SettingInfo label="Discord notifications">
+                    The league bot sends you a direct message when your draft
+                    pick clock starts. The bot must share a Discord server with
+                    you; joining the league server is usually enough.
+                  </SettingInfo>
+                </div>
+                {discord.connected && (
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-300">
+                    Connected
+                  </span>
+                )}
+              </div>
+
+              {discord.connected ? (
+                <div className="mt-3 space-y-3">
+                  <p className="text-sm text-slate-300">
+                    {discord.username
+                      ? `Connected as @${discord.username}.`
+                      : "Discord is connected."}
+                  </p>
+
+                  <label className="flex items-center gap-2 text-sm text-slate-200">
+                    <input
+                      type="checkbox"
+                      checked={discord.dmEnabled}
+                      disabled={discordBusy !== "idle"}
+                      onChange={(event) =>
+                        void handleDiscordDmToggle(event.target.checked)
+                      }
+                      className="size-4 accent-amber-500"
+                    />
+                    DM me when it is my turn to draft
+                  </label>
+
+                  <div className="flex flex-wrap gap-2">
+                    {discord.dmError && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRetryDiscordConnection()}
+                        disabled={discordBusy !== "idle"}
+                        className="rounded-xl border border-amber-700 bg-amber-950/40 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {discordBusy === "connecting"
+                          ? "Checking..."
+                          : "Retry connection"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleDisconnectDiscord()}
+                      disabled={discordBusy !== "idle"}
+                      className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {discordBusy === "saving"
+                        ? "Disconnecting..."
+                        : "Disconnect"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  <p className="text-sm text-slate-400">
+                    Connect your Discord account to get a direct message when
+                    your pick clock starts.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void handleConnectDiscord()}
+                    disabled={discordBusy !== "idle"}
+                    className="rounded-xl bg-[#5865F2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4752C4] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {discordBusy === "connecting"
+                      ? "Connecting..."
+                      : "Connect Discord"}
+                  </button>
+                </div>
+              )}
+
+              {discord.dmError && (
+                <p
+                  role="status"
+                  className="mt-3 rounded-lg border border-amber-800 bg-amber-950/50 px-3 py-2 text-xs text-amber-200"
+                >
+                  {discord.dmError}
+                </p>
+              )}
+
+              {discordError && (
+                <p
+                  role="alert"
+                  className="mt-2 rounded-lg border border-red-800 bg-red-950/60 px-3 py-2 text-xs text-red-200"
+                >
+                  {discordError}
+                </p>
+              )}
+
+              {discordNotice && (
+                <p
+                  role="status"
+                  className="mt-2 rounded-lg border border-emerald-800 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-200"
+                >
+                  {discordNotice}
                 </p>
               )}
             </div>

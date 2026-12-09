@@ -155,23 +155,6 @@ export function SetupTab({
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           />
         </Field>
-        <Field label="Playoff Match Format">
-          <select
-            value={form.playoffMatchFormat}
-            onChange={(event) =>
-              onFormChange({
-                ...form,
-                playoffMatchFormat: event.target.value as
-                  | "single"
-                  | "best_of_3",
-              })
-            }
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
-          >
-            <option value="single">Single Game</option>
-            <option value="best_of_3">Best of 3</option>
-          </select>
-        </Field>
         <Field label="Playoff Format">
           <select
             value={form.playoffFormat}
@@ -187,6 +170,23 @@ export function SetupTab({
           >
             <option value="single_elimination">Single Elimination</option>
             <option value="double_elimination">Double Elimination</option>
+          </select>
+        </Field>
+        <Field label="Playoff Match Format">
+          <select
+            value={form.playoffMatchFormat}
+            onChange={(event) =>
+              onFormChange({
+                ...form,
+                playoffMatchFormat: event.target.value as
+                  | "single"
+                  | "best_of_3",
+              })
+            }
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+          >
+            <option value="single">Single Game</option>
+            <option value="best_of_3">Best of 3</option>
           </select>
         </Field>
         <Field label="First-Round Byes (Calculated)">
@@ -208,7 +208,7 @@ export function SetupTab({
               Every team that misses the playoff field plays its own
               single-elimination consolation bracket, seeded by the regular
               season standings. It appears on the Playoffs tab and advances with
-              the same button. Its winner does not get the champion crown.
+              the same button. Its winner gets the Toilet Bowl Title.
             </SettingInfo>
           </span>
           <input

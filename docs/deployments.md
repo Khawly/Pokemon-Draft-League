@@ -29,9 +29,10 @@ Preview deployments always build, so pull requests still get previews.
 
 ### Shipping during a draft anyway
 
-Add `[deploy-anyway]` to the commit message. The guard sees it and builds. Use
-this only for a fix that cannot wait, and expect open draft tabs to need a
-refresh.
+Start the commit subject with `[deploy-anyway]`. The guard sees it and builds.
+Use this only for a fix that cannot wait, and expect open draft tabs to need a
+refresh. The marker is matched on the subject line only, so documenting it in a
+commit body does not trigger it.
 
 ### Deploying a commit the guard skipped
 

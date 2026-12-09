@@ -8,14 +8,15 @@
  * `draft_active`.
  *
  * Previews always build. If the check cannot run, the build proceeds rather
- * than blocking a deploy on a transient Supabase or configuration problem. Add
- * `[deploy-anyway]` to a commit message to override the hold.
+ * than blocking a deploy on a transient Supabase or configuration problem. Start
+ * the commit subject with `[deploy-anyway]` to override the hold.
  */
 const supabaseUrl =
   process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey =
   process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
-const commitMessage = process.env.VERCEL_GIT_COMMIT_MESSAGE ?? "";
+const commitSubject =
+  (process.env.VERCEL_GIT_COMMIT_MESSAGE ?? "").split("\n")[0] ?? "";
 
 async function main() {
   if (process.env.VERCEL_ENV !== "production") {
@@ -24,8 +25,8 @@ async function main() {
     return;
   }
 
-  if (/\[deploy-anyway\]/i.test(commitMessage)) {
-    console.log("[deploy-anyway] in the commit message; building.");
+  if (/\[deploy-anyway\]/i.test(commitSubject)) {
+    console.log("[deploy-anyway] in the commit subject; building.");
     process.exitCode = 1;
     return;
   }

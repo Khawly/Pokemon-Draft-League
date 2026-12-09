@@ -18,6 +18,7 @@
  */
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -152,14 +153,15 @@ export function CrownProvider({
  *
  * Mounted once in the root layout, so every page under it gets the honors without
  * knowing anything about seasons or brackets. It re-reads when the member switches
- * league, which is what stops the previous league's champion and badges appearing
- * on the new one's pages.
+ * league or the route changes, which is what stops the previous league's champion
+ * and badges appearing on the new one's pages.
  *
  * A failed read is not fatal: the badges are decoration, and the page they sit on is not.
  *
  * @returns The children, with the honors published.
  */
 export function CrownScope({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [leagueId, setLeagueId] = useState<string | null>(null);
   const [loadVersion, setLoadVersion] = useState(0);
   const [loaded, setLoaded] = useState<{
@@ -174,7 +176,31 @@ export function CrownScope({ children }: { children: ReactNode }) {
   } | null>(null);
 
   useEffect(() => {
-    const read = () => {
+    const read = (event?: Event) => {
+      /*
+       * A client navigation can land on another league without the switcher: an
+       * accepted invite or a shared dashboard link goes straight to
+       * `/dashboard?leagueId=...`. Re-reading on every route change keeps the
+       * honors tied to the league on screen. The create-league page has no
+       * league, so nothing is published there.
+       */
+      if (pathname.startsWith("/create-league")) {
+        setLeagueId(null);
+        return;
+      }
+
+      /*
+       * The switcher announces the league it is about to open before the router
+       * changes the URL. Reading the URL first would see the league being left,
+       * so its honors would follow the member onto the new league's pages. The
+       * event detail is the target, and wins when it is present.
+       */
+      const announced =
+        event instanceof CustomEvent &&
+        typeof event.detail?.leagueId === "string"
+          ? event.detail.leagueId
+          : null;
+
       /*
        * A league opened from a shared link leads the stored choice, so the honors
        * match the page being viewed. Falling back to the remembered league keeps
@@ -183,19 +209,23 @@ export function CrownScope({ children }: { children: ReactNode }) {
       const fromUrl = new URLSearchParams(window.location.search).get(
         "leagueId",
       );
-      setLeagueId(fromUrl || getSelectedLeague());
+      setLeagueId(announced || fromUrl || getSelectedLeague());
     };
 
     read();
     window.addEventListener(SELECTED_LEAGUE_CHANGED_EVENT, read);
     // Another tab switching league fires `storage`; this tab fires the event above.
     window.addEventListener("storage", read);
+    // Back and forward restore an older URL; re-read it rather than keeping the
+    // honors of the page the member navigated away from.
+    window.addEventListener("popstate", read);
 
     return () => {
       window.removeEventListener(SELECTED_LEAGUE_CHANGED_EVENT, read);
       window.removeEventListener("storage", read);
+      window.removeEventListener("popstate", read);
     };
-  }, []);
+  }, [pathname]);
 
   /*
    * Members Settings applies a title immediately. Re-reading on its event keeps

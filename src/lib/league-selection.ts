@@ -38,6 +38,10 @@ export function getSelectedLeague(): string | null {
 /**
  * Stores the selected league and tells the app it changed.
  *
+ * The new id travels in the event detail because a switch is announced before
+ * the router updates the URL. Listeners that read the query string otherwise
+ * keep the league being left.
+ *
  * @param leagueId - The league to remember.
  */
 export function setSelectedLeague(leagueId: string): void {
@@ -51,7 +55,11 @@ export function setSelectedLeague(leagueId: string): void {
     // Storage can be unavailable; the switch still works for this page.
   }
 
-  window.dispatchEvent(new Event(SELECTED_LEAGUE_CHANGED_EVENT));
+  window.dispatchEvent(
+    new CustomEvent(SELECTED_LEAGUE_CHANGED_EVENT, {
+      detail: { leagueId },
+    }),
+  );
 }
 
 /**

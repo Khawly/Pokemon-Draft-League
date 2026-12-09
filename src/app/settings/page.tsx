@@ -813,9 +813,7 @@ export default function SettingsPage() {
 
     try {
       setDiscord(await setDiscordDmEnabled(enabled));
-      setDiscordNotice(
-        enabled ? "Draft DMs are on." : "Draft DMs are off.",
-      );
+      setDiscordNotice(enabled ? "Draft DMs are on." : "Draft DMs are off.");
     } catch (caughtError) {
       setDiscordError(
         caughtError instanceof Error
@@ -966,8 +964,7 @@ export default function SettingsPage() {
                     Avatar Sprite
                   </label>
                   <SettingInfo label="Avatar Sprite">
-                    Choose a bundled Pokémon or trainer sprite to use as your
-                    avatar instead of an uploaded picture.
+                    Choose a Trainer or Pokemon sprite to use as your avatar.
                   </SettingInfo>
                 </span>
                 <div className="flex gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">

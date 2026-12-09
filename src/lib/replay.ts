@@ -17,6 +17,9 @@ const ALLOWED_REPLAY_HOSTS = new Set(["replay.pokemonshowdown.com"]);
 /** Default side size when a log declares neither `teamsize` nor a team preview. */
 const FALLBACK_TEAM_SIZE = 6;
 
+/** Largest replay log accepted, so a hostile or broken response cannot exhaust memory. */
+const MAX_REPLAY_BYTES = 2 * 1024 * 1024;
+
 /** How the game ended, as far as the log reveals. */
 type ReplayOutcome =
   /** A normal finish: one side knocked the other out. */
@@ -230,12 +233,22 @@ export async function fetchReplaySummary(
   const response = await fetchImpl(parsed.toString(), {
     signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
+    // The host allowlist is the SSRF guard; a redirect would step outside it.
+    redirect: "manual",
   });
   if (!response.ok) {
     throw new Error("That replay could not be found on Pokemon Showdown.");
   }
 
+  const declaredLength = Number(response.headers.get("content-length") ?? 0);
+  if (declaredLength > MAX_REPLAY_BYTES) {
+    throw new Error("That replay is too large to read.");
+  }
+
   const log = await response.text();
+  if (log.length > MAX_REPLAY_BYTES) {
+    throw new Error("That replay is too large to read.");
+  }
   const summary = parseReplayLog(log);
   // Showdown answers unknown replays with a 404 page rendered as HTML.
   if (Object.keys(summary.players).length === 0) {

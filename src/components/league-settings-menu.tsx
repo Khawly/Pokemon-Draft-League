@@ -7,8 +7,8 @@
  * resolving the newest one for itself.
  *
  * User settings are not here: the member's avatar beside the gear is the route
- * to them. The privacy policy sits at the bottom of the same menu so members can
- * reach it from anywhere in the app.
+ * to them. The privacy policy and support form sit at the bottom of the same
+ * menu so members can reach them from anywhere in the app.
  */
 "use client";
 
@@ -86,6 +86,7 @@ export function LeagueSettingsMenu({
         ]
       : []),
     { label: "Privacy Policy", href: "/privacy" },
+    { label: "Contact Support", href: "/support" },
   ];
 
   return (

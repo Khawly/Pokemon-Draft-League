@@ -13,8 +13,9 @@
  *
  * When a caller passes the member's Pokemon Showdown handle, it follows the name in
  * parentheses, muted, so matchup cards name both the trainer and the account they play.
- * The champion crown and the previous season's E4 badge also sit to the left of the name,
- * supplied by the crown context rather than by each caller.
+ * The champion crown, the previous season's E4 badge, and an owner-assigned Toilet Bowl
+ * badge also sit to the left of the name, supplied by the crown context rather than by
+ * each caller.
  */
 "use client";
 
@@ -82,7 +83,8 @@ export function MemberName({
    * member's choice silently does nothing on that page.
    */
   const classes = mergeNameColorClasses(className, color);
-  const hasHonor = honor === "champion" || honor === "elite";
+  const hasHonor =
+    honor === "champion" || honor === "elite" || honor === "toilet";
 
   return (
     <span className={classes}>
@@ -110,6 +112,16 @@ export function MemberName({
             className="relative -top-[0.1em] mr-1 rounded bg-amber-500/15 px-1 py-0.5 text-[0.7em] font-bold uppercase tracking-wide text-amber-300"
           >
             E4
+          </span>
+        )}
+        {honor === "toilet" && (
+          <span
+            role="img"
+            aria-label="Toilet Bowl"
+            title="Toilet Bowl"
+            className="relative -top-[0.1em] mr-1"
+          >
+            🚽
           </span>
         )}
         {resolved}

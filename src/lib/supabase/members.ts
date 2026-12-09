@@ -5,6 +5,7 @@
  * defaults, the edit history, and the caller's role, and owns the role and
  * membership writes the page performs.
  */
+import type { MemberTitle } from "@/lib/member-titles";
 import { getSelectedSeason } from "@/lib/season-selection";
 import { supabase } from "@/lib/supabase/client";
 import { loadSeason } from "@/lib/supabase/seasons";
@@ -19,6 +20,8 @@ export interface MemberRow {
   avatar_initials: string | null;
   name_color: string | null;
   total_token_salary: number | null;
+  /** Owner-assigned title override; null inherits the automatic honor. */
+  title: MemberTitle | null;
 }
 
 /** One recorded salary change, enriched with both members' names. */
@@ -66,6 +69,7 @@ function toMemberRow(
     user_id: string;
     role: string | null;
     joined_at: string | null;
+    title: string | null;
     profiles: unknown;
   },
   salaryByOwner: Map<string, number | null>,
@@ -95,6 +99,13 @@ function toMemberRow(
         : allowPerTeamSalary
           ? defaultSalary
           : null,
+    title:
+      member.title === "champion" ||
+      member.title === "elite" ||
+      member.title === "toilet" ||
+      member.title === "none"
+        ? member.title
+        : null,
   };
 }
 
@@ -307,7 +318,7 @@ export async function loadMembersPageData(
   const { data: memberships, error: membershipsError } = await supabase
     .from("league_members")
     .select(
-      "user_id, role, joined_at, is_active, profiles: user_id (display_name, avatar_url, avatar_initials, name_color)",
+      "user_id, role, joined_at, is_active, title, profiles: user_id (display_name, avatar_url, avatar_initials, name_color)",
     )
     .eq("league_id", league.id)
     .eq("is_active", true)
@@ -355,7 +366,7 @@ export async function loadMembersRoster(
 
   const { data: freshMembers } = await supabase
     .from("league_members")
-    .select("user_id, role, joined_at")
+    .select("user_id, role, joined_at, title")
     .eq("league_id", leagueId)
     .eq("is_active", true);
 
@@ -385,6 +396,13 @@ export async function loadMembersRoster(
       avatar_initials: profile?.avatar_initials ?? null,
       name_color: profile?.name_color ?? null,
       total_token_salary: null,
+      title:
+        member.title === "champion" ||
+        member.title === "elite" ||
+        member.title === "toilet" ||
+        member.title === "none"
+          ? member.title
+          : null,
     };
   });
 
@@ -407,6 +425,33 @@ export async function updateMemberRole(
   const { error } = await supabase
     .from("league_members")
     .update({ role })
+    .eq("league_id", leagueId)
+    .eq("user_id", userId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+/**
+ * Stores or clears a member's title override.
+ *
+ * The caller must be the league owner; the membership update policy enforces
+ * that. `"none"` is an explicit N/A that suppresses an inherited crown or E4.
+ *
+ * @param leagueId - The league the member belongs to.
+ * @param userId - The member whose title changes.
+ * @param title - The title to store.
+ * @throws When the write is rejected.
+ */
+export async function updateMemberTitle(
+  leagueId: string,
+  userId: string,
+  title: MemberTitle,
+): Promise<void> {
+  const { error } = await supabase
+    .from("league_members")
+    .update({ title })
     .eq("league_id", leagueId)
     .eq("user_id", userId);
 

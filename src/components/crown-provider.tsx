@@ -17,8 +17,20 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { crownKeys, memberHonor, NO_CROWN, type CrownKeys, type MemberHonor } from "@/lib/champion-crown";
-import { loadCrownedMemberNames, loadEliteFinishers } from "@/lib/supabase/honors";
+import {
+  crownKeys,
+  memberHonor,
+  NO_CROWN,
+  type CrownKeys,
+  type MemberHonor,
+  type MemberTitleAssignment,
+} from "@/lib/champion-crown";
+import { MEMBER_TITLES_CHANGED_EVENT } from "@/lib/member-titles";
+import {
+  loadCrownedMemberNames,
+  loadEliteFinishers,
+  loadMemberTitles,
+} from "@/lib/supabase/honors";
 import { getSelectedLeague, SELECTED_LEAGUE_CHANGED_EVENT } from "@/lib/league-selection";
 
 /**
@@ -36,6 +48,8 @@ export interface CrownProviderProps {
   eliteUserIds?: string[];
   /** Their display names, for surfaces that only know the name. */
   eliteNames?: string[];
+  /** Owner-assigned title overrides for the league on screen. */
+  titleAssignments?: readonly MemberTitleAssignment[];
   children: ReactNode;
 }
 
@@ -50,6 +64,7 @@ export function CrownProvider({
   crownedNames = [],
   eliteUserIds = [],
   eliteNames = [],
+  titleAssignments = [],
   children,
 }: CrownProviderProps) {
   /*
@@ -60,6 +75,12 @@ export function CrownProvider({
   const namesKey = crownedNames.join("|");
   const eliteIdsKey = eliteUserIds.join("|");
   const eliteNamesKey = eliteNames.join("|");
+  const titlesKey = titleAssignments
+    .map(
+      (assignment) =>
+        `${assignment.userId ?? ""}:${assignment.name ?? ""}:${assignment.title}`,
+    )
+    .join("|");
 
   /*
    * Merged with whatever is already published rather than replacing it. A page that loads
@@ -75,6 +96,7 @@ export function CrownProvider({
         crownedNames,
         eliteUserIds,
         eliteNames,
+        titleAssignments,
       );
 
       return {
@@ -82,10 +104,18 @@ export function CrownProvider({
         names: new Set([...outer.names, ...local.names]),
         eliteUserIds: new Set([...outer.eliteUserIds, ...local.eliteUserIds]),
         eliteNames: new Set([...outer.eliteNames, ...local.eliteNames]),
+        manualUserTitles: new Map([
+          ...outer.manualUserTitles,
+          ...local.manualUserTitles,
+        ]),
+        manualNameTitles: new Map([
+          ...outer.manualNameTitles,
+          ...local.manualNameTitles,
+        ]),
       };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the joined values
-    [idsKey, namesKey, eliteIdsKey, eliteNamesKey, outer],
+    [idsKey, namesKey, eliteIdsKey, eliteNamesKey, titlesKey, outer],
   );
 
   return <CrownContext.Provider value={value}>{children}</CrownContext.Provider>;
@@ -106,12 +136,14 @@ export function CrownProvider({
  */
 export function CrownScope({ children }: { children: ReactNode }) {
   const [leagueId, setLeagueId] = useState<string | null>(null);
+  const [loadVersion, setLoadVersion] = useState(0);
   const [loaded, setLoaded] = useState<{
     leagueId: string;
     crownedUserIds: string[];
     crownedNames: string[];
     eliteUserIds: string[];
     eliteNames: string[];
+    titleAssignments: MemberTitleAssignment[];
   } | null>(null);
 
   useEffect(() => {
@@ -138,6 +170,18 @@ export function CrownScope({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  /*
+   * Members Settings applies a title immediately. Re-reading on its event keeps
+   * every name in the current tab in step without a full page reload.
+   */
+  useEffect(() => {
+    const refresh = () => setLoadVersion((version) => version + 1);
+    window.addEventListener(MEMBER_TITLES_CHANGED_EVENT, refresh);
+    return () => {
+      window.removeEventListener(MEMBER_TITLES_CHANGED_EVENT, refresh);
+    };
+  }, []);
+
   useEffect(() => {
     if (!leagueId) {
       return;
@@ -146,10 +190,12 @@ export function CrownScope({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     void (async () => {
-      const [championResult, eliteResult] = await Promise.allSettled([
-        loadCrownedMemberNames(leagueId),
-        loadEliteFinishers(leagueId),
-      ]);
+      const [championResult, eliteResult, titleResult] =
+        await Promise.allSettled([
+          loadCrownedMemberNames(leagueId),
+          loadEliteFinishers(leagueId),
+          loadMemberTitles(leagueId),
+        ]);
 
       if (cancelled) {
         return;
@@ -161,6 +207,9 @@ export function CrownScope({ children }: { children: ReactNode }) {
       const elite =
         eliteResult.status === "fulfilled" ? eliteResult.value : [];
 
+      const titles =
+        titleResult.status === "fulfilled" ? titleResult.value : [];
+
       setLoaded({
         leagueId,
         crownedUserIds: championRows.map((row) => row.user_id),
@@ -171,13 +220,18 @@ export function CrownScope({ children }: { children: ReactNode }) {
         eliteNames: elite
           .map((member) => member.displayName ?? "")
           .filter((name) => name.length > 0),
+        titleAssignments: titles.map((assignment) => ({
+          userId: assignment.userId,
+          name: assignment.displayName,
+          title: assignment.title,
+        })),
       });
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [leagueId]);
+  }, [leagueId, loadVersion]);
 
   /*
    * Derived rather than stored, and only trusted while it belongs to the league on screen.
@@ -193,6 +247,7 @@ export function CrownScope({ children }: { children: ReactNode }) {
           crownedNames: [] as string[],
           eliteUserIds: [] as string[],
           eliteNames: [] as string[],
+          titleAssignments: [] as MemberTitleAssignment[],
         };
 
   return (
@@ -201,6 +256,7 @@ export function CrownScope({ children }: { children: ReactNode }) {
       crownedNames={crown.crownedNames}
       eliteUserIds={crown.eliteUserIds}
       eliteNames={crown.eliteNames}
+      titleAssignments={crown.titleAssignments}
     >
       {children}
     </CrownProvider>

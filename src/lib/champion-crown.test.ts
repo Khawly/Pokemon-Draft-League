@@ -83,4 +83,49 @@ describe("memberHonor", () => {
     // A namesake must not inherit the E4 badge either.
     expect(memberHonor(honors, "other-id", "Elite One")).toBeNull();
   });
+
+  it("lets an owner-assigned title override the inherited honor", () => {
+    const titled = crownKeys(
+      ["champion-id"],
+      ["Champion"],
+      ["elite-id"],
+      ["Elite One"],
+      [
+        { userId: "champion-id", name: "Champion", title: "toilet" },
+        { userId: "elite-id", name: "Elite One", title: "champion" },
+      ],
+    );
+
+    expect(memberHonor(titled, "champion-id", "Champion")).toBe("toilet");
+    expect(memberHonor(titled, "elite-id", "Elite One")).toBe("champion");
+  });
+
+  it("treats none as an explicit N/A override", () => {
+    const cleared = crownKeys(
+      ["champion-id"],
+      ["Champion"],
+      ["elite-id"],
+      ["Elite One"],
+      [{ userId: "champion-id", name: "Champion", title: "none" }],
+    );
+
+    expect(memberHonor(cleared, "champion-id", "Champion")).toBeNull();
+    // The override is also keyed by display name, so name-only surfaces agree.
+    expect(memberHonor(cleared, null, "Champion")).toBeNull();
+  });
+
+  it("matches a manual title by name only when there is no id", () => {
+    const titled = crownKeys(
+      [],
+      [],
+      [],
+      [],
+      [{ userId: "winner-id", name: "Winner", title: "champion" }],
+    );
+
+    expect(memberHonor(titled, "winner-id", "Someone Else")).toBe("champion");
+    expect(memberHonor(titled, null, "  winner ")).toBe("champion");
+    // The id is exact: a namesake with another id must not inherit it.
+    expect(memberHonor(titled, "other-id", "Winner")).toBeNull();
+  });
 });

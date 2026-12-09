@@ -16,10 +16,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { formatDateTimeInZone } from "@/lib/datetime";
 import { useUserTimeZone } from "@/lib/user-timezone";
 import { useConfirm } from "@/components/confirm-dialog";
+import { useMemberHonor } from "@/components/crown-provider";
 import { MemberName } from "@/components/member-name";
 import { MemberAvatar } from "@/components/member-avatar";
+import { MemberTitleBadge } from "@/components/member-title-badge";
 import { useShellLeague } from "@/components/league-shell-context";
 import { PageShell, PageShellError, PageShellLoading } from "@/components/page-shell";
+import {
+  MEMBER_TITLE_OPTIONS,
+  MEMBER_TITLES_CHANGED_EVENT,
+  type MemberTitle,
+} from "@/lib/member-titles";
 import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
 import { leaveLeague, transferLeagueOwnership } from "@/lib/supabase/leagues";
 import {
@@ -28,6 +35,7 @@ import {
   loadSalaryEditHistory,
   removeMember,
   updateMemberRole,
+  updateMemberTitle,
   type MemberRow,
   type SalaryEditRow,
 } from "@/lib/supabase/members";
@@ -45,6 +53,55 @@ export default function MembersSettingsPage() {
     <Suspense fallback={<PageShellLoading label="Loading members settings" />}>
       <MembersSettingsPageContent />
     </Suspense>
+  );
+}
+
+/**
+ * One member's Title cell.
+ *
+ * The select is owner-only. It shows the stored override when one exists;
+ * otherwise it shows the automatic previous-season honor, or N/A.
+ *
+ * @param props.member - The member whose title is shown.
+ * @param props.canEdit - Whether the viewer owns the league.
+ * @param props.isBusy - Disables the select while a write is in flight.
+ * @param props.onChange - Stores the selected title.
+ * @returns The select, or the read-only badge.
+ */
+function MemberTitleCell({
+  member,
+  canEdit,
+  isBusy,
+  onChange,
+}: {
+  member: MemberRow;
+  canEdit: boolean;
+  isBusy: boolean;
+  onChange: (userId: string, title: MemberTitle) => void;
+}) {
+  const honor = useMemberHonor(member.user_id, member.display_name);
+  const current: MemberTitle = member.title ?? honor ?? "none";
+
+  if (!canEdit) {
+    return <MemberTitleBadge honor={current === "none" ? null : current} />;
+  }
+
+  return (
+    <select
+      value={current}
+      disabled={isBusy}
+      onChange={(event) =>
+        onChange(member.user_id, event.target.value as MemberTitle)
+      }
+      aria-label={`Title for ${member.display_name ?? "member"}`}
+      className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {MEMBER_TITLE_OPTIONS.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
   );
 }
 
@@ -82,6 +139,10 @@ function MembersSettingsPageContent() {
   const [savedSalaries, setSavedSalaries] = useState<
     Record<string, number | null>
   >({});
+  /** The title each member had when the page last loaded or saved. */
+  const [savedTitles, setSavedTitles] = useState<
+    Record<string, MemberTitle | null>
+  >({});
   const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
   const [ownerUserId, setOwnerUserId] = useState<string | null>(null);
   const [allowPerTeamSalary, setAllowPerTeamSalary] = useState(false);
@@ -93,12 +154,18 @@ function MembersSettingsPageContent() {
     name: string | null;
   } | null>(null);
   const [hasMemberSalaryChanges, setHasMemberSalaryChanges] = useState(false);
+  /** Any title that differs from the value it had at the last load or save. */
+  const hasMemberTitleChanges = members.some(
+    (member) => member.title !== (savedTitles[member.user_id] ?? null),
+  );
+  const hasMemberChanges =
+    hasMemberSalaryChanges || hasMemberTitleChanges;
   /** The member id currently showing "Copied!" feedback. */
   const [copiedMemberId, setCopiedMemberId] = useState<string | null>(null);
   const confirmLeaveSettings = useUnsavedChangesPrompt({
-    isDirty: hasMemberSalaryChanges,
+    isDirty: hasMemberChanges,
     confirm,
-    detail: "Your unsaved salary changes are discarded.",
+    detail: "Your unsaved member changes are discarded.",
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
@@ -147,6 +214,12 @@ function MembersSettingsPageContent() {
             ]),
           ),
         );
+        setSavedTitles(
+          Object.fromEntries(
+            data.members.map((member) => [member.user_id, member.title]),
+          ),
+        );
+        setHasMemberSalaryChanges(false);
         setSalaryHistory(data.salaryHistory);
         setCurrentUserRole(data.currentUserRole);
       } catch (caughtError) {
@@ -186,13 +259,18 @@ function MembersSettingsPageContent() {
       setOwnerUserId(ownerId);
     }
 
-    const normalized: MemberRow[] = roster.map((member) => ({
-      ...member,
-      /* Role reloads must not discard a salary the owner has typed but not saved. */
-      total_token_salary:
-        members.find((existing) => existing.user_id === member.user_id)
-          ?.total_token_salary ?? null,
-    }));
+    const normalized: MemberRow[] = roster.map((member) => {
+      const existing = members.find(
+        (current) => current.user_id === member.user_id,
+      );
+
+      return {
+        ...member,
+        /* Role reloads must not discard a salary or title the owner staged. */
+        total_token_salary: existing?.total_token_salary ?? null,
+        title: existing?.title ?? member.title,
+      };
+    });
 
     setMembers(normalized);
     setCurrentUserRole(
@@ -231,27 +309,39 @@ function MembersSettingsPageContent() {
     setHasMemberSalaryChanges(true);
   }
 
-  /** Saves all member salary overrides for the selected season in parallel. */
-  async function saveMemberSalaryChanges() {
-    if (!leagueId || !season?.id || !isOwner || !allowPerTeamSalary) {
+  /** Saves staged salary and title changes. */
+  async function saveMemberChanges() {
+    if (!leagueId || !isOwner || !hasMemberChanges) {
       return;
     }
 
-    try {
-      for (const member of members) {
-        requireInteger(
-          member.total_token_salary ?? defaultTotalTokenSalary,
-          "Each member salary",
-          0,
-        );
+    const hasSalaryChanges = allowPerTeamSalary && hasMemberSalaryChanges;
+    const titleUpdates = members.filter(
+      (member) => member.title !== (savedTitles[member.user_id] ?? null),
+    );
+
+    if (hasSalaryChanges) {
+      if (!season?.id) {
+        setError("Select a season before saving member salaries.");
+        return;
       }
-    } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "Each member salary must be a whole number of 0 or more.",
-      );
-      return;
+
+      try {
+        for (const member of members) {
+          requireInteger(
+            member.total_token_salary ?? defaultTotalTokenSalary,
+            "Each member salary",
+            0,
+          );
+        }
+      } catch (caughtError) {
+        setError(
+          caughtError instanceof Error
+            ? caughtError.message
+            : "Each member salary must be a whole number of 0 or more.",
+        );
+        return;
+      }
     }
 
     setIsBusy(true);
@@ -259,38 +349,63 @@ function MembersSettingsPageContent() {
     setSuccessMessage(null);
 
     try {
-      // Fire all salary update requests in parallel and check for the first failure.
-      // The RPC writes the selected season's team rows; it does not touch another
-      // season's budgets.
-      const updatePromises = members.map((member) => {
-        const nextValue =
-          typeof member.total_token_salary === "number"
-            ? member.total_token_salary
-            : defaultTotalTokenSalary;
+      const writes: Promise<void>[] = [];
 
-        return updateTeamSalaryForSeason(
-          leagueId,
-          season.id,
-          member.user_id,
-          nextValue,
+      if (hasSalaryChanges && season?.id) {
+        // The RPC writes the selected season's team rows; it does not touch
+        // another season's budgets.
+        for (const member of members) {
+          const nextValue =
+            typeof member.total_token_salary === "number"
+              ? member.total_token_salary
+              : defaultTotalTokenSalary;
+
+          writes.push(
+            updateTeamSalaryForSeason(
+              leagueId,
+              season.id,
+              member.user_id,
+              nextValue,
+            ),
+          );
+        }
+      }
+
+      for (const member of titleUpdates) {
+        writes.push(
+          updateMemberTitle(leagueId, member.user_id, member.title ?? "none"),
         );
-      });
+      }
 
-      await Promise.all(updatePromises);
+      await Promise.all(writes);
 
       setHasMemberSalaryChanges(false);
-      setSuccessMessage("Member total salary settings saved.");
+      setSuccessMessage("Member changes saved.");
       setSavedSalaries(
         Object.fromEntries(
           members.map((member) => [member.user_id, member.total_token_salary]),
         ),
       );
-      setSalaryHistory(await loadSalaryEditHistory(leagueId, season.id));
+      setSavedTitles(
+        Object.fromEntries(
+          members.map((member) => [member.user_id, member.title]),
+        ),
+      );
+
+      if (titleUpdates.length > 0) {
+        // The badge beside the name is published by the crown scope; re-read it
+        // so the saved titles land everywhere in this tab without a reload.
+        window.dispatchEvent(new CustomEvent(MEMBER_TITLES_CHANGED_EVENT));
+      }
+
+      if (hasSalaryChanges && season?.id) {
+        setSalaryHistory(await loadSalaryEditHistory(leagueId, season.id));
+      }
     } catch (caughtError) {
       const message =
         caughtError instanceof Error
           ? caughtError.message
-          : "Unable to save member total salary settings.";
+          : "Unable to save member changes.";
       setError(message);
     } finally {
       setIsBusy(false);
@@ -389,6 +504,31 @@ function MembersSettingsPageContent() {
     } finally {
       setIsBusy(false);
     }
+  }
+
+  /**
+   * Stages a member's title override until Save Changes is pressed.
+   *
+   * @param targetUserId - The member whose title changes.
+   * @param nextTitle - The staged title; "none" suppresses an inherited honor.
+   */
+  function handleMemberTitleChange(
+    targetUserId: string,
+    nextTitle: MemberTitle,
+  ) {
+    if (!isOwner) {
+      return;
+    }
+
+    setMembers((currentMembers) =>
+      currentMembers.map((member) =>
+        member.user_id === targetUserId
+          ? { ...member, title: nextTitle }
+          : member,
+      ),
+    );
+    setSuccessMessage(null);
+    setError(null);
   }
 
   /**
@@ -561,11 +701,11 @@ function MembersSettingsPageContent() {
             </div>
 
             <div className="flex items-center gap-3">
-              {allowPerTeamSalary && isOwner && (
+              {isOwner && (
                 <button
                   type="button"
-                  onClick={saveMemberSalaryChanges}
-                  disabled={!hasMemberSalaryChanges || isBusy}
+                  onClick={saveMemberChanges}
+                  disabled={!hasMemberChanges || isBusy}
                   className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isBusy ? "Saving..." : "Save Changes"}
@@ -642,7 +782,7 @@ function MembersSettingsPageContent() {
           {!isOwner && !error && (
             <div className="mb-4 rounded-xl border border-amber-700/70 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
               You can view the member list, but only the league owner can manage
-              roles and remove members.
+              roles, titles, and remove members.
             </div>
           )}
 
@@ -657,6 +797,7 @@ function MembersSettingsPageContent() {
                       Total Token Salary
                     </th>
                   )}
+                  <th className="px-4 py-3 font-semibold">Title</th>
                   {isOwner && (
                     <th className="px-4 py-3 font-semibold">ID</th>
                   )}
@@ -669,7 +810,7 @@ function MembersSettingsPageContent() {
                   <tr>
                     <td
                       colSpan={
-                        4 +
+                        5 +
                         (isOwner ? 1 : 0) +
                         (allowPerTeamSalary ? 1 : 0)
                       }
@@ -721,6 +862,7 @@ function MembersSettingsPageContent() {
                               <MemberName
                                 name={member.display_name}
                                 color={member.name_color}
+                                userId={member.user_id}
                                 className="font-medium text-white"
                                 fallback="Member"
                               />
@@ -784,6 +926,14 @@ function MembersSettingsPageContent() {
                           </div>
                         </td>
                       )}
+                      <td className="px-4 py-3">
+                        <MemberTitleCell
+                          member={member}
+                          canEdit={isOwner}
+                          isBusy={isBusy}
+                          onChange={handleMemberTitleChange}
+                        />
+                      </td>
                       {isOwner && (
                         <td className="px-4 py-3">
                           <button

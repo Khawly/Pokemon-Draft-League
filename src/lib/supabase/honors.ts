@@ -10,6 +10,7 @@
  * The query count is kept small and staged so this decoration does not compete
  * with the page's own data on the free-tier connection pool.
  */
+import type { MemberTitle } from "@/lib/member-titles";
 import { supabase } from "@/lib/supabase/client";
 import { computePlayoffPlacements, type PlayoffPlacementMatch } from "@/lib/playoff-placements";
 
@@ -192,4 +193,56 @@ export async function loadCrownedMemberNames(
   }
 
   return (data ?? []) as { user_id: string; display_name: string | null }[];
+}
+
+/** One owner-assigned title for a league member. */
+export interface MemberTitleAssignment {
+  userId: string;
+  displayName: string | null;
+  title: MemberTitle;
+}
+
+/**
+ * Loads the owner-assigned title overrides for a league.
+ *
+ * A null title is not returned: null means "inherit the automatic honor", while
+ * "none" is an explicit N/A that suppresses it. The display name is included so
+ * surfaces that only have a name can still match the title.
+ *
+ * @param leagueId - The league whose titles to read.
+ * @returns The assignments, or an empty list when the read fails.
+ */
+export async function loadMemberTitles(
+  leagueId: string,
+): Promise<MemberTitleAssignment[]> {
+  const { data, error } = await supabase
+    .from("league_members")
+    .select("user_id, title, profiles: user_id (display_name)")
+    .eq("league_id", leagueId)
+    .eq("is_active", true)
+    .not("title", "is", null);
+
+  if (error) {
+    return [];
+  }
+
+  return (
+    (data ?? []) as {
+      user_id: string;
+      title: string | null;
+      profiles: EliteTeamRow["profiles"];
+    }[]
+  )
+    .filter(
+      (row): row is { user_id: string; title: MemberTitle; profiles: EliteTeamRow["profiles"] } =>
+        row.title === "champion" ||
+        row.title === "elite" ||
+        row.title === "toilet" ||
+        row.title === "none",
+    )
+    .map((row) => ({
+      userId: row.user_id,
+      displayName: profileRow(row.profiles)?.display_name ?? null,
+      title: row.title,
+    }));
 }

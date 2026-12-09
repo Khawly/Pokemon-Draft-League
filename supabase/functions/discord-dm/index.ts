@@ -65,6 +65,21 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+/** Compares two strings without an early exit on the first differing byte. */
+function safeEqual(left: string, right: string): boolean {
+  const first = new TextEncoder().encode(left);
+  const second = new TextEncoder().encode(right);
+  if (first.length !== second.length) {
+    return false;
+  }
+
+  let difference = 0;
+  for (let index = 0; index < first.length; index += 1) {
+    difference |= first[index] ^ second[index];
+  }
+  return difference === 0;
+}
+
 /** Reads a response body for logs without letting a read error escape. */
 async function safeText(response: Response): Promise<string> {
   try {
@@ -377,13 +392,7 @@ async function deliver(
  * @param request - The cron invocation; the body is unused.
  * @returns JSON counts, or a 503 when the function is not configured.
  */
-Deno.serve(async (_request: Request) => {
-  const botToken = Deno.env.get("DISCORD_BOT_TOKEN")?.trim();
-
-  if (!botToken) {
-    return json({ error: "Discord is not configured." }, 503);
-  }
-
+Deno.serve(async (request: Request) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 
@@ -394,6 +403,42 @@ Deno.serve(async (_request: Request) => {
   const supabase = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  /*
+   * The cron job authenticates with a shared secret stored next to the queue.
+   * Without this check the public function URL could be used to drain the
+   * outbox, forcing sends and burning Discord's rate limit.
+   */
+  const { data: secretRow, error: secretError } = await supabase
+    .from("internal_secrets")
+    .select("value")
+    .eq("name", "discord_worker_secret")
+    .maybeSingle<{ value: string }>();
+
+  if (secretError) {
+    console.error("discord-dm: could not read worker secret", secretError);
+    return json({ error: "The Discord worker is not configured." }, 500);
+  }
+
+  const expectedSecret = secretRow?.value?.trim();
+
+  if (!expectedSecret) {
+    return json({ error: "The Discord worker is not configured." }, 503);
+  }
+
+  const providedSecret = (request.headers.get("authorization") ?? "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
+
+  if (!safeEqual(providedSecret, expectedSecret)) {
+    return json({ error: "Unauthorized." }, 401);
+  }
+
+  const botToken = Deno.env.get("DISCORD_BOT_TOKEN")?.trim();
+
+  if (!botToken) {
+    return json({ error: "Discord is not configured." }, 503);
+  }
 
   const appUrl = (Deno.env.get("APP_URL") ?? DEFAULT_APP_URL).replace(
     /\/+$/,

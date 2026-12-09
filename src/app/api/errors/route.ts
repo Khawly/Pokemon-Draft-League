@@ -56,6 +56,12 @@ export async function POST(request: Request) {
     }
   }
 
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+
+  if (declaredLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Report is too large." }, { status: 413 });
+  }
+
   const text = await request.text();
 
   if (text.length > MAX_BODY_BYTES) {
@@ -88,10 +94,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A message is required." }, { status: 400 });
   }
 
+  /*
+   * Vercel sets `x-real-ip` to the connection address. The leftmost
+   * `x-forwarded-for` entry is client-supplied, and keying on it would let a
+   * caller rotate the rate-limit bucket on every request. Fall back to the
+   * entry the nearest proxy appended, and cap the key so a forged header cannot
+   * create an oversized row.
+   */
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",");
   const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    request.headers.get("x-real-ip") ??
-    "unknown";
+    (request.headers.get("x-real-ip") ?? forwarded?.at(-1) ?? "unknown")
+      .trim()
+      .slice(0, 45) || "unknown";
   const client = createServiceRoleClient();
 
   if (

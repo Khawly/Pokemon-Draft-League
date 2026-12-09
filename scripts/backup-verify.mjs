@@ -225,7 +225,7 @@ function runDrill({ dataPath, expected }) {
  */
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  loadEnvFiles();
+  loadEnvFiles([".env.local", ".env", ".env.backup.local"]);
 
   const prefix = (process.env.BACKUP_PREFIX?.trim() || "backups").replace(/\/+$/, "");
 

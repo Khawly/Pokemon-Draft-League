@@ -74,11 +74,40 @@ import { PageShell, PageShellLoading } from "@/components/page-shell";
 import { Card } from "@/components/card";
 import { SettingInfo } from "@/components/setting-info";
 
-/** Sprites shown per page in the avatar picker. */
-const AVATAR_PAGE_SIZE = 36;
+/** Sprites per avatar page on phones, where the picker grid has four columns. */
+const MOBILE_AVATAR_PAGE_SIZE = 24;
+
+/** Sprites per avatar page from the `sm` breakpoint up, where the grid has six. */
+const DESKTOP_AVATAR_PAGE_SIZE = 36;
+
+/** Tailwind's `sm` breakpoint, where the avatar grid gains its two extra columns. */
+const AVATAR_GRID_MEDIA_QUERY = "(min-width: 640px)";
 
 /** Upper bound used when loading the full match list for pagination. */
 const AVATAR_RESULT_LIMIT = 10_000;
+
+/**
+ * Tracks whether the avatar picker is using its six-column layout.
+ *
+ * The server has no viewport, so it renders the desktop page size. The client
+ * corrects to the phone size after mount and follows resizing or rotation.
+ *
+ * @returns True from the `sm` breakpoint up.
+ */
+function useDesktopAvatarGrid(): boolean {
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    const query = window.matchMedia(AVATAR_GRID_MEDIA_QUERY);
+    const update = () => setIsDesktop(query.matches);
+
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return isDesktop;
+}
 
 /**
  * Picks the zone to show in the settings form for a stored profile value.
@@ -113,6 +142,10 @@ export default function SettingsPage() {
   const [avatarPage, setAvatarPage] = useState(1);
   /** Scroll container for the avatar grid, reset when the page changes. */
   const avatarResultsRef = useRef<HTMLDivElement | null>(null);
+  const isDesktopAvatarGrid = useDesktopAvatarGrid();
+  const avatarPageSize = isDesktopAvatarGrid
+    ? DESKTOP_AVATAR_PAGE_SIZE
+    : MOBILE_AVATAR_PAGE_SIZE;
   const [timeZone, setTimeZone] = useState("UTC");
   const [nameColor, setNameColor] = useState<NameColorId>("default");
   const [availability, setAvailability] = useState<AvailabilityWeek>(
@@ -179,13 +212,13 @@ export default function SettingsPage() {
     avatarSource === "trainers" ? trainerAvatarResults : pokemonAvatarResults;
   const avatarPageCount = Math.max(
     1,
-    Math.ceil(allAvatarResults.length / AVATAR_PAGE_SIZE),
+    Math.ceil(allAvatarResults.length / avatarPageSize),
   );
   const currentAvatarPage = Math.min(avatarPage, avatarPageCount);
-  const avatarPageStart = (currentAvatarPage - 1) * AVATAR_PAGE_SIZE;
+  const avatarPageStart = (currentAvatarPage - 1) * avatarPageSize;
   const avatarResults = allAvatarResults.slice(
     avatarPageStart,
-    avatarPageStart + AVATAR_PAGE_SIZE,
+    avatarPageStart + avatarPageSize,
   );
 
   /** Changes the avatar page and returns its scroll container to the top. */
@@ -1077,7 +1110,7 @@ export default function SettingsPage() {
                   <span>
                     Showing {avatarPageStart + 1}-
                     {Math.min(
-                      avatarPageStart + AVATAR_PAGE_SIZE,
+                      avatarPageStart + avatarPageSize,
                       allAvatarResults.length,
                     )}{" "}
                     of {allAvatarResults.length}

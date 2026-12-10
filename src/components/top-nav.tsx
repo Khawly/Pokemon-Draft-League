@@ -3,8 +3,8 @@
  *
  * One bar now carries everything that used to be split between the top bar and
  * the league sub-navigation: the home link, the league selector, the season
- * selector, the league page tabs, the alert badges, the Donate and Discord links,
- * the settings gear, and the member's own avatar, which opens User Settings.
+ * selector, the league page tabs, the alert badges, the settings gear, and the
+ * member's own avatar, which opens User Settings.
  * Keeping them together means the league and season a page is showing are
  * visible beside the tabs that switch pages, and there is no second sticky row
  * eating vertical space.
@@ -25,27 +25,11 @@ import { MemberAvatar } from "@/components/member-avatar";
 import { PokemonSprite } from "@/components/pokemon-sprite";
 import { TabNotification } from "@/components/nav-alert-badge";
 import { useLeagueShell } from "@/components/league-shell-context";
+import { DISCORD_INVITE_URL, PAYPAL_DONATE_URL } from "@/lib/league-links";
 import { LEAGUE_TABS, routeFor } from "@/lib/league-routes";
 import { setSelectedLeague } from "@/lib/league-selection";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
 import { confirmDiscardUnsavedChanges } from "@/lib/unsaved-changes";
-
-/**
- * PayPal's hosted Donate button for the league's business account.
- *
- * The hosted-button id is public (it is printed in PayPal's own embed code), so
- * it is kept here rather than behind an environment variable. Opening the hosted
- * donate page directly keeps the nav free of a third-party script.
- */
-const PAYPAL_DONATE_URL = "https://www.paypal.com/ncp/payment/P6VVAFE8P5RWS";
-
-/**
- * Permanent invite to the league's Discord server.
- *
- * Created from the server's general channel with no expiry and no use limit, so
- * the nav can use a plain link without a bot or a third-party script.
- */
-const DISCORD_INVITE_URL = "https://discord.gg/TX34JsNaNJ";
 
 /**
  * Keeps `--app-nav-height` on the document root in sync with the sticky nav.
@@ -387,7 +371,12 @@ export function TopNav() {
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <div className="flex items-center gap-1">
+          {/*
+            Donate and Discord stay in the bar from the `sm` breakpoint up. On
+            phones they move into the settings dropdown, which is the only place
+            with room for them.
+          */}
+          <div className="hidden items-center gap-1 sm:flex">
             {/*
               The sprite is larger than its 64px slot on purpose: the slot fixes
               the nav row's height, and overflow-hidden trims the image's

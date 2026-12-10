@@ -896,11 +896,11 @@ function TransactionHistory({
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-3 text-xs text-slate-400">
                   {/*
-                    The mover's name is the point of the line, so it must not be
-                    clipped. The date holds its own width on the right and the
-                    action wraps under it when the panel is narrow.
+                    On phones the mover's name must not be clipped, so the line
+                    wraps under the date. From `sm` up the line keeps its
+                    original single-line truncation.
                   */}
-                  <span className="min-w-0 break-words">
+                  <span className="min-w-0 break-words sm:truncate">
                     {actionLabel(entry.action)}
                     {/*
                       Split into siblings rather than interpolated, so the member who

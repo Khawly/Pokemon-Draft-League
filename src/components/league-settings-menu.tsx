@@ -7,13 +7,26 @@
  * resolving the newest one for itself.
  *
  * User settings are not here: the member's avatar beside the gear is the route
- * to them. The privacy policy and support form sit at the bottom of the same
- * menu so members can reach them from anywhere in the app.
+ * to them. Donate and Discord move here on phones, where the top navigation
+ * cannot spare the room; the privacy policy and support form sit at the bottom
+ * on every viewport so members can reach them from anywhere in the app.
  */
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+
+import { DISCORD_INVITE_URL, PAYPAL_DONATE_URL } from "@/lib/league-links";
+
+/** One entry in the settings dropdown. */
+type SettingsMenuItem = {
+  label: string;
+  href: string;
+  /** External entries open in a new tab instead of through the router. */
+  external?: boolean;
+  /** Phone-only entries are hidden from the `sm` breakpoint up. */
+  mobileOnly?: boolean;
+};
 
 /** Props for {@link LeagueSettingsMenu}. */
 export interface LeagueSettingsMenuProps {
@@ -73,7 +86,13 @@ export function LeagueSettingsMenu({
     return query ? `/${slug}?${query}` : `/${slug}`;
   }
 
-  const items = [
+  /*
+   * External entries leave the app in a new tab. They are plain links rather
+   * than buttons because the router only knows the app's own routes. Donate and
+   * Discord are phone-only here because the top navigation keeps them on wider
+   * screens.
+   */
+  const items: SettingsMenuItem[] = [
     ...(leagueId
       ? [
           ...(isOwner
@@ -85,6 +104,18 @@ export function LeagueSettingsMenu({
           { label: "Members Settings", href: hrefFor("members-settings") },
         ]
       : []),
+    {
+      label: "Donate",
+      href: PAYPAL_DONATE_URL,
+      external: true,
+      mobileOnly: true,
+    },
+    {
+      label: "Join Discord",
+      href: DISCORD_INVITE_URL,
+      external: true,
+      mobileOnly: true,
+    },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Contact Support", href: "/support" },
   ];
@@ -110,19 +141,36 @@ export function LeagueSettingsMenu({
 
       {isOpen && (
         <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl shadow-slate-950/60">
-          {items.map((item) => (
-            <button
-              key={item.href}
-              type="button"
-              onClick={() => {
-                setIsOpen(false);
-                router.push(item.href);
-              }}
-              className="block w-full border-b border-slate-800 bg-slate-900 px-4 py-3 text-left text-sm text-slate-100 transition last:border-b-0 hover:bg-slate-800"
-            >
-              {item.label}
-            </button>
-          ))}
+          {items.map((item) => {
+            const className = `block w-full border-b border-slate-800 bg-slate-900 px-4 py-3 text-left text-sm text-slate-100 transition last:border-b-0 hover:bg-slate-800${
+              item.mobileOnly ? " sm:hidden" : ""
+            }`;
+
+            return item.external ? (
+              <a
+                key={item.href}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
+                className={className}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <button
+                key={item.href}
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  router.push(item.href);
+                }}
+                className={className}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

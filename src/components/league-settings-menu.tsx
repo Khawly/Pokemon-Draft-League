@@ -6,10 +6,11 @@
  * Draft Settings lands on the season the member is looking at rather than
  * resolving the newest one for itself.
  *
- * User settings are not here: the member's avatar beside the gear is the route
- * to them. Donate and Discord move here on phones, where the top navigation
- * cannot spare the room; the privacy policy and support form sit at the bottom
- * on every viewport so members can reach them from anywhere in the app.
+ * User settings use the member's avatar on desktop, but on phones the avatar is
+ * hidden and this menu carries a User Settings entry at the top. Donate and
+ * Discord move here on phones too, where the top navigation cannot spare the
+ * room; the privacy policy and support form sit at the bottom on every viewport
+ * so members can reach them from anywhere in the app.
  */
 "use client";
 
@@ -24,7 +25,7 @@ type SettingsMenuItem = {
   href: string;
   /** External entries open in a new tab instead of through the router. */
   external?: boolean;
-  /** Phone-only entries are hidden from the `sm` breakpoint up. */
+  /** Phone-only entries are hidden when the desktop layout applies. */
   mobileOnly?: boolean;
 };
 
@@ -93,6 +94,7 @@ export function LeagueSettingsMenu({
    * screens.
    */
   const items: SettingsMenuItem[] = [
+    { label: "User Settings", href: "/settings", mobileOnly: true },
     ...(leagueId
       ? [
           ...(isOwner
@@ -143,7 +145,7 @@ export function LeagueSettingsMenu({
         <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl shadow-slate-950/60">
           {items.map((item) => {
             const className = `block w-full border-b border-slate-800 bg-slate-900 px-4 py-3 text-left text-sm text-slate-100 transition last:border-b-0 hover:bg-slate-800${
-              item.mobileOnly ? " sm:hidden" : ""
+              item.mobileOnly ? " fine:hidden" : ""
             }`;
 
             return item.external ? (

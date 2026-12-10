@@ -465,8 +465,10 @@ function DraftHeader({
     <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl sm:p-6 shadow-slate-950/30">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">{goods.league.name}</h1>
+          <h1 className="text-2xl font-bold text-white">Draft</h1>
           <p className="mt-1 text-sm text-slate-400">
+            {goods.league.name}
+            {" · "}
             {formatSeasonLabel(goods.season)}
             {" · "}
             {goods.settings?.total_rounds ?? "—"} rounds
@@ -2130,6 +2132,148 @@ function RoundPicker({
 }
 
 /*
+ * The mobile priority-card editor: the touch replacement for dragging a card to
+ * another round or out of the list. Tapping one of the user's cards when it is
+ * not their turn opens it so the card can be moved or removed.
+ */
+
+/**
+ * Renders the modal that moves a priority card to another round or removes it.
+ *
+ * Rounds that already hold the same Pokemon are marked and disabled so a card
+ * cannot be duplicated into a round, matching the round picker used when adding
+ * a Pokemon. The current round is marked as such and is not a move target.
+ *
+ * @param props - The card, the draft's round count, per-round counts, the rounds
+ *   already holding the Pokemon, and move/remove/cancel callbacks.
+ * @returns The priority-card editor markup.
+ */
+function PriorityCardEditor({
+  entry,
+  totalRounds,
+  roundCounts,
+  occupiedRounds,
+  onMove,
+  onRemove,
+  onCancel,
+}: {
+  entry: DraftPriorityEntry;
+  totalRounds: number;
+  roundCounts: Map<number, number>;
+  occupiedRounds: Set<number>;
+  onMove: (round: number) => void;
+  onRemove: () => void;
+  onCancel: () => void;
+}) {
+  const rounds = Array.from({ length: totalRounds }, (_, index) => index + 1);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
+      onClick={onCancel}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Edit ${entry.species_name} in your priority list`}
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl shadow-slate-950/60"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <h2 className="text-lg font-bold text-white">Edit Priority</h2>
+        <p className="mt-1 text-sm text-slate-400">
+          Move this Pokémon to another round, or remove it from your list.
+        </p>
+
+        <div className="mt-4 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+          <Sprite spriteId={entry.spriteId} name={entry.species_name} size={48} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-slate-100">
+              {entry.species_name}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1">
+              {[entry.type_primary, entry.type_secondary]
+                .filter(Boolean)
+                .map((type) => (
+                  <span
+                    key={type}
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                      TYPE_STYLES[type ?? ""] ?? "bg-slate-700 text-slate-200"
+                    }`}
+                  >
+                    {type}
+                  </span>
+                ))}
+              {entry.tier_value > 0 && (
+                <span className="text-[10px] font-bold text-amber-300">
+                  T{entry.tier_value}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 grid max-h-64 grid-cols-3 gap-2 overflow-auto">
+          {rounds.map((round) => {
+            const isCurrent = round === entry.round_number;
+            const occupied = occupiedRounds.has(round);
+            const count = roundCounts.get(round) ?? 0;
+            return (
+              <button
+                key={round}
+                type="button"
+                onClick={() => onMove(round)}
+                disabled={isCurrent || occupied}
+                className={`rounded-xl border px-2 py-3 text-sm font-semibold transition ${
+                  isCurrent
+                    ? "cursor-default border-amber-700/60 bg-amber-950/40 text-amber-300"
+                    : occupied
+                      ? "cursor-default border-emerald-700/60 bg-emerald-950/40 text-emerald-300"
+                      : "border-slate-700 bg-slate-950/60 text-slate-200 hover:border-amber-400 hover:bg-amber-500/10"
+                }`}
+              >
+                <span className="block">Round {round}</span>
+                <span
+                  className={`mt-0.5 block text-[10px] font-normal ${
+                    isCurrent
+                      ? "text-amber-400"
+                      : occupied
+                        ? "text-emerald-400"
+                        : "text-slate-500"
+                  }`}
+                >
+                  {isCurrent
+                    ? "Current"
+                    : occupied
+                      ? "Already listed"
+                      : `${count} Pokémon`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-5 space-y-2">
+          <button
+            type="button"
+            onClick={onRemove}
+            className="w-full rounded-xl border border-red-800 bg-red-950/60 px-4 py-2.5 text-sm font-bold text-red-200 transition hover:bg-red-900/60"
+          >
+            Remove From List
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="w-full rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-bold text-slate-300 transition hover:bg-slate-800"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/*
  * The priority panel: the current user's per-round priority listsestr. Circular
  * lists are stored by round_number; entries within a round are order-sensitive
  * (leftmost = highest priority). Reordering stays client-side until Save.
@@ -2154,8 +2298,9 @@ function sliceOf(goods: DraftGoods) {
  * space to remove it. Every change auto-saves to the user's account, and each
  * card shows the Pokemon's typing chips and tier.
  *
- * Touch devices have no drag gesture, so a tap on a card removes it from the
- * list and a tap on a pool row adds one (the pool panel opens the round picker).
+ * Touch devices have no drag gesture: a tap on a card opens the pick confirmation
+ * on the member's turn, or the card editor (move or remove) at any other time,
+ * and a tap on a pool row adds one (the pool panel opens the round picker).
  *
  * @param props - {@link ArenaPanelProps} plus {@link PriorityActions}.
  * @returns The priority panel markup.
@@ -2191,6 +2336,12 @@ function PriorityPanel({
     return map;
   }, [entries]);
 
+  const roundCounts = useMemo(() => {
+    const counts = new Map<number, number>();
+    byRound.forEach((list, round) => counts.set(round, list.length));
+    return counts;
+  }, [byRound]);
+
   const totalRounds = goods.settings?.total_rounds ?? 1;
   const rounds = Array.from({ length: totalRounds }, (_, index) => index + 1);
   // Highlights the round/card under the cursor while a drag passes over, and
@@ -2198,6 +2349,10 @@ function PriorityPanel({
   const [overRound, setOverRound] = useState<number | null>(null);
   const [overCard, setOverCard] = useState<string | null>(null);
   const [draggingEntry, setDraggingEntry] = useState<string | null>(null);
+  // The card whose mobile editor is open, or null when none is.
+  const [editingEntry, setEditingEntry] = useState<DraftPriorityEntry | null>(
+    null,
+  );
   // The panel's DOM node, so a card released outside its bounds can be removed.
   const panelRef = useRef<HTMLElement | null>(null);
   // Set briefly true after a drag ends so a synthetic click fired by the
@@ -2242,16 +2397,31 @@ function PriorityPanel({
 
   // Clicking a card while not dragging requests a pick (the arena validates
   // turn/salary/picked state before showing the confirmation dialog). On a
-  // touch device the tap instead drops the card from the list, since dragging
-  // it out is not available. A click shortly after a drag is treated as the
-  // drag's synthetic cleanup rather than a genuine intent.
+  // touch device, a tap while the member is on the clock does the same; at any
+  // other time it opens the card editor, since touch has no drag gesture to move
+  // or remove the card. A click shortly after a drag is treated as the drag's
+  // synthetic cleanup rather than a genuine intent.
   function handleCardClick(entry: DraftPriorityEntry) {
     if (dragEndedRecentlyRef.current) return;
-    if (isTouch) {
-      actions.onRemove(entryKey(entry));
+
+    if (!isTouch) {
+      actions.onPick(entry.pokemon_id);
       return;
     }
-    actions.onPick(entry.pokemon_id);
+
+    const slice = sliceOf(goods);
+    const canPickNow =
+      slice.isMyTurn &&
+      !slice.isOver &&
+      goods.season?.status === "draft_active" &&
+      goods.season?.draft_paused_at == null;
+
+    if (canPickNow) {
+      actions.onPick(entry.pokemon_id);
+      return;
+    }
+
+    setEditingEntry(entry);
   }
 
   function handleRoundDragOver(
@@ -2348,7 +2518,7 @@ function PriorityPanel({
           {draggingEntry
             ? "Drop on empty space to remove"
             : isTouch
-              ? "Tap a Pokémon to remove it"
+              ? "Tap a Pokémon to pick or edit it"
               : "Topmost = highest priority"}
         </span>
       </div>
@@ -2529,6 +2699,36 @@ function PriorityPanel({
           </p>
         </div>
       </div>
+
+      {editingEntry &&
+        entries.some(
+          (entry) => entryKey(entry) === entryKey(editingEntry),
+        ) && (
+          <PriorityCardEditor
+            entry={editingEntry}
+            totalRounds={totalRounds}
+            roundCounts={roundCounts}
+            occupiedRounds={
+              new Set(
+                entries
+                  .filter(
+                    (entry) => entry.pokemon_id === editingEntry.pokemon_id,
+                  )
+                  .map((entry) => entry.round_number),
+              )
+            }
+            onMove={(round) => {
+              const targetIndex = byRound.get(round)?.length ?? 0;
+              actions.onMoveEntry(entryKey(editingEntry), round, targetIndex);
+              setEditingEntry(null);
+            }}
+            onRemove={() => {
+              actions.onRemove(entryKey(editingEntry));
+              setEditingEntry(null);
+            }}
+            onCancel={() => setEditingEntry(null)}
+          />
+        )}
     </section>
   );
 }

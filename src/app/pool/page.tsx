@@ -1702,9 +1702,14 @@ function PoolPageContent() {
   return (
     <PageShell columnClassName="mx-auto max-w-[96rem] space-y-8">
       <header className="space-y-2">
-          <h1 className="text-2xl font-bold text-white">
-            {leagueName} {seasonLabel}&apos;s Draft Pool
-          </h1>
+          <h1 className="text-2xl font-bold text-white">Draft Pool</h1>
+          {(leagueName || seasonLabel) && (
+            <p className="text-sm text-slate-400">
+              {leagueName}
+              {leagueName && seasonLabel ? " • " : ""}
+              {seasonLabel}
+            </p>
+          )}
         </header>
 
         {error && (

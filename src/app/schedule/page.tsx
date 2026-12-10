@@ -1097,11 +1097,9 @@ function SchedulePageContent({
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-white">
-                  {goods.league.name}
-                </h1>
+                <h1 className="text-3xl font-bold text-white">Schedule</h1>
                 <p className="mt-1 text-sm text-slate-400">
-                  Schedule • {formatSeasonLabel(goods.season)}
+                  {goods.league.name} • {formatSeasonLabel(goods.season)}
                   {` • ${phaseLabel}`}
                   {" • All times in "}
                   <span className="text-slate-300">
@@ -1126,20 +1124,45 @@ function SchedulePageContent({
                     <span>Spoiler Filter</span>
                   </label>
                 )}
-                {tabs.map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setActiveTab(tab)}
-                    className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${
-                      activeTab === tab
-                        ? "bg-amber-500 text-slate-950"
-                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                    }`}
+
+                {/*
+                  Phones get one dropdown for every subpage instead of a row of
+                  buttons; the buttons return once the desktop layout applies.
+                */}
+                <label className="min-w-0 flex-1 fine:hidden">
+                  <span className="sr-only">Schedule page</span>
+                  <select
+                    value={activeTab}
+                    onChange={(event) =>
+                      setActiveTab(event.target.value as Tab)
+                    }
+                    className="h-10 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-500"
+                    aria-label="Schedule page"
                   >
-                    {tab}
-                  </button>
-                ))}
+                    {tabs.map((tab) => (
+                      <option key={tab} value={tab}>
+                        {tab}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="hidden items-center gap-2 fine:flex">
+                  {tabs.map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setActiveTab(tab)}
+                      className={`rounded-full px-3.5 py-2 text-sm font-medium transition ${
+                        activeTab === tab
+                          ? "bg-amber-500 text-slate-950"
+                          : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </header>

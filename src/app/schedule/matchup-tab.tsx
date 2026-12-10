@@ -38,6 +38,174 @@ export interface MatchupTabProps {
 }
 
 /**
+ * Renders the compact two-team row shared by the upcoming matches list and the
+ * mobile matchup panel.
+ *
+ * Each side shows a small avatar, the member's name and record, and the roster
+ * sprites. The row stacks on phones and sits side by side on desktop.
+ *
+ * @param props.match - The matchup to display.
+ * @param props.rostersByTeam - Each team's roster sprites.
+ * @param props.teamRecord - Resolves a team's season record.
+ * @returns The compact team row.
+ */
+function CompactMatchupSides({
+  match,
+  rostersByTeam,
+  teamRecord,
+}: {
+  match: scheduleApi.ScheduleMatch;
+  rostersByTeam: scheduleApi.SchedulePageGoods["rostersByTeam"];
+  teamRecord: (teamId: string | null | undefined) => string | null;
+}) {
+  return (
+    <div className="flex flex-col gap-2 fine:flex-row fine:items-center">
+      <div className="flex min-w-0 flex-1 flex-col items-center">
+        <div className="flex min-w-0 max-w-full items-center justify-center gap-2">
+          <Avatar
+            name={match.player_1_name}
+            nameColor={match.player_1_name_color}
+            avatarUrl={match.player_1_avatar_url}
+            initials={match.player_1_avatar_initials}
+            size={48}
+          />
+          <div className="flex min-w-0 items-center gap-1.5">
+            <MemberName
+              name={match.player_1_name}
+              color={match.player_1_name_color}
+              className="min-w-0 truncate text-xs font-medium text-slate-400"
+              showdownUsername={match.player_1_showdown_username}
+            />
+            {teamRecord(match.player_1_team_id) && (
+              <span className="shrink-0 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                {teamRecord(match.player_1_team_id)}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="mt-1 w-full">
+          <RosterSprites
+            roster={rostersByTeam[match.player_1_team_id] ?? []}
+            splitRows
+          />
+        </div>
+      </div>
+
+      <span className="flex shrink-0 items-center justify-center self-center text-center text-xs font-bold uppercase tracking-widest text-slate-500">
+        vs
+      </span>
+
+      <div className="flex min-w-0 flex-1 flex-col items-center">
+        <div className="flex min-w-0 max-w-full items-center justify-center gap-2">
+          <Avatar
+            name={match.player_2_name}
+            nameColor={match.player_2_name_color}
+            avatarUrl={match.player_2_avatar_url}
+            initials={match.player_2_avatar_initials}
+            size={48}
+          />
+          <div className="flex min-w-0 items-center gap-1.5">
+            <MemberName
+              name={match.player_2_name}
+              color={match.player_2_name_color}
+              className="min-w-0 truncate text-xs font-medium text-slate-400"
+              showdownUsername={match.player_2_showdown_username}
+            />
+            {teamRecord(match.player_2_team_id) && (
+              <span className="shrink-0 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                {teamRecord(match.player_2_team_id)}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="mt-1 w-full">
+          <RosterSprites
+            roster={rostersByTeam[match.player_2_team_id ?? ""] ?? []}
+            splitRows
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Renders the compact winner-prediction controls shared by the upcoming matches
+ * list and the mobile matchup panel.
+ *
+ * Open predictions show a button for each side. Once they close, the member's
+ * stored pick is named instead.
+ *
+ * @param props.match - The matchup to predict.
+ * @param props.showPredictions - Whether the pick buttons are open.
+ * @param props.isBusy - Disables the buttons while a write is in flight.
+ * @param props.onPredict - Stores a pick for a matchup.
+ * @returns The prediction controls, the closed pick, or null.
+ */
+function CompactMatchupPredictions({
+  match,
+  showPredictions,
+  isBusy,
+  onPredict,
+}: {
+  match: scheduleApi.ScheduleMatch;
+  showPredictions: boolean;
+  isBusy: boolean;
+  onPredict: (matchId: string, teamId: string) => void;
+}) {
+  if (showPredictions) {
+    return (
+      <div className="mt-2 border-t border-slate-700/60 pt-2">
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
+          Winner Prediction
+        </p>
+        <div className="grid grid-cols-1 gap-2 fine:grid-cols-2">
+          <div className="flex justify-center">
+            <MatchPredictionButton
+              side={{
+                teamId: match.player_1_team_id,
+                name: match.player_1_name,
+              }}
+              predictedTeamId={match.my_prediction_team_id}
+              predictionCounts={match.prediction_counts}
+              disabled={isBusy}
+              onPick={(teamId) => onPredict(match.id, teamId)}
+            />
+          </div>
+          <div className="flex justify-center">
+            {match.player_2_team_id && (
+              <MatchPredictionButton
+                side={{
+                  teamId: match.player_2_team_id,
+                  name: match.player_2_name,
+                }}
+                predictedTeamId={match.my_prediction_team_id}
+                predictionCounts={match.prediction_counts}
+                disabled={isBusy}
+                onPick={(teamId) => onPredict(match.id, teamId)}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!match.my_prediction_team_id) {
+    return null;
+  }
+
+  return (
+    <p className="mt-2 border-t border-slate-700/60 pt-2 text-xs font-medium text-amber-200/80">
+      Your pick:{" "}
+      {match.my_prediction_team_id === match.player_1_team_id
+        ? match.player_1_name
+        : match.player_2_name}
+    </p>
+  );
+}
+
+/**
  * Renders the matchup card, its forms, the upcoming matches, and the week's
  * completed matches.
  *
@@ -151,7 +319,30 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
         ) : (
           <div className="space-y-5">
             <div className="flex flex-col items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/60 p-5">
-              <div className="flex w-full items-center justify-between gap-3">
+              {/*
+                Phones use the same compact two-team row and prediction buttons
+                as the upcoming matches list. The wide, roster-labelled layout
+                below is kept for desktop, where there is room for it.
+              */}
+              <div className="w-full fine:hidden">
+                <CompactMatchupSides
+                  match={selectedMatch}
+                  rostersByTeam={goods.rostersByTeam}
+                  teamRecord={teamRecord}
+                />
+                <CompactMatchupPredictions
+                  match={selectedMatch}
+                  showPredictions={Boolean(
+                    goods.isCurrentSeason && selectedPredictionLock === null,
+                  )}
+                  isBusy={isBusy}
+                  onPredict={(matchId, teamId) =>
+                    void handlePredict(matchId, teamId)
+                  }
+                />
+              </div>
+
+              <div className="hidden w-full items-center justify-between gap-3 fine:flex">
                 <div className="flex flex-1 flex-col items-center gap-1 text-center">
                   <Avatar
                     name={selectedMatch.player_1_name}
@@ -356,10 +547,11 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
 
               {/*
                * Every member may predict, not just the two participants.
-               * The pick is stored per match and member, and the card says
-               * why it is closed rather than silently hiding the control.
+               * The pick is stored per match and member, and this wide panel
+               * says why it is closed. Phones use the compact controls above,
+               * which match the upcoming matches list.
                */}
-              <div className="w-full rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+              <div className="hidden w-full rounded-xl border border-slate-800 bg-slate-950/60 p-4 fine:block">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-slate-200">
                     Winner Prediction
@@ -550,7 +742,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
               )}
 
             {schedulingMatchId === selectedMatch.id && (
-              <div className="grid gap-4 rounded-xl border border-slate-700 bg-slate-950/60 p-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-700 bg-slate-950/60 p-4 md:grid-cols-2">
                 {/*
                  * Not built with Field: that wraps its control in a
                  * <label>, and a button inside a label would activate the
@@ -577,7 +769,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                       onChange={handleScheduleDateChange}
                       onBlur={handleScheduleDateBlur}
                       required
-                      className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500 [&::-webkit-calendar-picker-indicator]:hidden"
+                      className="min-w-0 max-w-full flex-1 appearance-none rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500 [&::-webkit-calendar-picker-indicator]:hidden"
                     />
                     <button
                       type="button"
@@ -625,7 +817,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                       )
                     }
                     required
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+                    className="block w-full min-w-0 max-w-full appearance-none overflow-hidden rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
                   />
                 </Field>
                 <div className="md:col-span-2">
@@ -745,7 +937,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
             )}
 
             {reportingMatchId === selectedMatch.id && (
-              <div className="grid gap-4 rounded-xl border border-slate-700 bg-slate-950/60 p-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-700 bg-slate-950/60 p-4 md:grid-cols-2">
                 <Field label="Game">
                   <select
                     value={reportGame}
@@ -1101,134 +1293,25 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                       )}
                     </p>
                   )}
-                  <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <div className="flex min-w-0 flex-1 flex-col items-center">
-                      <div className="flex min-w-0 max-w-full items-center justify-center gap-2">
-                        <Avatar
-                          name={match.player_1_name}
-                          nameColor={match.player_1_name_color}
-                          avatarUrl={match.player_1_avatar_url}
-                          initials={match.player_1_avatar_initials}
-                          size={48}
-                        />
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <MemberName
-                            name={match.player_1_name}
-                            color={match.player_1_name_color}
-                            className="min-w-0 truncate text-xs font-medium text-slate-400"
-                            showdownUsername={
-                              match.player_1_showdown_username
-                            }
-                          />
-                          {teamRecord(match.player_1_team_id) && (
-                            <span className="shrink-0 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
-                              {teamRecord(match.player_1_team_id)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="mt-1 w-full">
-                        <RosterSprites
-                          roster={
-                            goods.rostersByTeam[
-                              match.player_1_team_id
-                            ] ?? []
-                          }
-                          splitRows
-                        />
-                      </div>
-                    </div>
-                    <span className="flex shrink-0 items-center justify-center self-center text-center text-xs font-bold uppercase tracking-widest text-slate-500">
-                      vs
-                    </span>
-                    <div className="flex min-w-0 flex-1 flex-col items-center">
-                      <div className="flex min-w-0 max-w-full items-center justify-center gap-2">
-                        <Avatar
-                          name={match.player_2_name}
-                          nameColor={match.player_2_name_color}
-                          avatarUrl={match.player_2_avatar_url}
-                          initials={match.player_2_avatar_initials}
-                          size={48}
-                        />
-                        <div className="flex min-w-0 items-center gap-1.5">
-                          <MemberName
-                            name={match.player_2_name}
-                            color={match.player_2_name_color}
-                            className="min-w-0 truncate text-xs font-medium text-slate-400"
-                            showdownUsername={
-                              match.player_2_showdown_username
-                            }
-                          />
-                          {teamRecord(match.player_2_team_id) && (
-                            <span className="shrink-0 rounded-full bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
-                              {teamRecord(match.player_2_team_id)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="mt-1 w-full">
-                        <RosterSprites
-                          roster={
-                            goods.rostersByTeam[
-                              match.player_2_team_id ?? ""
-                            ] ?? []
-                          }
-                          splitRows
-                        />
-                      </div>
-                    </div>
+                  <div className="mt-2">
+                    <CompactMatchupSides
+                      match={match}
+                      rostersByTeam={goods.rostersByTeam}
+                      teamRecord={teamRecord}
+                    />
                   </div>
                 </button>
 
-                {goods.isCurrentSeason && predictionIsOpen(match) ? (
-                  <div className="mt-2 border-t border-slate-700/60 pt-2">
-                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
-                      Winner Prediction
-                    </p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <div className="flex justify-center">
-                        <MatchPredictionButton
-                          side={{
-                            teamId: match.player_1_team_id,
-                            name: match.player_1_name,
-                          }}
-                          predictedTeamId={match.my_prediction_team_id}
-                          predictionCounts={match.prediction_counts}
-                          disabled={isBusy}
-                          onPick={(teamId) =>
-                            void handlePredict(match.id, teamId)
-                          }
-                        />
-                      </div>
-                      <div className="flex justify-center">
-                        {match.player_2_team_id && (
-                          <MatchPredictionButton
-                            side={{
-                              teamId: match.player_2_team_id,
-                              name: match.player_2_name,
-                            }}
-                            predictedTeamId={
-                              match.my_prediction_team_id
-                            }
-                            predictionCounts={match.prediction_counts}
-                            disabled={isBusy}
-                            onPick={(teamId) =>
-                              void handlePredict(match.id, teamId)
-                            }
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : match.my_prediction_team_id ? (
-                  <p className="mt-2 border-t border-slate-700/60 pt-2 text-xs font-medium text-amber-200/80">
-                    Your pick:{" "}
-                    {match.my_prediction_team_id ===
-                    match.player_1_team_id
-                      ? match.player_1_name
-                      : match.player_2_name}
-                  </p>
-                ) : null}
+                <CompactMatchupPredictions
+                  match={match}
+                  showPredictions={
+                    goods.isCurrentSeason && predictionIsOpen(match)
+                  }
+                  isBusy={isBusy}
+                  onPredict={(matchId, teamId) =>
+                    void handlePredict(matchId, teamId)
+                  }
+                />
               </div>
             ))}
           </div>

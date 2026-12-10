@@ -80,8 +80,11 @@ const MOBILE_AVATAR_PAGE_SIZE = 24;
 /** Sprites per avatar page from the `sm` breakpoint up, where the grid has six. */
 const DESKTOP_AVATAR_PAGE_SIZE = 36;
 
-/** Tailwind's `sm` breakpoint, where the avatar grid gains its two extra columns. */
-const AVATAR_GRID_MEDIA_QUERY = "(min-width: 640px)";
+/**
+ * The desktop layout: the `sm` width with a fine pointer. Keeping the pointer
+ * check means a phone in landscape still gets the phone page size.
+ */
+const AVATAR_GRID_MEDIA_QUERY = "(min-width: 640px) and (pointer: fine)";
 
 /** Upper bound used when loading the full match list for pagination. */
 const AVATAR_RESULT_LIMIT = 10_000;
@@ -92,7 +95,7 @@ const AVATAR_RESULT_LIMIT = 10_000;
  * The server has no viewport, so it renders the desktop page size. The client
  * corrects to the phone size after mount and follows resizing or rotation.
  *
- * @returns True from the `sm` breakpoint up.
+ * @returns True when the desktop layout applies.
  */
 function useDesktopAvatarGrid(): boolean {
   const [isDesktop, setIsDesktop] = useState(true);

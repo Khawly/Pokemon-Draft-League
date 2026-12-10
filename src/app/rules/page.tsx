@@ -234,12 +234,10 @@ function RulesPageContent() {
   return (
     <PageShell>
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">
-            Rules
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-white">
-            {leagueName || "League Rules"}
-          </h1>
+          <h1 className="text-3xl font-bold text-white">Rules</h1>
+          {leagueName && (
+            <p className="mt-1 text-sm text-slate-400">{leagueName}</p>
+          )}
         </header>
 
         {!isCurrentSeason && (

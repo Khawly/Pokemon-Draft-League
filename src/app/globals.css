@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/*
+ * The desktop layout, keyed on the pointer as well as the width. A phone in
+ * landscape is wider than the `sm` breakpoint, but it should keep the portrait
+ * navigation and other phone-only controls instead of switching to the desktop
+ * ones.
+ */
+@custom-variant fine (@media (min-width: 640px) and (pointer: fine));
+
 :root {
   --background: #020817;
   --foreground: #e2e8f0;

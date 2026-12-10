@@ -69,6 +69,7 @@ import { SectionLabel } from "@/components/section-label";
 type StatSortKey =
   | "name"
   | "tier"
+  | "bst"
   | "hp"
   | "attack"
   | "defense"
@@ -229,6 +230,9 @@ function TeamStatsTable({
         if (sortKey === "tier") {
           return (a.tier_value - b.tier_value) * direction;
         }
+        if (sortKey === "bst") {
+          return ((a.bst ?? -1) - (b.bst ?? -1)) * direction;
+        }
         const left = a.stats?.[sortKey] ?? -1;
         const right = b.stats?.[sortKey] ?? -1;
         return (left - right) * direction;
@@ -304,6 +308,13 @@ function TeamStatsTable({
                 <th scope="col" className="px-3 py-3 font-semibold">
                   Abilities
                 </th>
+                <StatHeader
+                  label="BST"
+                  column="bst"
+                  sortKey={sortKey}
+                  sortDir={sortDir}
+                  onSort={handleSort}
+                />
                 <StatHeader
                   label="HP"
                   column="hp"
@@ -391,6 +402,9 @@ function TeamStatsTable({
                     ) : (
                       "—"
                     )}
+                  </td>
+                  <td className="px-3 py-2 text-slate-300">
+                    {pokemon.bst ?? "—"}
                   </td>
                   <td className="px-3 py-2 text-slate-300">
                     {pokemon.stats?.hp ?? "—"}
@@ -594,7 +608,7 @@ function DefensiveTypingGrid({
               <tr>
                 <th
                   scope="col"
-                  className="sticky left-0 bg-slate-950 px-2 py-2 text-left font-semibold"
+                  className="min-w-[10rem] bg-slate-950 px-2 py-2 text-left font-semibold fine:min-w-0"
                 >
                   Pokémon
                 </th>
@@ -613,7 +627,7 @@ function DefensiveTypingGrid({
             <tbody className="divide-y divide-slate-800 bg-slate-900">
               {roster.map((pokemon) => (
                 <tr key={pokemon.id} className="hover:bg-slate-800/60">
-                  <td className="sticky left-0 bg-slate-900 px-2 py-1.5">
+                  <td className="min-w-[10rem] bg-slate-900 px-2 py-1.5 fine:min-w-0">
                     <div className="flex items-center gap-2">
                       <PokemonSprite
                         spriteId={pokemon.spriteId}
@@ -648,7 +662,7 @@ function DefensiveTypingGrid({
               <tr>
                 <th
                   scope="row"
-                  className="sticky left-0 bg-slate-900 px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wider text-red-300"
+                  className="bg-slate-900 px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wider text-red-300"
                 >
                   Total Weaknesses
                 </th>
@@ -666,7 +680,7 @@ function DefensiveTypingGrid({
               <tr>
                 <th
                   scope="row"
-                  className="sticky left-0 bg-slate-900 px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wider text-green-300"
+                  className="bg-slate-900 px-2 py-1.5 text-left text-xs font-semibold uppercase tracking-wider text-green-300"
                 >
                   Total Resists
                 </th>
@@ -1175,11 +1189,9 @@ function TeamsPageContent({
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-3xl font-bold text-white">
-              {goods.league.name}
-            </h2>
+            <h1 className="text-3xl font-bold text-white">Teams</h1>
             <p className="mt-1 text-sm text-slate-400">
-              {formatSeasonLabel(goods.season)} • Team overview
+              {goods.league.name} • {formatSeasonLabel(goods.season)}
             </p>
           </div>
 

@@ -62,12 +62,7 @@ export default function CreateLeaguePage() {
   return (
     <main className="min-h-dvh bg-slate-950 px-4 py-8 text-slate-100 sm:px-6 sm:py-10">
       <div className="mx-auto max-w-2xl rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40 sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">
-          Create New League
-        </p>
-        <h1 className="mt-3 text-3xl font-bold text-white">
-          Start A New League
-        </h1>
+        <h1 className="text-3xl font-bold text-white">Create New League</h1>
 
         <form onSubmit={handleCreateLeague} className="mt-8 space-y-6">
           <div>

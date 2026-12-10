@@ -3,8 +3,8 @@
  *
  * One bar now carries everything that used to be split between the top bar and
  * the league sub-navigation: the home link, the league selector, the season
- * selector, the league page tabs, the alert badges, the settings gear, and the
- * member's own avatar, which opens User Settings.
+ * selector, the league page tabs, the alert badges, the settings gear, and, on
+ * desktop, the member's own avatar, which opens User Settings.
  * Keeping them together means the league and season a page is showing are
  * visible beside the tabs that switch pages, and there is no second sticky row
  * eating vertical space.
@@ -225,7 +225,7 @@ export function TopNav() {
       data-app-nav
       className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/90 backdrop-blur-sm"
     >
-      <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-2 px-3 py-1.5 sm:px-6 sm:py-2">
+      <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-2 px-3 py-1.5 fine:px-6 fine:py-2">
         <button
           type="button"
           onClick={() => void navigate("/")}
@@ -253,17 +253,17 @@ export function TopNav() {
           <button
             type="button"
             onClick={() => void navigate("/create-league")}
-            className="inline-flex h-10 min-w-0 flex-1 shrink-0 items-center justify-center rounded-xl border border-amber-500/60 bg-amber-500/10 px-3 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 sm:flex-none"
+            className="inline-flex h-10 min-w-0 flex-1 shrink-0 items-center justify-center rounded-xl border border-amber-500/60 bg-amber-500/10 px-3 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 fine:flex-none"
           >
             + Create New League
           </button>
         ) : (
-          <label className="min-w-0 flex-1 sm:flex-none">
+          <label className="min-w-0 flex-1 fine:flex-none">
             <span className="sr-only">League menu</span>
             <select
               value={selectedLeague}
               onChange={handleLeagueChange}
-              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400 sm:w-56"
+              className="h-10 w-full appearance-none rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400 fine:w-56 fine:appearance-auto"
               aria-label="League dropdown"
             >
               {leagueOptions.map((league) => (
@@ -288,7 +288,7 @@ export function TopNav() {
                   void selectSeason(nextSeasonId);
                 }
               }}
-              className="h-10 rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-slate-100 outline-none focus:border-amber-500"
+              className="h-10 appearance-none rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm text-slate-100 outline-none focus:border-amber-500 fine:appearance-auto"
               aria-label="Season"
             >
               {seasons.map((season) => (
@@ -301,12 +301,12 @@ export function TopNav() {
         )}
 
         {hasLeague && (
-          <label className="min-w-0 flex-1 sm:hidden">
+          <label className="min-w-0 flex-1 fine:hidden">
             <span className="sr-only">League pages</span>
             <select
               value={activePageTabSlug}
               onChange={(event) => void handleTabClick(event.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400"
+              className="h-10 w-full appearance-none rounded-xl border border-slate-700 bg-slate-900 px-3 text-sm font-medium text-slate-100 outline-none transition focus:border-amber-400 fine:appearance-auto"
               aria-label="League page"
             >
               {activePageTabSlug === "" && (
@@ -326,7 +326,7 @@ export function TopNav() {
         {hasLeague && (
           <nav
             aria-label="League pages"
-            className="hidden min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-1 sm:flex sm:w-auto sm:flex-none sm:flex-wrap sm:overflow-visible sm:pb-0"
+            className="hidden min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-1 fine:flex fine:w-auto fine:flex-none fine:flex-wrap fine:overflow-visible fine:pb-0"
           >
             {LEAGUE_TABS.map((tab) => {
               /*
@@ -372,11 +372,11 @@ export function TopNav() {
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {/*
-            Donate and Discord stay in the bar from the `sm` breakpoint up. On
-            phones they move into the settings dropdown, which is the only place
-            with room for them.
+            Donate and Discord stay in the bar on desktop. On phones, including
+            landscape, they move into the settings dropdown, which is the only
+            place with room for them.
           */}
-          <div className="hidden items-center gap-1 sm:flex">
+          <div className="hidden items-center gap-1 fine:flex">
             {/*
               The sprite is larger than its 64px slot on purpose: the slot fixes
               the nav row's height, and overflow-hidden trims the image's
@@ -438,9 +438,10 @@ export function TopNav() {
           />
 
           {/*
-            The member's avatar doubles as the User Settings button. Showing the
-            picture they chose is a clearer account affordance than a second
-            text button, and it keeps the identity visible from every page.
+            On desktop the member's avatar doubles as the User Settings button:
+            showing the picture they chose is a clearer account affordance than
+            a second text button. Phones hide it and use the settings menu's
+            User Settings entry instead.
           */}
           <button
             type="button"
@@ -454,7 +455,7 @@ export function TopNav() {
                 ? `${profile.displayName} — User Settings`
                 : "User Settings"
             }
-            className={`rounded-full transition hover:opacity-85 ${
+            className={`hidden rounded-full transition hover:opacity-85 fine:block ${
               pathname === "/settings"
                 ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-slate-950"
                 : ""

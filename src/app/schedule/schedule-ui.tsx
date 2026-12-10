@@ -84,7 +84,7 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
         {label}
       </span>

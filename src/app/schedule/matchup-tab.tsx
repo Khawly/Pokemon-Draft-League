@@ -212,7 +212,12 @@ function CompactMatchupPredictions({
  * @param props - {@link MatchupTabProps}
  * @returns The matchup tab.
  */
-export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) {
+export function MatchupTab({
+  goods,
+  isBusy,
+  timeZone,
+  panel,
+}: MatchupTabProps) {
   const {
     selectedMatchId,
     selectedMatch,
@@ -382,33 +387,27 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                     <RosterSprites
                       showNames
                       roster={
-                        goods.rostersByTeam[
-                          selectedMatch.player_1_team_id
-                        ] ?? []
+                        goods.rostersByTeam[selectedMatch.player_1_team_id] ??
+                        []
                       }
                     />
                   </div>
-                  {goods.isCurrentSeason &&
-                    selectedPredictionLock === null && (
-                      <div className="mt-3 flex w-full justify-center">
-                        <MatchPredictionButton
-                          side={{
-                            teamId: selectedMatch.player_1_team_id,
-                            name: selectedMatch.player_1_name,
-                          }}
-                          predictedTeamId={
-                            selectedMatch.my_prediction_team_id
-                          }
-                          predictionCounts={
-                            selectedMatch.prediction_counts
-                          }
-                          disabled={isBusy}
-                          onPick={(teamId) =>
-                            void handlePredict(selectedMatch.id, teamId)
-                          }
-                        />
-                      </div>
-                    )}
+                  {goods.isCurrentSeason && selectedPredictionLock === null && (
+                    <div className="mt-3 flex w-full justify-center">
+                      <MatchPredictionButton
+                        side={{
+                          teamId: selectedMatch.player_1_team_id,
+                          name: selectedMatch.player_1_name,
+                        }}
+                        predictedTeamId={selectedMatch.my_prediction_team_id}
+                        predictionCounts={selectedMatch.prediction_counts}
+                        disabled={isBusy}
+                        onPick={(teamId) =>
+                          void handlePredict(selectedMatch.id, teamId)
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-col items-center gap-1">
                   <span className="text-xs font-bold uppercase tracking-widest text-slate-500">
@@ -473,12 +472,8 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                             teamId: selectedMatch.player_2_team_id,
                             name: selectedMatch.player_2_name,
                           }}
-                          predictedTeamId={
-                            selectedMatch.my_prediction_team_id
-                          }
-                          predictionCounts={
-                            selectedMatch.prediction_counts
-                          }
+                          predictedTeamId={selectedMatch.my_prediction_team_id}
+                          predictionCounts={selectedMatch.prediction_counts}
                           disabled={isBusy}
                           onPick={(teamId) =>
                             void handlePredict(selectedMatch.id, teamId)
@@ -515,18 +510,15 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                 </div>
               ) : selectedMatch.scheduled_at ? (
                 <p className="text-sm text-slate-300">
-                  {formatDateTimeInZone(
-                    selectedMatch.scheduled_at,
-                    timeZone,
-                  )}
+                  {formatDateTimeInZone(selectedMatch.scheduled_at, timeZone)}
                   <span className="ml-2 text-xs text-emerald-300">
                     agreed by both players
                   </span>
                 </p>
               ) : (
                 <p className="text-sm text-slate-500">
-                  No time agreed yet — both players have to agree before
-                  this matchup is scheduled.
+                  No time agreed yet — both players have to agree before this
+                  matchup is scheduled.
                 </p>
               )}
               {selectedMatch.status === "forfeit" &&
@@ -558,14 +550,12 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                   </p>
                   <span
                     className={`text-xs font-medium ${
-                      goods.isCurrentSeason &&
-                      selectedPredictionLock === null
+                      goods.isCurrentSeason && selectedPredictionLock === null
                         ? "text-emerald-300"
                         : "text-slate-500"
                     }`}
                   >
-                    {goods.isCurrentSeason &&
-                    selectedPredictionLock === null
+                    {goods.isCurrentSeason && selectedPredictionLock === null
                       ? "Correct pick = +1 PP"
                       : "Closed"}
                   </span>
@@ -589,8 +579,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                   </>
                 )}
 
-                {selectedPredictionLock !== null ||
-                !goods.isCurrentSeason ? (
+                {selectedPredictionLock !== null || !goods.isCurrentSeason ? (
                   predictionPickName ? (
                     <p className="mt-2 text-xs text-slate-400">
                       Your pick: {predictionPickName}
@@ -608,10 +597,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                         type="button"
                         disabled={isBusy}
                         onClick={() =>
-                          handleRespondToProposal(
-                            selectedMatch.id,
-                            true,
-                          )
+                          handleRespondToProposal(selectedMatch.id, true)
                         }
                         className="rounded-xl bg-emerald-500 px-3.5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
                       >
@@ -621,10 +607,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                         type="button"
                         disabled={isBusy}
                         onClick={() =>
-                          handleRespondToProposal(
-                            selectedMatch.id,
-                            false,
-                          )
+                          handleRespondToProposal(selectedMatch.id, false)
                         }
                         className="rounded-xl border border-rose-800 bg-rose-950/50 px-3.5 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-900/50 disabled:opacity-50"
                       >
@@ -650,9 +633,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() =>
-                        handleCancelProposal(selectedMatch.id)
-                      }
+                      onClick={() => handleCancelProposal(selectedMatch.id)}
                       className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-700 disabled:opacity-50"
                     >
                       Withdraw
@@ -665,7 +646,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                     onClick={openReporting}
                     className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-700 disabled:opacity-50"
                   >
-                    Add Replay
+                    Submit Game
                   </button>
                   <button
                     type="button"
@@ -688,7 +669,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                     onClick={openReporting}
                     className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-100 transition hover:bg-slate-700 disabled:opacity-50"
                   >
-                    Add Replay
+                    Submit Game
                   </button>
                 )}
                 <button
@@ -810,10 +791,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                     value={timePartOfInputValue(scheduleTime)}
                     onChange={(event) =>
                       setScheduleTime(
-                        withInputValueTime(
-                          scheduleTime,
-                          event.target.value,
-                        ),
+                        withInputValueTime(scheduleTime, event.target.value),
                       )
                     }
                     required
@@ -826,9 +804,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                       type="text"
                       value={scheduleNotes}
                       placeholder="Replay room notes, etc."
-                      onChange={(event) =>
-                        setScheduleNotes(event.target.value)
-                      }
+                      onChange={(event) => setScheduleNotes(event.target.value)}
                       maxLength={500}
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
                     />
@@ -855,8 +831,8 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                     </p>
                   ) : availabilityError ? (
                     <p className="mt-2 text-sm text-slate-500">
-                      Availability could not be loaded. You can still
-                      schedule the match.
+                      Availability could not be loaded. You can still schedule
+                      the match.
                     </p>
                   ) : !opponentAvailability?.week ? (
                     <p className="mt-2 text-sm text-slate-500">
@@ -867,9 +843,8 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                   ) : (
                     <>
                       <p className="mt-1 text-xs text-slate-500">
-                        Converted from {opponentAvailability.timeZone}{" "}
-                        into your time zone (
-                        {formatTimeZoneLabel(timeZone)}).
+                        Converted from {opponentAvailability.timeZone} into your
+                        time zone ({formatTimeZoneLabel(timeZone)}).
                       </p>
                       <div className="mt-3 space-y-1.5">
                         {WEEKDAY_LABELS.map((label, dayOfWeek) => {
@@ -900,9 +875,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                                   ? "Unavailable"
                                   : dayWindows
                                       .map((window) =>
-                                        formatAvailabilityWindow(
-                                          window,
-                                        ),
+                                        formatAvailabilityWindow(window),
                                       )
                                       .join(", ")}
                               </span>
@@ -917,9 +890,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                 <div className="flex gap-2 md:col-span-2">
                   <button
                     type="button"
-                    disabled={
-                      isBusy || !timePartOfInputValue(scheduleTime)
-                    }
+                    disabled={isBusy || !timePartOfInputValue(scheduleTime)}
                     onClick={handleProposeTime}
                     className="rounded-xl bg-amber-500 px-3.5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
                   >
@@ -941,9 +912,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                 <Field label="Game">
                   <select
                     value={reportGame}
-                    onChange={(event) =>
-                      setReportGame(event.target.value)
-                    }
+                    onChange={(event) => setReportGame(event.target.value)}
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
                   >
                     {[1, 2, 3]
@@ -964,9 +933,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                 <Field label="Winner">
                   <select
                     value={reportWinner}
-                    onChange={(event) =>
-                      setReportWinner(event.target.value)
-                    }
+                    onChange={(event) => setReportWinner(event.target.value)}
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
                   >
                     <option value="">Select the winner</option>
@@ -1015,9 +982,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                     step={1}
                     value={reportAlive}
                     onChange={(event) =>
-                      setReportAlive(
-                        event.target.value.replace(/[^0-9]/g, ""),
-                      )
+                      setReportAlive(event.target.value.replace(/[^0-9]/g, ""))
                     }
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
                   />
@@ -1042,13 +1007,12 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                       </span>
                     ) : replayRead.winnerResolved ? (
                       <span className="text-xs text-emerald-300">
-                        Filled in the winner and surviving Pokemon from
-                        the replay. Check them before submitting.
+                        Filled in the winner and surviving Pokemon from the
+                        replay. Check them before submitting.
                       </span>
                     ) : (
                       <span className="text-xs text-amber-300">
-                        Winner could not be matched to a team. Set it
-                        manually.
+                        Winner could not be matched to a team. Set it manually.
                       </span>
                     ))}
                 </div>
@@ -1097,15 +1061,11 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                               }
                               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
                             >
-                              <option
-                                value={selectedMatch.player_1_team_id}
-                              >
+                              <option value={selectedMatch.player_1_team_id}>
                                 {selectedMatch.player_1_name}
                               </option>
                               {selectedMatch.player_2_team_id && (
-                                <option
-                                  value={selectedMatch.player_2_team_id}
-                                >
+                                <option value={selectedMatch.player_2_team_id}>
                                   {selectedMatch.player_2_name}
                                 </option>
                               )}
@@ -1131,10 +1091,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                               value={editAlive}
                               onChange={(event) =>
                                 setEditAlive(
-                                  event.target.value.replace(
-                                    /[^0-9]/g,
-                                    "",
-                                  ),
+                                  event.target.value.replace(/[^0-9]/g, ""),
                                 )
                               }
                               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
@@ -1144,9 +1101,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() =>
-                                handleSaveEditResult(result)
-                              }
+                              onClick={() => handleSaveEditResult(result)}
                               className="rounded-xl bg-amber-500 px-3.5 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:opacity-50"
                             >
                               Save edit
@@ -1238,17 +1193,13 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
             <select
               aria-label="Week"
               value={activeUpcomingWeekKey ?? ""}
-              onChange={(event) =>
-                setUpcomingWeekKey(event.target.value)
-              }
+              onChange={(event) => setUpcomingWeekKey(event.target.value)}
               className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
             >
               {upcomingWeekOptions.map((option) => (
                 <option key={option.key} value={option.key}>
                   {option.label}
-                  {option.key === defaultUpcomingWeekKey
-                    ? " (current)"
-                    : ""}
+                  {option.key === defaultUpcomingWeekKey ? " (current)" : ""}
                 </option>
               ))}
             </select>
@@ -1287,10 +1238,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
                   </div>
                   {match.scheduled_at && (
                     <p className="mt-0.5 text-sm text-slate-400">
-                      {formatDateTimeInZone(
-                        match.scheduled_at,
-                        timeZone,
-                      )}
+                      {formatDateTimeInZone(match.scheduled_at, timeZone)}
                     </p>
                   )}
                   <div className="mt-2">
@@ -1325,9 +1273,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
             <select
               aria-label="Week"
               value={activeHistoryWeekKey ?? ""}
-              onChange={(event) =>
-                setHistoryWeekKey(event.target.value)
-              }
+              onChange={(event) => setHistoryWeekKey(event.target.value)}
               className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 focus:border-amber-500 focus:outline-none"
             >
               {historyWeekOptions.map((option) => (
@@ -1340,9 +1286,7 @@ export function MatchupTab({ goods, isBusy, timeZone, panel }: MatchupTabProps) 
         }
       >
         {completedMatches.length === 0 ? (
-          <p className="text-sm text-slate-400">
-            No completed matchups yet.
-          </p>
+          <p className="text-sm text-slate-400">No completed matchups yet.</p>
         ) : visibleCompletedMatches.length === 0 ? (
           <p className="text-sm text-slate-400">
             No completed matchups in this week.

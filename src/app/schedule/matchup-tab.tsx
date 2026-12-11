@@ -624,8 +624,8 @@ export function MatchupTab({
                       {proposalIsMine
                         ? "Change proposed time"
                         : selectedMatch.scheduled_at
-                          ? "Propose a new time"
-                          : "Propose a time"}
+                          ? "Propose New Time"
+                          : "Propose Time"}
                     </button>
                   )}
 

@@ -11,7 +11,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
 
 jobs:
   verify:
@@ -48,58 +47,3 @@ jobs:
       - name: Auth smoke test
         run: npm run smoke:auth
 
-  # Production deploys are gated here instead of on every Git push. Automatic
-  # deployments for `main` are disabled in vercel.json; this job triggers the
-  # deploy hook only when no season is draft_active, so a live draft never sees
-  # the deployment switch that can drop sprite and chunk requests.
-  deploy:
-    needs: verify
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    concurrency:
-      group: production-deploy
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Check for a live draft
-        id: guard
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: |
-          subject=$(git log -1 --pretty=%s)
-
-          if [[ "$subject" == "[deploy-anyway]"* ]]; then
-            echo "Override in the commit subject; deploying." >&2
-            echo "held=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
-            echo "SUPABASE_URL and SUPABASE_SECRET_KEY secrets are required." >&2
-            exit 1
-          fi
-
-          active=$(curl -fsS "$SUPABASE_URL/rest/v1/seasons?select=id&status=eq.draft_active&limit=1" \
-            -H "apikey: $SUPABASE_SECRET_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SECRET_KEY")
-
-          if jq -e 'length == 0' <<<"$active" >/dev/null; then
-            echo "held=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          echo "A draft is active; production deployment held." >&2
-          echo "held=true" >> "$GITHUB_OUTPUT"
-
-      - name: Trigger the production deploy hook
-        if: steps.guard.outputs.held == 'false'
-        env:
-          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
-            echo "VERCEL_DEPLOY_HOOK_URL secret is required." >&2
-            exit 1
-          fi
-          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK_URL"

@@ -35,8 +35,9 @@ The app deploys to Vercel as statically prerendered pages, with Supabase as the
 backend. The build needs the public Supabase values at build time, so set the
 environment before the first deploy.
 
-Production deploys go through a gated deploy hook so a live draft is never
-interrupted; see [docs/deployments.md](docs/deployments.md).
+Production deploys run automatically on pushes to `main`; see
+[docs/deployments.md](docs/deployments.md) for the service worker and client
+recovery notes.
 
 ### Supabase
 

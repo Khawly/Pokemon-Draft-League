@@ -369,7 +369,7 @@ function FreeAgentTable({
                     <PokemonSprite
                       spriteId={row.spriteId}
                       name={row.name}
-                      size={40}
+                      size={48}
                     />
                     <span className="whitespace-nowrap font-medium text-slate-100">
                       {row.name}
@@ -528,7 +528,7 @@ function TierListView({
                     <PokemonSprite
                       spriteId={row.spriteId}
                       name={row.name}
-                      size={40}
+                      size={56}
                     />
                     <div className="min-w-0">
                       <p className="truncate font-medium text-slate-100">
@@ -872,7 +872,7 @@ function TransactionHistory({
                     {entry.isTokenMovement ? (
                       <TokenIcon size={28} />
                     ) : (
-                      <PokemonSprite spriteId={entry.spriteId} name={entry.name} size={28} />
+                      <PokemonSprite spriteId={entry.spriteId} name={entry.name} size={40} />
                     )}
                     <span className="truncate font-medium text-slate-100">
                       {entry.name}

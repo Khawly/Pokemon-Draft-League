@@ -385,7 +385,7 @@ const PoolTableRow = memo(function PoolTableRow({
       </td>
       <td className="px-4 py-3 text-left">
         <div className="flex items-center justify-start gap-3">
-          <Sprite spriteId={row.spriteId} name={row.species_name} size={40} />
+          <Sprite spriteId={row.spriteId} name={row.species_name} size={48} />
           <span className="font-medium text-slate-100">
             {row.species_name}
           </span>
@@ -2230,7 +2230,7 @@ function PoolPageContent() {
                         className="rounded-xl border border-slate-800 bg-slate-950/60 p-2.5"
                       >
                         <div className="flex min-w-0 items-center gap-2">
-                          <Sprite spriteId={row.spriteId} name={row.species_name} size={40} />
+                          <Sprite spriteId={row.spriteId} name={row.species_name} size={56} />
                           <div className="min-w-0 flex-1">
                             <p
                               className="truncate text-sm font-medium text-slate-100"

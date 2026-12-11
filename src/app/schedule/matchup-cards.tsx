@@ -136,13 +136,13 @@ export function RosterSprites({
               src={getSpriteUrl(pokemon.spriteId)}
               alt={pokemon.name}
               title={pokemon.name}
-              width={48}
-              height={48}
+              width={56}
+              height={56}
               loading="lazy"
-              className="relative h-12 w-12 object-contain"
+              className="relative h-14 w-14 object-contain"
             />
           ) : (
-            <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-slate-700 text-sm text-slate-400">
+            <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-slate-700 text-sm text-slate-400">
               ?
             </span>
           )}

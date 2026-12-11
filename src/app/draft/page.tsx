@@ -420,7 +420,7 @@ function DraftTimer({
 
 /**
  * Renders the arena header with league identity, the draft timer, status, and
- * live round/pick info.
+ * quiet hours.
  *
  * @param props - {@link ArenaPanelProps}
  * @returns The header markup.
@@ -447,7 +447,6 @@ function DraftHeader({
 }) {
   const season = goods.season;
   const status = season?.status ?? "draft_pending";
-  const slice = computeDraftSlice(goods);
   const isPaused = season?.draft_paused_at != null;
   const canTogglePause =
     !!isOwner && status === "draft_active" && !!onTogglePause;
@@ -526,37 +525,15 @@ function DraftHeader({
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800 pt-4 text-sm">
-        <div className="flex items-center gap-2">
-          <span className="text-slate-400">Round</span>
-          <span className="font-semibold text-slate-100">
-            {slice.isOver ? "—" : slice.roundNumber}
-          </span>
-          <span className="text-slate-600">/</span>
-          <span className="text-slate-400">{slice.totalRounds}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-slate-400">Pick</span>
-          <span className="font-semibold text-slate-100">
-            {slice.isOver ? "—" : slice.pickInRound}
-          </span>
-          <span className="text-slate-600">/</span>
-          <span className="text-slate-400">
-            {goods.teams.length > 0 ? `${goods.teams.length}` : "—"}
-          </span>
-        </div>
-        {slice.isSnakeReversal && !slice.isOver && (
-          <span className="text-amber-400">Snake reversal</span>
-        )}
-
-        {/*
-          The window itself, in the reader's zone, plus a live marker when it is
-          open right now. Shown whenever the league has quiet hours switched on,
-          not only while active: a member planning a pick needs to know when the
-          timer will be held, which is the one thing they cannot infer from a
-          countdown that is currently running.
-        */}
-        {quietHours.enabled && quietHours.label && (
+      {quietHours.enabled && quietHours.label && (
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800 pt-4 text-sm">
+          {/*
+            The window itself, in the reader's zone, plus a live marker when it
+            is open right now. Shown whenever the league has quiet hours
+            switched on, not only while active: a member planning a pick needs to
+            know when the timer will be held, which is the one thing they cannot
+            infer from a countdown that is currently running.
+          */}
           <span
             className={
               quietHours.activeNow ? "text-amber-300" : "text-slate-400"
@@ -570,12 +547,8 @@ function DraftHeader({
             Quiet hours {quietHours.label}
             {quietHours.activeNow ? " · active now" : ""}
           </span>
-        )}
-
-        {slice.isOver && (
-          <span className="font-semibold text-emerald-300">Complete</span>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   );
 }
@@ -833,7 +806,8 @@ function usePickBoardRows(goods: DraftGoods): PickBoardRow[] {
 }
 
 /**
- * The pick board panel: owns the view toggle and renders the chosen view.
+ * The pick board panel: owns the view toggle, carries the live round and pick
+ * counters beside its heading, and renders the chosen view.
  *
  * Three views share one header and one set of resolved rows:
  *
@@ -880,9 +854,37 @@ function PickBoard({ goods }: ArenaPanelProps) {
   return (
     <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-xl shadow-slate-950/30">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-          Draft Board
-        </h2>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
+            Draft Board
+          </h2>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-slate-400">Round</span>
+            <span className="font-semibold text-slate-100">
+              {slice.isOver ? "—" : slice.roundNumber}
+            </span>
+            <span className="text-slate-600">/</span>
+            <span className="text-slate-400">{slice.totalRounds}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-slate-400">Pick</span>
+            <span className="font-semibold text-slate-100">
+              {slice.isOver ? "—" : slice.pickInRound}
+            </span>
+            <span className="text-slate-600">/</span>
+            <span className="text-slate-400">
+              {goods.teams.length > 0 ? `${goods.teams.length}` : "—"}
+            </span>
+          </div>
+          {slice.isSnakeReversal && !slice.isOver && (
+            <span className="text-sm text-amber-400">Snake reversal</span>
+          )}
+          {goods.season?.status === "draft_complete" && (
+            <span className="text-sm font-semibold text-emerald-300">
+              Complete
+            </span>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {PICK_BOARD_LAYOUT_OPTIONS.map((option) => (
@@ -955,8 +957,8 @@ function PickBoardCards({
    * width, with the board's own horizontal scroll absorbing any excess.
    */
   const cellLayoutClasses = cardsInRow
-    ? "flex h-[3.25rem] w-full items-center justify-start gap-2 overflow-hidden text-left"
-    : "flex h-[6.5rem] w-44 shrink-0 flex-col items-center justify-center gap-1 overflow-hidden text-center";
+    ? "flex h-[4.5rem] w-full items-center justify-start gap-2 overflow-hidden text-left"
+    : "flex h-[9rem] w-48 shrink-0 flex-col items-center justify-center gap-1 overflow-hidden text-center";
 
   const pickTextBlockClasses = cardsInRow
     ? "min-w-0 flex-1 overflow-hidden"
@@ -990,7 +992,7 @@ function PickBoardCards({
             key={row.userId}
             className={`rounded-2xl border p-3 transition ${
               cardsInRow
-                ? "min-w-[15rem] flex-1 shrink-0 sm:min-w-[16rem]"
+                ? "min-w-[17rem] flex-1 shrink-0 sm:min-w-[18rem]"
                 : "w-full"
             } ${
               isOnClock
@@ -1061,7 +1063,7 @@ function PickBoardCards({
                 return (
                   <div
                     key={round}
-                    className={`rounded-lg border px-2 py-1.5 transition ${
+                    className={`rounded-lg border px-2.5 py-1.5 transition ${
                       isCurrentSlot
                         ? "border-amber-400/70 bg-amber-500/10"
                         : pick
@@ -1099,7 +1101,7 @@ function PickBoardCards({
                      * column cell is a stack, so the label spans it instead.
                      */}
                     <span
-                      className={`shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-500 ${
+                      className={`shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-500 ${
                         cardsInRow ? "w-7" : "w-full"
                       }`}
                     >
@@ -1120,10 +1122,10 @@ function PickBoardCards({
                                 : 0
                             }
                             name={pick.species_name ?? "Picked"}
-                            size={28}
+                            size={56}
                           />
                           <div className={pickTextBlockClasses}>
-                            <p className="truncate text-xs font-medium text-slate-100">
+                            <p className="truncate text-sm font-medium text-slate-100">
                               {pick.species_name}
                             </p>
                             <div className={chipRowClasses}>
@@ -1139,7 +1141,7 @@ function PickBoardCards({
                                 .map((type) => (
                                   <span
                                     key={type}
-                                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
                                       TYPE_STYLES[type ?? ""] ??
                                       "bg-slate-700 text-slate-200"
                                     }`}
@@ -1148,7 +1150,7 @@ function PickBoardCards({
                                   </span>
                                 ))}
                               {pick.tier_value > 0 && (
-                                <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
+                                <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[11px] font-bold text-slate-200">
                                   T{pick.tier_value}
                                 </span>
                               )}
@@ -1157,7 +1159,7 @@ function PickBoardCards({
                         </>
                       )
                     ) : (
-                      <span className="text-[11px] font-medium text-slate-500">
+                      <span className="text-xs font-medium text-slate-500">
                         Round {round} · Pick #{row.overallPickFor(round)}
                       </span>
                     )}
@@ -1719,7 +1721,7 @@ const PoolPanel = memo(function PoolPanel({
                         <Sprite
                           spriteId={row.spriteId}
                           name={row.species_name}
-                          size={40}
+                          size={48}
                         />
                         <span className="font-medium text-slate-100">
                           {row.species_name}
@@ -1857,7 +1859,7 @@ const PoolPanel = memo(function PoolPanel({
                           <Sprite
                             spriteId={row.spriteId}
                             name={row.species_name}
-                            size={44}
+                            size={56}
                           />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-slate-100">
@@ -1869,7 +1871,7 @@ const PoolPanel = memo(function PoolPanel({
                                 .map((type) => (
                                   <span
                                     key={type}
-                                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
                                       TYPE_STYLES[type ?? ""] ??
                                       "bg-slate-700 text-slate-200"
                                     }`}
@@ -1954,7 +1956,7 @@ function PickConfirm({
             form such as raichu-alola carries a 10001+ id, and drawing row.dex
             would show the base form in the confirmation.
           */}
-          <Sprite spriteId={row.spriteId} name={row.species_name} size={56} />
+          <Sprite spriteId={row.spriteId} name={row.species_name} size={64} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-slate-100">
               {row.species_name}
@@ -2063,7 +2065,7 @@ function RoundPicker({
         </p>
 
         <div className="mt-4 flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-          <Sprite spriteId={row.spriteId} name={row.species_name} size={48} />
+          <Sprite spriteId={row.spriteId} name={row.species_name} size={56} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-slate-100">
               {row.species_name}
@@ -2629,7 +2631,7 @@ function PriorityPanel({
                       <Sprite
                         spriteId={entry.spriteId}
                         name={entry.species_name}
-                        size={36}
+                        size={48}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">

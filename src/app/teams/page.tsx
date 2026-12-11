@@ -371,7 +371,7 @@ function TeamStatsTable({
                       <PokemonSprite
                         spriteId={pokemon.spriteId}
                         name={pokemon.name}
-                        size={40}
+                        size={48}
                       />
                       <span className="whitespace-nowrap font-medium text-slate-100">
                         {pokemon.name}
@@ -632,7 +632,7 @@ function DefensiveTypingGrid({
                       <PokemonSprite
                         spriteId={pokemon.spriteId}
                         name={pokemon.name}
-                        size={32}
+                        size={40}
                       />
                       <span className="whitespace-nowrap font-medium text-slate-100">
                         {pokemon.name}

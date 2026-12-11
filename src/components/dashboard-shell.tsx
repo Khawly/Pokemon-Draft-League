@@ -197,13 +197,13 @@ function RosterStrip({ roster }: RosterStripProps) {
               <img
                 src={getSpriteUrl(pokemon.spriteId)}
                 alt={pokemon.name}
-                width={64}
-                height={64}
+                width={72}
+                height={72}
                 loading="lazy"
-                className="relative h-16 w-16 object-contain"
+                className="relative h-[72px] w-[72px] object-contain"
               />
             ) : (
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-slate-700 text-base text-slate-400">
+              <span className="relative flex h-[72px] w-[72px] items-center justify-center rounded-full bg-slate-700 text-base text-slate-400">
                 ?
               </span>
             )}
@@ -322,13 +322,13 @@ function LineupSprites({ roster }: LineupSpritesProps) {
             <img
               src={getSpriteUrl(pokemon.spriteId)}
               alt={pokemon.name}
-              width={48}
-              height={48}
+              width={60}
+              height={60}
               loading="lazy"
-              className="relative h-12 w-12 object-contain"
+              className="relative h-[60px] w-[60px] object-contain"
             />
           ) : (
-            <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-slate-700 text-sm text-slate-400">
+            <span className="relative flex h-[60px] w-[60px] items-center justify-center rounded-full bg-slate-700 text-sm text-slate-400">
               ?
             </span>
           )}

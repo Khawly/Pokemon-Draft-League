@@ -240,7 +240,7 @@ function PokemonPicker({
                       : "border-slate-800 bg-slate-950/40 hover:border-slate-600"
                   }`}
                 >
-                  <PokemonSprite spriteId={row.spriteId} name={row.name} size={28} />
+                  <PokemonSprite spriteId={row.spriteId} name={row.name} size={40} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-slate-100">
                       {row.name}
@@ -743,7 +743,7 @@ function TradeSidePanel({
         <ul className="mt-2 space-y-2">
           {items.map((item) => (
             <li key={item.pokemon_id} className="flex items-center gap-3">
-              <PokemonSprite spriteId={item.spriteId} name={item.name} size={32} />
+              <PokemonSprite spriteId={item.spriteId} name={item.name} size={44} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-slate-100">
                   {item.name}

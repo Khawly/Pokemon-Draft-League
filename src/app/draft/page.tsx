@@ -2059,7 +2059,7 @@ function RoundPicker({
         className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl shadow-slate-950/60"
         onClick={(event) => event.stopPropagation()}
       >
-        <h2 className="text-lg font-bold text-white">Add To Priority List</h2>
+        <h2 className="text-lg font-bold text-white">Add to Priority List</h2>
         <p className="mt-1 text-sm text-slate-400">
           Choose the round to add this Pokémon to.
         </p>
@@ -2260,7 +2260,7 @@ function PriorityCardEditor({
             onClick={onRemove}
             className="w-full rounded-xl border border-red-800 bg-red-950/60 px-4 py-2.5 text-sm font-bold text-red-200 transition hover:bg-red-900/60"
           >
-            Remove From List
+            Remove from List
           </button>
           <button
             type="button"

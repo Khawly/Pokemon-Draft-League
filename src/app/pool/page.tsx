@@ -2040,7 +2040,7 @@ function PoolPageContent() {
                   onClick={() => handleBulkStatus(true)}
                   className="rounded-lg border border-emerald-700 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-200"
                 >
-                  Set In Pool
+                  Set in Pool
                 </button>
                 <button
                   type="button"

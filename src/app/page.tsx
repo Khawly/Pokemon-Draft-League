@@ -52,7 +52,7 @@ const FEATURES: Feature[] = [
   {
     icon: "📋",
     tone: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
-    title: "Rosters And Budgets",
+    title: "Rosters and Budgets",
     description:
       "Assign tiers, track token salaries, add free agents, and keep an auditable transaction ledger.",
   },
@@ -66,14 +66,14 @@ const FEATURES: Feature[] = [
   {
     icon: "📅",
     tone: "border-violet-500/30 bg-violet-500/15 text-violet-300",
-    title: "Schedules And Results",
+    title: "Schedules and Results",
     description:
       "Share availability, agree match times, submit results, and follow live standings.",
   },
   {
     icon: "🏆",
     tone: "border-rose-500/30 bg-rose-500/15 text-rose-300",
-    title: "Playoffs And History",
+    title: "Playoffs and History",
     description:
       "Run championship brackets, the consolation Toilet Bowl, and a Hall of Fame for every champion.",
   },
@@ -94,12 +94,12 @@ const STEPS = [
       "Name the league, choose the player count, and invite your trainers with a private link.",
   },
   {
-    title: "Build The Pool And Draft",
+    title: "Build the Pool and Draft",
     description:
       "Configure the Pokémon pool and tiers, set the draft order, then run the draft live.",
   },
   {
-    title: "Play Out The Season",
+    title: "Play Out the Season",
     description:
       "Manage rosters, trade, schedule matches, report results, and crown a champion.",
   },
@@ -299,11 +299,11 @@ export default function Home() {
         <section className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
           <div className="space-y-6">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-amber-400">
-              League Management, Built For Trainers
+              League Management, Built for Trainers
             </p>
             <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              Run Your Pokémon League From The{" "}
-              <span className="text-amber-400">First Pick</span> To The{" "}
+              Run Your Pokémon League from the{" "}
+              <span className="text-amber-400">First Pick</span> to the{" "}
               <span className="text-amber-400">Final Crown</span>.
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -387,7 +387,7 @@ export default function Home() {
               id="how-heading"
               className="mt-2 text-2xl font-bold text-white sm:text-3xl"
             >
-              From League Setup To Championship Night.
+              From League Setup to Championship Night.
             </h2>
           </div>
 

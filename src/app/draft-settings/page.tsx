@@ -543,7 +543,7 @@ function DraftSettingsPageContent() {
             >
               <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="text-lg font-semibold text-white">
-                Draft Date And Time
+                Draft Date and Time
               </h2>
               <SettingInfo label="Draft date and time">
                 When the draft is scheduled to start. Every other member is
@@ -646,7 +646,7 @@ function DraftSettingsPageContent() {
               </div>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Enable Costs For Pokémon</span>
+                <span>Enable Costs for Pokémon</span>
                 <input
                   type="checkbox"
                   checked={enableCosts}

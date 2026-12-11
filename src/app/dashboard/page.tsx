@@ -277,7 +277,7 @@ function DashboardPageContent() {
             Welcome, {sessionUser.displayName}
           </p>
           <h1 className="mt-3 text-3xl font-bold text-white">
-            You Are Not In A League Yet.
+            You Are Not in a League Yet.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-400">
             Create a new league to run your own draft and season, or join an

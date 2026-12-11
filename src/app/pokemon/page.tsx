@@ -652,7 +652,7 @@ function PickupConfirmDialog({
         {isOwner && (
           <label className="mt-4 block">
             <span className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-              Add To Team
+              Add to Team
             </span>
             <select
               value={teamId ?? ""}

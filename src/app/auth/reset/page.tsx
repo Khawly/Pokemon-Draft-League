@@ -169,7 +169,7 @@ export default function ResetPasswordPage() {
                 Account Recovery
               </p>
               <h1 className="mt-3 text-2xl font-bold text-white sm:text-3xl">
-                Set A New Password
+                Set a New Password
               </h1>
               <p className="mt-2 text-sm text-slate-400">
                 Choose a password for your account. The reset link has already

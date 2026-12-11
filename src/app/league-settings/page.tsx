@@ -1493,7 +1493,7 @@ function LeagueSettingsPageContent() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Number Of Players
+                  Number of Players
                 </label>
                 <input
                   type="number"
@@ -1560,7 +1560,7 @@ function LeagueSettingsPageContent() {
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
             <div className="space-y-5">
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owner Has To Approve Trades</span>
+                <span>Owner Has to Approve Trades</span>
                 <input
                   type="checkbox"
                   checked={adminsApproveTrades}
@@ -1577,7 +1577,7 @@ function LeagueSettingsPageContent() {
               </label>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owners/Admins Vote On Approving Trades</span>
+                <span>Owners/Admins Vote on Approving Trades</span>
                 <input
                   type="checkbox"
                   checked={ownersAdminsVoteOnTrades}
@@ -1598,7 +1598,7 @@ function LeagueSettingsPageContent() {
               */}
               {pokemonCostsEnabled && (
                 <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                  <span>Allow Tokens To Be Traded</span>
+                  <span>Allow Tokens to Be Traded</span>
                   <input
                     type="checkbox"
                     checked={allowTokenTrades}

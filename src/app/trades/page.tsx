@@ -1017,7 +1017,7 @@ function ProposalBuilder({
       <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
         <label className="block">
           <span className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">
-            Trade With
+            Trade with
           </span>
           <select
             value={recipientId}

@@ -66,7 +66,7 @@ interface PolicySection {
 const POLICY_SECTIONS: PolicySection[] = [
   {
     id: "collect",
-    heading: "What We Collect And Why",
+    heading: "What We Collect and Why",
     subsections: [
       {
         title: "Your Account",
@@ -77,7 +77,7 @@ const POLICY_SECTIONS: PolicySection[] = [
         ],
       },
       {
-        title: "Your Leagues And Games",
+        title: "Your Leagues and Games",
         paragraphs: [
           "We store what you and your leagues do on Pokémon Draft League: leagues, teams, drafts and pick queues, rosters, trades, free-agent pickups, salary transactions, schedules, availability and time zones, agreed match times, predictions, results, standings, playoffs, honors and badges, and league rules.",
           "When you submit a Pokémon Showdown replay, our server reads the public replay to work out the winner. The replay is already public on Pokémon Showdown, and we keep only the link you gave us, not a private copy of the battle.",
@@ -96,7 +96,7 @@ const POLICY_SECTIONS: PolicySection[] = [
         ],
       },
       {
-        title: "Logs And Email",
+        title: "Logs and Email",
         paragraphs: [
           "Like most websites, our servers and hosting providers log requests, including IP address, browser type, the page requested and the time. We use these logs to keep the site secure and to fix problems. If you email us, we keep the conversation so we have it if you write again.",
         ],
@@ -144,7 +144,7 @@ const POLICY_SECTIONS: PolicySection[] = [
   },
   {
     id: "legal-bases",
-    heading: "Legal Bases (EU And UK)",
+    heading: "Legal Bases (EU and UK)",
     paragraphs: ["If you're in the EU or the UK, we rely on:"],
     bullets: [
       "Contract: to run your account and your leagues.",

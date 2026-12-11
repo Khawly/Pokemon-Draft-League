@@ -1,4 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "node scripts/deploy-guard.mjs"
+  "ignoreCommand": "node scripts/deploy-guard.mjs",
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
 }

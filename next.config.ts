@@ -87,6 +87,19 @@ const nextConfig: NextConfig = {
         ],
       },
       /*
+       * The service worker must be revalidated so a new version is picked up
+       * promptly; everything it caches is handled inside the worker.
+       */
+      {
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
+      },
+      /*
        * The sprite, trainer, and badge filenames are stable, so a month of
        * freshness plus stale-while-revalidate removes almost all repeat requests
        * without pinning an updated image forever.

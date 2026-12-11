@@ -27,19 +27,50 @@ production builds it asks Supabase whether any season is `draft_active`:
 
 Preview deployments always build, so pull requests still get previews.
 
+## Production deploys go through a deploy hook
+
+Automatic deployments for `main` are disabled in `vercel.json`:
+
+```json
+"git": {
+  "deploymentEnabled": {
+    "main": false
+  }
+}
+```
+
+Feature branches still build previews. A push to `main` runs CI, then the
+`deploy` job checks Supabase and triggers a Vercel **Deploy Hook** only when no
+season is `draft_active`. This means a draft no longer sees a production
+deployment being created and canceled at all.
+
+One-time setup:
+
+1. Create a Vercel deploy hook for `main` under **Settings → Git → Deploy
+   Hooks**.
+2. Add these GitHub Actions secrets:
+   - `VERCEL_DEPLOY_HOOK_URL` — the hook URL
+   - `SUPABASE_URL` — the project URL
+   - `SUPABASE_SECRET_KEY` — the service-role secret
+
+The `ignoreCommand` guard remains as a second check at build time, so a draft
+that starts between the GitHub check and the Vercel build still holds the
+deploy.
+
 ### Shipping during a draft anyway
 
-Start the commit subject with `[deploy-anyway]`. The guard sees it and builds.
-Use this only for a fix that cannot wait, and expect open draft tabs to need a
-refresh. The marker is matched on the subject line only, so documenting it in a
-commit body does not trigger it.
+Start the commit subject with `[deploy-anyway]`. The deploy job skips its draft
+check and triggers the hook, and the Vercel guard also builds. Use this only for
+a fix that cannot wait, and expect open draft tabs to need a refresh. The marker
+is matched on the subject line only, so documenting it in a commit body does not
+trigger it.
 
 ### Deploying a commit the guard skipped
 
-The skipped commit was never deployed. Once the last draft finishes, either:
-
-- open the canceled deployment in Vercel and use **Redeploy**, or
-- push an empty commit (`git commit --allow-empty -m "Deploy after draft"`).
+The skipped commit was never deployed. Once the last draft finishes, run the
+**CI** workflow manually from GitHub Actions on `main` (`Run workflow`). The
+verify job runs again, then the deploy job sees no active draft and triggers the
+hook for the latest `main` commit. No empty commit is needed.
 
 ## The complete fix on Pro
 
@@ -58,10 +89,27 @@ deployment is itself broken. Reloading is safe during a draft: picks, timers and
 priority lists live on the server, and the draft arena reloads from the current
 state.
 
+## Static-asset service worker
+
+Vercel's free tier has no Skew Protection, so `public/sw.js` keeps the immutable
+assets an open tab has already loaded:
+
+- `/_next/static/*`
+- `/sprites/*`
+- `/trainers/*`
+- `/badges/*`
+- `/images/*`
+
+It never caches HTML, RSC payloads, API routes, or Supabase requests. A refresh
+still receives the newest page, while an open draft keeps its sprites and
+already-loaded chunks across a deploy. If a bad asset needs to be evicted, bump
+`CACHE_NAME` in `public/sw.js`; the activate handler deletes the old cache.
+
 ## Recommended process
 
 1. Merge and deploy outside scheduled draft windows.
-2. Let the guard skip production builds while a draft is active.
-3. After the last draft, redeploy the skipped commit.
+2. Let the deploy job hold production deployments while a draft is active.
+3. After the last draft, run the CI workflow manually on `main` to deploy the
+   held commit.
 4. If an urgent fix is required during a draft, use `[deploy-anyway]` and tell
    the members to refresh if their tab misbehaves.

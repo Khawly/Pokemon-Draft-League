@@ -91,7 +91,6 @@ function DraftSettingsPageContent() {
    * typing; the numeric value is resolved when the form is saved.
    */
   const [totalTokenSalary, setTotalTokenSalary] = useState("100");
-  const [allowPerTeamSalary, setAllowPerTeamSalary] = useState(false);
   /** Raw input string, so the pick limit can also be cleared while typing. */
   const [pickTimeLimit, setPickTimeLimit] = useState("5");
   const [autoPickOnTimeout, setAutoPickOnTimeout] = useState(false);
@@ -134,7 +133,6 @@ function DraftSettingsPageContent() {
     totalRounds: "1",
     enableCosts: false,
     totalTokenSalary: "100",
-    allowPerTeamSalary: false,
     pickTimeLimit: "5",
     autoPickOnTimeout: false,
     skipPlayerOnTimeout: false,
@@ -156,8 +154,8 @@ function DraftSettingsPageContent() {
       ? "The draft for this season is underway, so these settings are read-only."
       : "The draft for this season is complete, so these settings are read-only.";
   /**
-   * Everything except "Players can have different Total Salary": past seasons
-   * are always locked, and the current season locks once its draft starts.
+   * Past seasons are always locked, and the current season locks once its draft
+   * starts.
    */
   const settingsLocked = !isCurrentSeason || draftHasStarted;
 
@@ -216,7 +214,6 @@ function DraftSettingsPageContent() {
           totalRounds: String(settingsData.total_rounds || 1),
           enableCosts: Boolean(settingsData.enable_pokemon_costs),
           totalTokenSalary: String(settingsData.total_token_salary ?? 100),
-          allowPerTeamSalary: Boolean(settingsData.allow_per_team_salary),
           pickTimeLimit: String(settingsData.pick_time_limit_minutes || 5),
           autoPickOnTimeout: Boolean(settingsData.auto_pick_on_timeout),
           skipPlayerOnTimeout: Boolean(settingsData.skip_player_on_timeout),
@@ -239,7 +236,6 @@ function DraftSettingsPageContent() {
         setTotalRounds(nextSettings.totalRounds);
         setEnableCosts(nextSettings.enableCosts);
         setTotalTokenSalary(nextSettings.totalTokenSalary);
-        setAllowPerTeamSalary(nextSettings.allowPerTeamSalary);
         setPickTimeLimit(nextSettings.pickTimeLimit);
         setAutoPickOnTimeout(nextSettings.autoPickOnTimeout);
         setSkipPlayerOnTimeout(nextSettings.skipPlayerOnTimeout);
@@ -276,9 +272,8 @@ function DraftSettingsPageContent() {
 
     /*
      * The controls are already disabled once the draft starts, but compare
-     * against the loaded snapshot anyway: the salary-sharing checkbox is the
-     * only setting that may still change, and a stale DOM must not slip a draft
-     * rule through with it.
+     * against the loaded snapshot anyway: a stale DOM must not slip a draft rule
+     * through.
      */
     if (draftHasStarted) {
       const original = originalSettingsRef.current;
@@ -297,7 +292,7 @@ function DraftSettingsPageContent() {
 
       if (lockedFieldChanged) {
         setError(
-          "The draft has started, so only the salary-sharing setting can still change.",
+          "The draft has started, so these settings are read-only.",
         );
         return;
       }
@@ -382,7 +377,6 @@ function DraftSettingsPageContent() {
         total_rounds: parsedTotalRounds,
         enable_pokemon_costs: enableCosts,
         total_token_salary: enableCosts ? parsedTotalTokenSalary : null,
-        allow_per_team_salary: allowPerTeamSalary,
         pick_time_limit_minutes: parsedPickTimeLimit,
         auto_pick_on_timeout: autoPickOnTimeout,
         skip_player_on_timeout: skipPlayerOnTimeout,
@@ -408,7 +402,6 @@ function DraftSettingsPageContent() {
         totalRounds: String(parsedTotalRounds),
         enableCosts,
         totalTokenSalary,
-        allowPerTeamSalary,
         pickTimeLimit,
         autoPickOnTimeout,
         skipPlayerOnTimeout,
@@ -510,10 +503,7 @@ function DraftSettingsPageContent() {
             <p className="font-semibold uppercase tracking-[0.15em] text-amber-300">
               {draftStatusLabel}
             </p>
-            <p className="mt-1">
-              {draftStatusDetail} Only &quot;Players can have different Total
-              Salary&quot; can still be changed.
-            </p>
+            <p className="mt-1">{draftStatusDetail}</p>
           </div>
         )}
 
@@ -679,28 +669,6 @@ function DraftSettingsPageContent() {
 
             </div>
             </fieldset>
-
-            {/*
-              The one setting that stays editable after the draft starts: whether
-              teams may carry different budgets. Past seasons still lock it.
-            */}
-            <label
-              className={`mt-5 flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 ${
-                !isCurrentSeason ? "opacity-60" : ""
-              }`}
-            >
-              <span>Players Can Have Different Total Salary</span>
-              <input
-                type="checkbox"
-                checked={allowPerTeamSalary}
-                disabled={!isCurrentSeason || isSaving}
-                onChange={(event) => {
-                  setAllowPerTeamSalary(event.target.checked);
-                  setHasUnsavedChanges(true);
-                }}
-                className="h-4 w-4 accent-amber-500 disabled:cursor-not-allowed"
-              />
-            </label>
           </Card>
 
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">

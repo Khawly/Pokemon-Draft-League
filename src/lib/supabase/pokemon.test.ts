@@ -569,7 +569,7 @@ describe("transactionNamesTeam", () => {
 describe("TRANSACTION_SOURCES", () => {
   it("lists exactly the values the ledger's check constraint allows", () => {
     // Mirrors transactions_source_check, last widened in
-    // 20261187_weekly_allowance_and_salary_history.sql. The feed filters on
+    // 20261229_token_balance_and_bonus_tokens.sql. The feed filters on
     // `draft_pick` with a plain inequality, so a rename on either side would not
     // throw; it would quietly put every draft pick back into the panel. This is
     // the one place that mismatch would be visible from.
@@ -579,10 +579,11 @@ describe("TRANSACTION_SOURCES", () => {
       "trade",
       "release",
       "weekly_allowance",
+      "token_adjustment",
     ]);
   });
 
-  it("names draft_pick, the one source the league feed excludes", () => {
+  it("names draft_pick, which the league feed excludes", () => {
     expect(TRANSACTION_SOURCES).toContain("draft_pick");
   });
 

@@ -1,13 +1,13 @@
 /*
  * Members settings page for the Pokemon Draft League.
  *
- * Displays the roster of an active league with per-member roles, optional
- * per-team salary editing, and owner-only actions (promote to admin, demote,
- * transfer ownership, remove). All members have read-only roster access and can
- * leave the league themselves. Join dates are shown in the time zone the member
- * picked in user settings. Each member's name is rendered in the colour they
- * picked in their own profile. The bottom section lists the selected season's
- * total-token-salary edits, newest first.
+ * Displays the roster of an active league with per-member roles, each member's
+ * live token balance, and owner-only actions (promote to admin, demote, transfer
+ * ownership, remove, adjust balances). All members have read-only roster access
+ * and can leave the league themselves. Join dates are shown in the time zone the
+ * member picked in user settings. Each member's name is rendered in the colour
+ * they picked in their own profile. The bottom section lists the selected
+ * season's token history, newest first.
  */
 "use client";
 
@@ -32,16 +32,15 @@ import { leaveLeague, transferLeagueOwnership } from "@/lib/supabase/leagues";
 import {
   loadMembersPageData,
   loadMembersRoster,
-  loadSalaryEditHistory,
+  loadTokenHistory,
   removeMember,
   updateMemberRole,
   updateMemberTitle,
   type MemberRow,
-  type SalaryEditRow,
+  type TokenHistoryRow,
 } from "@/lib/supabase/members";
-import { updateTeamSalaryForSeason } from "@/lib/supabase/teams";
+import { setMemberBalance } from "@/lib/supabase/teams";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
-import { requireInteger } from "@/lib/validation";
 
 
 /**
@@ -133,37 +132,41 @@ function MembersSettingsPageContent() {
   const [leagueId, setLeagueId] = useState<string | null>(null);
   const [leagueName, setLeagueName] = useState("");
   const [members, setMembers] = useState<MemberRow[]>([]);
-  /** The selected season's recorded total-token-salary changes, newest first. */
-  const [salaryHistory, setSalaryHistory] = useState<SalaryEditRow[]>([]);
-  /**
-   * The salary each member had when the page last loaded or saved, keyed by
-   * user id. Compared against the editable row to show the previous value while
-   * an unsaved edit is staged.
-   */
-  const [savedSalaries, setSavedSalaries] = useState<
-    Record<string, number | null>
-  >({});
+  /** The selected season's recorded token changes, newest first. */
+  const [tokenHistory, setTokenHistory] = useState<TokenHistoryRow[]>([]);
   /** The title each member had when the page last loaded or saved. */
   const [savedTitles, setSavedTitles] = useState<
     Record<string, MemberTitle | null>
   >({});
   const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
   const [ownerUserId, setOwnerUserId] = useState<string | null>(null);
-  const [allowPerTeamSalary, setAllowPerTeamSalary] = useState(false);
+  /** Whether the league charges tokens for Pokémon, which makes a balance real. */
+  const [enablePokemonCosts, setEnablePokemonCosts] = useState(false);
   const [defaultTotalTokenSalary, setDefaultTotalTokenSalary] = useState(0);
-  /** The season whose team salaries this page is showing. */
+  /** The season whose balances this page is showing. */
   const [season, setSeason] = useState<{
     id: string;
     season_number: number;
     name: string | null;
+    status: string;
   } | null>(null);
-  const [hasMemberSalaryChanges, setHasMemberSalaryChanges] = useState(false);
+  /**
+   * Each member's balance when the page last loaded or saved. A staged balance
+   * is written as the signed difference on Save Changes.
+   */
+  const [savedBalances, setSavedBalances] = useState<
+    Record<string, number | null>
+  >({});
   /** Any title that differs from the value it had at the last load or save. */
   const hasMemberTitleChanges = members.some(
     (member) => member.title !== (savedTitles[member.user_id] ?? null),
   );
-  const hasMemberChanges =
-    hasMemberSalaryChanges || hasMemberTitleChanges;
+  /** Any balance that differs from the value it had at the last load or save. */
+  const hasMemberBalanceChanges = members.some(
+    (member) => member.token_balance !== (savedBalances[member.user_id] ?? null),
+  );
+  const isOwner = currentUserRole === "owner" || currentUserId === ownerUserId;
+  const hasMemberChanges = hasMemberBalanceChanges || hasMemberTitleChanges;
   /** The member id currently showing "Copied!" feedback. */
   const [copiedMemberId, setCopiedMemberId] = useState<string | null>(null);
   const confirmLeaveSettings = useUnsavedChangesPrompt({
@@ -207,24 +210,23 @@ function MembersSettingsPageContent() {
         setLeagueName(data.league.name);
         setOwnerUserId(data.league.owner_id);
         setSeason(data.season);
-        setAllowPerTeamSalary(data.allowPerTeamSalary);
+        setEnablePokemonCosts(data.enablePokemonCosts);
         setDefaultTotalTokenSalary(data.defaultTotalTokenSalary);
         setMembers(data.members);
-        setSavedSalaries(
-          Object.fromEntries(
-            data.members.map((member) => [
-              member.user_id,
-              member.total_token_salary,
-            ]),
-          ),
-        );
         setSavedTitles(
           Object.fromEntries(
             data.members.map((member) => [member.user_id, member.title]),
           ),
         );
-        setHasMemberSalaryChanges(false);
-        setSalaryHistory(data.salaryHistory);
+        setSavedBalances(
+          Object.fromEntries(
+            data.members.map((member) => [
+              member.user_id,
+              member.token_balance,
+            ]),
+          ),
+        );
+        setTokenHistory(data.tokenHistory);
         setCurrentUserRole(data.currentUserRole);
       } catch (caughtError) {
         const message =
@@ -270,8 +272,13 @@ function MembersSettingsPageContent() {
 
       return {
         ...member,
-        /* Role reloads must not discard a salary or title the owner staged. */
+        /*
+         * Role reloads must not discard a salary, balance, or title the page is
+         * already showing: the roster read carries no season figures.
+         */
         total_token_salary: existing?.total_token_salary ?? null,
+        token_balance: existing?.token_balance ?? null,
+        team_id: existing?.team_id ?? null,
         title: existing?.title ?? member.title,
       };
     });
@@ -283,16 +290,18 @@ function MembersSettingsPageContent() {
     );
   }, [leagueId, currentUserId, members]);
 
-  const isOwner = currentUserRole === "owner" || currentUserId === ownerUserId;
-
   /**
-   * Updates a member's per-team token salary in local state.
-   * Only applies when per-team salary is enabled and the viewer is the owner.
-   * @param targetUserId - The user id of the member being edited.
-   * @param nextValue - The raw input value to parse into a salary.
+   * Stages a member's live token balance locally.
+   *
+   * The owner edits the number with the input's arrows or keyboard; Save Changes
+   * writes the signed difference to the ledger. Only owners may adjust, and only
+   * for members who already have a team (the draft creates them).
+   *
+   * @param targetUserId - The member whose balance is staged.
+   * @param nextValue - The raw input value to parse into a balance.
    */
-  function handleMemberSalaryChange(targetUserId: string, nextValue: string) {
-    if (!allowPerTeamSalary || !isOwner) {
+  function handleMemberBalanceChange(targetUserId: string, nextValue: string) {
+    if (!isOwner || !enablePokemonCosts) {
       return;
     }
 
@@ -303,48 +312,45 @@ function MembersSettingsPageContent() {
         member.user_id === targetUserId
           ? {
               ...member,
-              total_token_salary: Number.isFinite(numericValue)
-                ? Math.max(0, numericValue)
-                : null,
+              token_balance: Number.isFinite(numericValue)
+                ? Math.max(0, Math.trunc(numericValue))
+                : 0,
             }
           : member,
       ),
     );
-    setHasMemberSalaryChanges(true);
+    setSuccessMessage(null);
+    setError(null);
   }
 
-  /** Saves staged salary and title changes. */
+  /** Saves staged balance and title changes. */
   async function saveMemberChanges() {
     if (!leagueId || !isOwner || !hasMemberChanges) {
       return;
     }
 
-    const hasSalaryChanges = allowPerTeamSalary && hasMemberSalaryChanges;
     const titleUpdates = members.filter(
       (member) => member.title !== (savedTitles[member.user_id] ?? null),
     );
+    const balanceUpdates = members
+      .map((member) => ({
+        member,
+        previous: savedBalances[member.user_id] ?? null,
+        next: member.token_balance,
+      }))
+      .filter(({ previous, next }) => next !== previous);
 
-    if (hasSalaryChanges) {
+    if (balanceUpdates.length > 0) {
       if (!season?.id) {
-        setError("Select a season before saving member salaries.");
+        setError("Select a season before changing token balances.");
         return;
       }
 
-      try {
-        for (const member of members) {
-          requireInteger(
-            member.total_token_salary ?? defaultTotalTokenSalary,
-            "Each member salary",
-            0,
-          );
+      for (const { next } of balanceUpdates) {
+        if (next == null || !Number.isInteger(next) || next < 0) {
+          setError("A token balance must be a whole number of 0 or more.");
+          return;
         }
-      } catch (caughtError) {
-        setError(
-          caughtError instanceof Error
-            ? caughtError.message
-            : "Each member salary must be a whole number of 0 or more.",
-        );
-        return;
       }
     }
 
@@ -355,55 +361,51 @@ function MembersSettingsPageContent() {
     try {
       const writes: Promise<void>[] = [];
 
-      if (hasSalaryChanges && season?.id) {
-        // The RPC writes the selected season's team rows; it does not touch
-        // another season's budgets.
-        for (const member of members) {
-          const nextValue =
-            typeof member.total_token_salary === "number"
-              ? member.total_token_salary
-              : defaultTotalTokenSalary;
-
-          writes.push(
-            updateTeamSalaryForSeason(
-              leagueId,
-              season.id,
-              member.user_id,
-              nextValue,
-            ),
-          );
-        }
-      }
-
       for (const member of titleUpdates) {
         writes.push(
           updateMemberTitle(leagueId, member.user_id, member.title ?? "none"),
         );
       }
 
+      if (balanceUpdates.length > 0 && season?.id) {
+        // One ledger row per changed member, written against the live balance so
+        // another tab's adjustment is absorbed rather than counted twice.
+        for (const { member, next } of balanceUpdates) {
+          writes.push(
+            setMemberBalance(
+              leagueId,
+              season.id,
+              member.user_id,
+              next ?? 0,
+            ),
+          );
+        }
+      }
+
       await Promise.all(writes);
 
-      setHasMemberSalaryChanges(false);
       setSuccessMessage("Member changes saved.");
-      setSavedSalaries(
-        Object.fromEntries(
-          members.map((member) => [member.user_id, member.total_token_salary]),
-        ),
-      );
       setSavedTitles(
         Object.fromEntries(
           members.map((member) => [member.user_id, member.title]),
         ),
       );
+      setSavedBalances(
+        Object.fromEntries(
+          members.map((member) => [member.user_id, member.token_balance]),
+        ),
+      );
+
+      if (balanceUpdates.length > 0 && season?.id) {
+        // The panel is loaded with the page, so a saved adjustment would not
+        // appear until the next visit without this re-read.
+        setTokenHistory(await loadTokenHistory(leagueId, season.id));
+      }
 
       if (titleUpdates.length > 0) {
         // The badge beside the name is published by the crown scope; re-read it
         // so the saved titles land everywhere in this tab without a reload.
         window.dispatchEvent(new CustomEvent(MEMBER_TITLES_CHANGED_EVENT));
-      }
-
-      if (hasSalaryChanges && season?.id) {
-        setSalaryHistory(await loadSalaryEditHistory(leagueId, season.id));
       }
     } catch (caughtError) {
       const message =
@@ -786,7 +788,7 @@ function MembersSettingsPageContent() {
           {!isOwner && !error && (
             <div className="mb-4 rounded-xl border border-amber-700/70 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
               You can view the member list, but only the league owner can manage
-              roles, titles, and remove members.
+              roles, titles, token balances, and remove members.
             </div>
           )}
 
@@ -796,10 +798,8 @@ function MembersSettingsPageContent() {
                 <tr className="border-b border-slate-800">
                   <th className="px-4 py-3 font-semibold">Member</th>
                   <th className="px-4 py-3 font-semibold">Role</th>
-                  {allowPerTeamSalary && (
-                    <th className="px-4 py-3 font-semibold">
-                      Total Token Salary
-                    </th>
+                  {enablePokemonCosts && (
+                    <th className="px-4 py-3 font-semibold">Token Balance</th>
                   )}
                   <th className="px-4 py-3 font-semibold">Title</th>
                   {isOwner && (
@@ -816,7 +816,7 @@ function MembersSettingsPageContent() {
                       colSpan={
                         5 +
                         (isOwner ? 1 : 0) +
-                        (allowPerTeamSalary ? 1 : 0)
+                        (enablePokemonCosts ? 1 : 0)
                       }
                       className="px-4 py-12 text-center"
                     >
@@ -835,16 +835,15 @@ function MembersSettingsPageContent() {
                   const isCurrentUser = member.user_id === currentUserId;
                   const isOwnerMember = member.role === "owner";
                   const canManage = isOwner && !isCurrentUser && !isOwnerMember;
-                  const hasSavedSalary = Object.prototype.hasOwnProperty.call(
-                    savedSalaries,
+                  const hasSavedBalance = Object.prototype.hasOwnProperty.call(
+                    savedBalances,
                     member.user_id,
                   );
-                  const previousSalary = hasSavedSalary
-                    ? savedSalaries[member.user_id]
+                  const previousBalance = hasSavedBalance
+                    ? (savedBalances[member.user_id] ?? null)
                     : null;
-                  const salaryChanged =
-                    hasSavedSalary &&
-                    member.total_token_salary !== previousSalary;
+                  const balanceChanged =
+                    hasSavedBalance && member.token_balance !== previousBalance;
 
                   return (
                     <tr
@@ -887,46 +886,61 @@ function MembersSettingsPageContent() {
                           {member.role}
                         </span>
                       </td>
-                      {allowPerTeamSalary && (
+                      {enablePokemonCosts && (
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-3">
-                            {isOwner ? (
-                              <input
-                                type="number"
-                                min={0}
-                                step={1}
-                                value={
-                                  typeof member.total_token_salary === "number"
-                                    ? member.total_token_salary
-                                    : defaultTotalTokenSalary
-                                }
-                                onChange={(event) =>
-                                  handleMemberSalaryChange(
-                                    member.user_id,
-                                    event.target.value,
-                                  )
-                                }
-                                className="w-28 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100 outline-none transition focus:border-amber-400"
-                              />
-                            ) : (
-                              <span className="text-slate-300">
-                                {typeof member.total_token_salary === "number"
-                                  ? member.total_token_salary
-                                  : defaultTotalTokenSalary}
-                              </span>
-                            )}
-                            {isOwner && (
-                              <span className="w-28 shrink-0 truncate text-xs text-slate-500">
-                                {salaryChanged ? (
-                                  <>
-                                    Previous:{" "}
-                                    <span className="text-slate-300">
-                                      {previousSalary ?? defaultTotalTokenSalary}
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {/*
+                                The owner raises or lowers a live balance with the
+                                input's arrows, then Save Changes writes the
+                                difference to the ledger. The input only appears
+                                once the draft has created a team to credit.
+                              */}
+                              {isOwner && member.team_id ? (
+                                <>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    step={1}
+                                    aria-label={`Token balance for ${
+                                      member.display_name ?? "member"
+                                    }`}
+                                    value={member.token_balance ?? 0}
+                                    onChange={(event) =>
+                                      handleMemberBalanceChange(
+                                        member.user_id,
+                                        event.target.value,
+                                      )
+                                    }
+                                    className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm font-semibold tabular-nums text-slate-100 outline-none transition focus:border-amber-400"
+                                  />
+                                  {balanceChanged && (
+                                    <span className="text-[11px] text-slate-500">
+                                      was {previousBalance ?? 0}
                                     </span>
-                                  </>
-                                ) : null}
-                              </span>
-                            )}
+                                  )}
+                                </>
+                              ) : (
+                                <span
+                                  className={`text-base font-semibold tabular-nums ${
+                                    member.token_balance != null &&
+                                    member.token_balance < 0
+                                      ? "text-red-300"
+                                      : "text-slate-100"
+                                  }`}
+                                  title={
+                                    member.token_balance != null
+                                      ? `Starting salary ${
+                                          member.total_token_salary ??
+                                          defaultTotalTokenSalary
+                                        } plus credits minus spends`
+                                      : undefined
+                                  }
+                                >
+                                  {member.token_balance ?? "—"}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </td>
                       )}
@@ -1035,12 +1049,12 @@ function MembersSettingsPageContent() {
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
           <h2 className="text-2xl font-bold text-white">
-            Total Token Salary History
+            Token History
           </h2>
 
-          {salaryHistory.length === 0 ? (
+          {tokenHistory.length === 0 ? (
             <p className="mt-4 rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3 text-sm text-slate-400">
-              No salary changes have been recorded for this season yet.
+              No token changes have been recorded for this season yet.
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
@@ -1054,7 +1068,7 @@ function MembersSettingsPageContent() {
                   </tr>
                 </thead>
                 <tbody>
-                  {salaryHistory.map((edit) => (
+                  {tokenHistory.map((edit) => (
                     <tr
                       key={edit.id}
                       className={`border-b border-slate-800/80 text-slate-200 ${

@@ -1,16 +1,16 @@
 /*
  * League member reads and writes for the members settings page.
  *
- * Assembles the roster with each member's season salary, the league's salary
- * defaults, the edit history, and the caller's role, and owns the role and
- * membership writes the page performs.
+ * Assembles the roster with each member's starting salary and live token
+ * balance, the league's salary defaults, the token history, and the caller's
+ * role, and owns the role and membership writes the page performs.
  */
 import type { MemberTitle } from "@/lib/member-titles";
 import { getSelectedSeason } from "@/lib/season-selection";
 import { supabase } from "@/lib/supabase/client";
 import { loadSeason } from "@/lib/supabase/seasons";
 
-/** A league member row with resolved profile fields and season salary. */
+/** A league member row with resolved profile fields and season token figures. */
 export interface MemberRow {
   user_id: string;
   role: "owner" | "admin" | "member";
@@ -19,13 +19,25 @@ export interface MemberRow {
   avatar_url: string | null;
   avatar_initials: string | null;
   name_color: string | null;
+  /**
+   * The season's starting salary. Every team starts from the league's total
+   * token salary, so this is the same figure for every member.
+   */
   total_token_salary: number | null;
+  /**
+   * What the member can spend right now: starting salary plus ledger credits
+   * (weekly allowances, bonus tokens, released Pokémon, traded-in tokens) minus
+   * spends. Null when the league does not charge tokens for Pokémon.
+   */
+  token_balance: number | null;
+  /** The member's team in the season; null before the draft creates teams. */
+  team_id: string | null;
   /** Owner-assigned title override; null inherits the automatic honor. */
   title: MemberTitle | null;
 }
 
-/** One recorded salary change, enriched with both members' names. */
-export interface SalaryEditRow {
+/** One recorded token change, enriched with both members' names. */
+export interface TokenHistoryRow {
   id: string;
   user_id: string;
   previous_salary: number | null;
@@ -43,25 +55,65 @@ export interface SalaryEditRow {
    */
   leagueWide?: boolean;
 }
-
 /** Everything the members settings page needs for one league-season. */
 export interface MembersPageData {
   league: { id: string; name: string; owner_id: string };
-  season: { id: string; season_number: number; name: string | null };
-  allowPerTeamSalary: boolean;
+  season: {
+    id: string;
+    season_number: number;
+    name: string | null;
+    status: string;
+  };
+  /** Whether the league charges tokens for Pokémon, which makes a balance real. */
+  enablePokemonCosts: boolean;
   defaultTotalTokenSalary: number;
   members: MemberRow[];
-  salaryHistory: SalaryEditRow[];
+  tokenHistory: TokenHistoryRow[];
   currentUserRole: "owner" | "admin" | "member" | null;
 }
 
+/** Inputs for {@link computeTokenBalance}. */
+export interface TokenBalanceInput {
+  /** The season's league-wide starting salary. */
+  defaultSalary: number;
+  /** Whether the league charges tokens for Pokémon at all. */
+  costsEnabled: boolean;
+  /** The team's ledger sum: spends positive, credits negative. */
+  spent: number;
+}
+
 /**
- * Turns a raw membership row plus its profile into the row the page renders.
+ * Computes a team's live token balance.
+ *
+ * Every team starts from the season's total token salary, matching the draft,
+ * teams, and Pokémon pages. The ledger sum counts picks, pickups, fees, and token
+ * trades as spends and weekly allowances, balance credits, releases, and
+ * traded-in tokens as credits, so the result is what the member can spend now.
+ *
+ * @param input - {@link TokenBalanceInput}
+ * @returns The balance, or null when the league does not use token costs.
+ */
+export function computeTokenBalance({
+  defaultSalary,
+  costsEnabled,
+  spent,
+}: TokenBalanceInput): number | null {
+  if (!costsEnabled) {
+    return null;
+  }
+
+  return defaultSalary - spent;
+}
+
+/**
+ * Turns a raw membership row plus its profile and season figures into the row the
+ * page renders.
  *
  * @param member - The membership row.
- * @param salaryByOwner - Season salary overrides keyed by member id.
- * @param allowPerTeamSalary - Whether the league uses per-team salaries.
- * @param defaultSalary - The season's default salary.
+ * @param team - The member's team this season, or null before teams exist.
+ * @param spent - The team's ledger sum: spends positive, credits negative.
+ * @param defaultSalary - The season's league-wide starting salary.
+ * @param costsEnabled - Whether the league charges tokens for Pokémon.
  * @returns The normalized member row.
  */
 function toMemberRow(
@@ -72,9 +124,10 @@ function toMemberRow(
     title: string | null;
     profiles: unknown;
   },
-  salaryByOwner: Map<string, number | null>,
-  allowPerTeamSalary: boolean,
+  team: { id: string } | null,
+  spent: number,
   defaultSalary: number,
+  costsEnabled: boolean,
 ): MemberRow {
   const profile = member.profiles as {
     display_name?: string | null;
@@ -82,8 +135,6 @@ function toMemberRow(
     avatar_initials?: string | null;
     name_color?: string | null;
   } | null;
-
-  const seasonOverride = salaryByOwner.get(member.user_id);
 
   return {
     user_id: member.user_id,
@@ -93,12 +144,13 @@ function toMemberRow(
     avatar_url: profile?.avatar_url || null,
     avatar_initials: profile?.avatar_initials ?? null,
     name_color: profile?.name_color ?? null,
-    total_token_salary:
-      typeof seasonOverride === "number"
-        ? seasonOverride
-        : allowPerTeamSalary
-          ? defaultSalary
-          : null,
+    total_token_salary: defaultSalary,
+    token_balance: computeTokenBalance({
+      defaultSalary,
+      costsEnabled,
+      spent,
+    }),
+    team_id: team?.id ?? null,
     title:
       member.title === "champion" ||
       member.title === "elite" ||
@@ -110,29 +162,44 @@ function toMemberRow(
 }
 
 /**
- * Loads one season's salary edit history, newest first.
+ * Loads one season's token history, newest first.
  *
- * Manual edits come from `member_salary_edits`, one row per member changed. The
- * weekly allowance is recorded in `weekly_allowance_awards` once per team, so it
- * is collapsed to one row per awarded week here: the history shows a single
- * league-wide "+1 to every player" entry instead of one line per team.
+ * Three kinds of change share the panel:
+ *
+ * - `member_salary_edits`, the legacy per-team salary edits.
+ * - `weekly_allowance_awards`, recorded once per team and collapsed to one row
+ *   per awarded week so the history reads as a single league-wide entry.
+ * - `transactions` rows with source `token_adjustment`, the owner's raises and
+ *   lowers of a member's live balance. Each row shows the balance before and
+ *   after the change, reconstructed from the season ledger. The row names the
+ *   member whose balance moved and the league owner as the editor, since only the
+ *   owner can adjust. These are deliberately kept out of the Pokémon page's
+ *   transaction panel.
  *
  * Names are resolved with a second query rather than an embedded join because
  * both foreign keys point at `profiles`; the separate lookup stays readable and
  * still shows a member who has since left the league.
  *
  * @param leagueId - League whose history to read.
- * @param seasonId - Season whose edits to read.
- * @returns The edits with display names and colours attached.
+ * @param seasonId - Season whose changes to read.
+ * @returns The changes with display names and colours attached.
  */
-export async function loadSalaryEditHistory(
+export async function loadTokenHistory(
   leagueId: string,
   seasonId: string,
-): Promise<SalaryEditRow[]> {
-  const [editsResult, awardsResult] = await Promise.all([
+): Promise<TokenHistoryRow[]> {
+  const [
+    editsResult,
+    awardsResult,
+    ledgerResult,
+    settingsResult,
+    leagueResult,
+  ] = await Promise.all([
     supabase
       .from("member_salary_edits")
-      .select("id, user_id, previous_salary, new_salary, changed_by, created_at")
+      .select(
+        "id, user_id, previous_salary, new_salary, changed_by, created_at",
+      )
       .eq("league_id", leagueId)
       .eq("season_id", seasonId)
       .order("created_at", { ascending: false })
@@ -143,6 +210,30 @@ export async function loadSalaryEditHistory(
       .eq("league_id", leagueId)
       .eq("season_id", seasonId)
       .order("created_at", { ascending: false }),
+    /*
+     * The whole season ledger, oldest first, so each adjustment can be shown
+     * against the balance it actually changed. Reading only the adjustment rows
+     * would miss the picks, allowances, and fees that moved the balance between
+     * them.
+     */
+    supabase
+      .from("transactions")
+      .select("id, user_id, team_id, cost_delta, source, created_at")
+      .eq("league_id", leagueId)
+      .eq("season_id", seasonId)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true }),
+    supabase
+      .from("league_settings")
+      .select("total_token_salary")
+      .eq("league_id", leagueId)
+      .eq("season_id", seasonId)
+      .maybeSingle(),
+    supabase
+      .from("leagues")
+      .select("owner_id")
+      .eq("id", leagueId)
+      .maybeSingle(),
   ]);
 
   const edits = (editsResult.data ?? []) as {
@@ -178,11 +269,57 @@ export async function loadSalaryEditHistory(
     }
   }
 
+  const ledger = (ledgerResult.data ?? []) as {
+    id: string;
+    user_id: string;
+    team_id: string;
+    cost_delta: number;
+    source: string;
+    created_at: string;
+  }[];
+
+  const startingSalary = Number(
+    (settingsResult.data as { total_token_salary: number | null } | null)
+      ?.total_token_salary ?? 0,
+  );
+
+  /*
+   * Replay each team's ledger from its starting salary. `cost_delta` is positive
+   * for a spend, so the balance moves by its negative. Each adjustment's before
+   * and after figures are kept for the panel.
+   */
+  const balanceByTeam = new Map<string, number>();
+  const adjustmentBalances = new Map<
+    string,
+    { previous: number; next: number }
+  >();
+
+  for (const row of ledger) {
+    const previous = balanceByTeam.get(row.team_id) ?? startingSalary;
+    const next = previous - row.cost_delta;
+
+    balanceByTeam.set(row.team_id, next);
+
+    if (row.source === "token_adjustment") {
+      adjustmentBalances.set(row.id, { previous, next });
+    }
+  }
+
+  const adjustments = ledger.filter(
+    (row) => row.source === "token_adjustment",
+  );
+
+  const ownerId =
+    ((leagueResult.data as { owner_id: string } | null)?.owner_id ?? null) ||
+    null;
+
   const userIds = [
     ...new Set(
-      edits
-        .flatMap((edit) => [edit.user_id, edit.changed_by])
-        .filter((id): id is string => Boolean(id)),
+      [
+        ...edits.flatMap((edit) => [edit.user_id, edit.changed_by]),
+        ...adjustments.map((row) => row.user_id),
+        ownerId,
+      ].filter((id): id is string => Boolean(id)),
     ),
   ];
 
@@ -209,7 +346,7 @@ export async function loadSalaryEditHistory(
     }
   }
 
-  const editRows: SalaryEditRow[] = edits.map((edit) => ({
+  const editRows: TokenHistoryRow[] = edits.map((edit) => ({
     ...edit,
     member_name: profileById.get(edit.user_id)?.display_name ?? null,
     member_color: profileById.get(edit.user_id)?.name_color ?? null,
@@ -217,7 +354,7 @@ export async function loadSalaryEditHistory(
     editor_color: profileById.get(edit.changed_by)?.name_color ?? null,
   }));
 
-  const allowanceRows: SalaryEditRow[] = [...awardsByWeek.entries()].map(
+  const allowanceRows: TokenHistoryRow[] = [...awardsByWeek.entries()].map(
     ([weekNumber, award]) => ({
       id: `weekly-allowance-${weekNumber}`,
       user_id: "",
@@ -233,7 +370,33 @@ export async function loadSalaryEditHistory(
     }),
   );
 
-  return [...editRows, ...allowanceRows]
+  /*
+   * A ledger row stores the member on `user_id`, and only the owner can write
+   * one, so the owner is the editor. The before and after figures come from the
+   * ledger replay above, matching what the balance column showed at the time.
+   */
+  const adjustmentRows: TokenHistoryRow[] = adjustments.map((row) => {
+    const balances = adjustmentBalances.get(row.id);
+
+    return {
+      id: row.id,
+      user_id: row.user_id,
+      previous_salary: balances?.previous ?? null,
+      new_salary: balances?.next ?? 0,
+      changed_by: ownerId ?? "",
+      created_at: row.created_at,
+      member_name: profileById.get(row.user_id)?.display_name ?? null,
+      member_color: profileById.get(row.user_id)?.name_color ?? null,
+      editor_name: ownerId
+        ? (profileById.get(ownerId)?.display_name ?? null)
+        : null,
+      editor_color: ownerId
+        ? (profileById.get(ownerId)?.name_color ?? null)
+        : null,
+    };
+  });
+
+  return [...editRows, ...allowanceRows, ...adjustmentRows]
     .sort((left, right) => right.created_at.localeCompare(left.created_at))
     .slice(0, 100);
 }
@@ -266,9 +429,10 @@ export async function loadMembersPageData(
     id: string;
     season_number: number;
     name: string | null;
+    status: string;
   }>(
     league.id,
-    "id, season_number, name",
+    "id, season_number, name, status",
     requestedSeasonId ?? getSelectedSeason(league.id),
   );
 
@@ -278,42 +442,69 @@ export async function loadMembersPageData(
 
   const { data: settingsData, error: settingsError } = await supabase
     .from("league_settings")
-    .select("total_token_salary, allow_per_team_salary")
+    .select("total_token_salary, enable_pokemon_costs")
     .eq("league_id", league.id)
     .eq("season_id", seasonData.id)
     .maybeSingle();
 
   const seasonDefaultSalary = Number(settingsData?.total_token_salary ?? 0);
-  const allowPerTeamSalary =
+  const enablePokemonCosts =
     !settingsError && settingsData
-      ? Boolean(settingsData.allow_per_team_salary)
+      ? Boolean(settingsData.enable_pokemon_costs)
       : false;
   const defaultTotalTokenSalary =
     !settingsError && settingsData ? seasonDefaultSalary : 0;
 
   /*
-   * Salaries are stored per team and season, so read the selected season's team
-   * rows. league_members.total_token_salary is only a league-wide template and
-   * would show a newer season's value while looking back.
+   * Every team starts from the season's total token salary, so the team rows only
+   * identify which team a member owns for the ledger sum below.
    */
-  const { data: teamSalaryRows, error: teamSalaryError } = await supabase
-    .from("teams")
-    .select("owner_user_id, total_salary_override")
-    .eq("league_id", league.id)
-    .eq("season_id", seasonData.id);
+  const [teamResult, ledgerResult] = await Promise.all([
+    supabase
+      .from("teams")
+      .select("id, owner_user_id")
+      .eq("league_id", league.id)
+      .eq("season_id", seasonData.id),
+    /*
+     * The season's whole token ledger, because a balance is the starting salary
+     * minus this sum. Read even when costs are off so turning them on does not
+     * need a second round trip; the balance stays null until then.
+     */
+    supabase
+      .from("transactions")
+      .select("team_id, cost_delta")
+      .eq("league_id", league.id)
+      .eq("season_id", seasonData.id),
+  ]);
 
-  if (teamSalaryError) {
-    throw teamSalaryError;
+  if (teamResult.error) {
+    throw teamResult.error;
   }
 
-  const salaryByOwner = new Map(
+  if (ledgerResult.error) {
+    throw ledgerResult.error;
+  }
+
+  const teamByOwner = new Map(
     (
-      (teamSalaryRows ?? []) as {
+      (teamResult.data ?? []) as {
+        id: string;
         owner_user_id: string;
-        total_salary_override: number | null;
       }[]
-    ).map((row) => [row.owner_user_id, row.total_salary_override]),
+    ).map((row) => [row.owner_user_id, row]),
   );
+
+  const spentByTeam = new Map<string, number>();
+
+  for (const row of (ledgerResult.data ?? []) as {
+    team_id: string;
+    cost_delta: number;
+  }[]) {
+    spentByTeam.set(
+      row.team_id,
+      (spentByTeam.get(row.team_id) ?? 0) + row.cost_delta,
+    );
+  }
 
   const { data: memberships, error: membershipsError } = await supabase
     .from("league_members")
@@ -328,22 +519,26 @@ export async function loadMembersPageData(
     throw membershipsError;
   }
 
-  const members = (memberships ?? []).map((member) =>
-    toMemberRow(
+  const members = (memberships ?? []).map((member) => {
+    const team = teamByOwner.get(member.user_id) ?? null;
+    const spent = team ? (spentByTeam.get(team.id) ?? 0) : 0;
+
+    return toMemberRow(
       member,
-      salaryByOwner,
-      allowPerTeamSalary,
+      team,
+      spent,
       seasonDefaultSalary,
-    ),
-  );
+      enablePokemonCosts,
+    );
+  });
 
   return {
     league: { id: league.id, name: league.name || "", owner_id: league.owner_id },
     season: seasonData,
-    allowPerTeamSalary,
+    enablePokemonCosts,
     defaultTotalTokenSalary,
     members,
-    salaryHistory: await loadSalaryEditHistory(league.id, seasonData.id),
+    tokenHistory: await loadTokenHistory(league.id, seasonData.id),
     currentUserRole:
       members.find((member) => member.user_id === currentUserId)?.role ?? null,
   };
@@ -353,7 +548,7 @@ export async function loadMembersPageData(
  * Re-reads the owner and active roster after a change that can move roles.
  *
  * @param leagueId - The league whose roster to read.
- * @returns The current owner id and normalized members without salary values.
+ * @returns The current owner id and normalized members without season figures.
  */
 export async function loadMembersRoster(
   leagueId: string,
@@ -396,6 +591,8 @@ export async function loadMembersRoster(
       avatar_initials: profile?.avatar_initials ?? null,
       name_color: profile?.name_color ?? null,
       total_token_salary: null,
+      token_balance: null,
+      team_id: null,
       title:
         member.title === "champion" ||
         member.title === "elite" ||

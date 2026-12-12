@@ -14,7 +14,6 @@ export interface LeagueSettingsRow {
   total_rounds: number | null;
   enable_pokemon_costs: boolean | null;
   total_token_salary: number | null;
-  allow_per_team_salary: boolean | null;
   pick_time_limit_minutes: number | null;
   auto_pick_on_timeout: boolean | null;
   skip_player_on_timeout: boolean | null;

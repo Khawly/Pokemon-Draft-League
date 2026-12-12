@@ -112,7 +112,7 @@ export type PokemonPoolRow = {
  * forgotten in the type.
  */
 export const TRANSACTION_SOURCES = [
-  /** Added by the draft engine. The only source the league feed excludes. */
+  /** Added by the draft engine. The league feed excludes it. */
   "draft_pick",
   /** Added from the free agent pool. */
   "free_agent_pickup",
@@ -120,8 +120,10 @@ export const TRANSACTION_SOURCES = [
   "trade",
   /** Dropped from a roster. */
   "release",
-  /** Credited by the league's weekly allowance. */
+  /** Credited by the league's weekly allowance, which has its own history. */
   "weekly_allowance",
+  /** Raised or lowered by the league owner on Members Settings. */
+  "token_adjustment",
 ] as const;
 
 /** What caused a roster move, as classified by the ledger's source column. */
@@ -168,7 +170,8 @@ export type PokemonTransaction = {
     | "trade_in"
     | "trade_out"
     | "token_transfer"
-    | "weekly_allowance";
+    | "weekly_allowance"
+    | "token_adjustment";
   /**
    * What caused the move. Null only for a row written before the column existed
    * and read before the backfill, which the panel treats as unknown rather than
@@ -274,7 +277,8 @@ type TransactionRow = {
     | "trade_in"
     | "trade_out"
     | "token_transfer"
-    | "weekly_allowance";
+    | "weekly_allowance"
+    | "token_adjustment";
   source?: TransactionSource | null;
   cost_delta: number;
   note: string | null;
@@ -563,6 +567,9 @@ export async function loadPokemonPageData(
   const rosterCount = myTeam ? (rosterCountByTeam.get(myTeam.id) ?? 0) : 0;
 
   let transactions: PokemonTransaction[] = [];
+  /** The team's full ledger sum, including rows the panel hides. */
+  let myTeamLedgerSpent = 0;
+  let myTeamLedgerHasRows = false;
   if (myTeam) {
     const { data: transactionRows, error: transactionsError } = await supabase
       .from("transactions")
@@ -576,7 +583,17 @@ export async function loadPokemonPageData(
       throw new Error("Transaction history could not be loaded.");
     }
 
-    transactions = mapTransactionRows(transactionRows ?? []);
+    const rows = (transactionRows ?? []) as TransactionRow[];
+    myTeamLedgerHasRows = rows.length > 0;
+    myTeamLedgerSpent = rows.reduce((sum, row) => sum + row.cost_delta, 0);
+    /*
+     * Owner balance adjustments are token-only bookkeeping. They still count
+     * toward the balance above, but their history lives on Members Settings, so
+     * they are left out of this roster-move panel.
+     */
+    transactions = mapTransactionRows(rows).filter(
+      (row) => row.source !== "token_adjustment",
+    );
   }
 
   /*
@@ -587,8 +604,8 @@ export async function loadPokemonPageData(
    * rich. This one drops the draft so the panel shows what has happened to the
    * rosters since the draft finished, and the source column is what makes that
    * distinction reliable rather than a guess from the note text. Weekly
-   * allowances are also excluded: their history lives on the Members Settings
-   * page, not among roster moves.
+   * allowances and owner balance adjustments are also excluded: their history
+   * lives on the Members Settings page, not among roster moves.
    */
   const { data: activityRows, error: activityError } = await supabase
     .from("transactions")
@@ -599,6 +616,7 @@ export async function loadPokemonPageData(
     .eq("season_id", season.id)
     .neq("source", "draft_pick")
     .neq("source", "weekly_allowance")
+    .neq("source", "token_adjustment")
     .order("created_at", { ascending: false })
     .limit(LEAGUE_ACTIVITY_LIMIT);
 
@@ -609,12 +627,13 @@ export async function loadPokemonPageData(
   const leagueActivity = mapTransactionRows(activityRows ?? []);
 
   // Token spend is the ledger sum: draft/added rows carry tier + any transaction
-  // fee, and dropped rows carry a negative refund, so the net equals the current
-  // roster's tiers plus every sunk transaction fee. Fall back to roster tiers for
-  // teams whose history predates the transaction ledger.
+  // fee, dropped rows carry a negative refund, and owner adjustments move it in
+  // either direction, so the net equals the current roster's tiers plus every
+  // sunk transaction fee. Fall back to roster tiers for teams whose history
+  // predates the transaction ledger.
   const spent = myTeam
-    ? transactions.length > 0
-      ? transactions.reduce((sum, entry) => sum + entry.cost_delta, 0)
+    ? myTeamLedgerHasRows
+      ? myTeamLedgerSpent
       : rosterTierSpent
     : 0;
 

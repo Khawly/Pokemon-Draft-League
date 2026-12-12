@@ -6,8 +6,9 @@
  * datasets), and the season's match history. Also exposes the RPC-backed
  * mutations the page uses: dropping a roster Pokemon (members from their own
  * team, the league owner from any team, with the tier refunded into the team's
- * token salary) and deleting a match (owner/admin only, handled by RLS), plus
- * the salary derivation the UI shows per team.
+ * token salary), deleting a match (owner/admin only, handled by RLS), the
+ * season-scoped token balance adjustment the members page calls, plus the
+ * salary derivation the UI shows per team.
  */
 import { supabase } from "@/lib/supabase/client";
 import { isCurrentSeason, loadSeason } from "@/lib/supabase/seasons";
@@ -604,34 +605,35 @@ export async function deleteMatch(matchId: string): Promise<void> {
 }
 
 /**
- * Sets a member's token salary for one season.
+ * Sets a member's live token balance to an exact figure for one season.
+ *
+ * The RPC derives the difference from the live ledger, so an adjustment made in
+ * another tab between load and save is absorbed instead of counted twice. The
+ * change lands as one ledger row, and every salary read in the app picks it up
+ * without special cases.
  *
  * @param leagueId - The league the member belongs to.
- * @param seasonId - The season whose salary is being edited.
- * @param userId - The member whose salary changes.
- * @param totalTokenSalary - The new salary, or null to clear the override.
- * @throws When the caller is not the owner or the RPC fails.
+ * @param seasonId - The season the team is playing.
+ * @param userId - The member whose balance is set.
+ * @param balance - The balance to leave the team with, 0 or more.
+ * @throws When the caller is not the owner, the balance is negative, or the
+ *   member has no team in that season.
  */
-export async function updateTeamSalaryForSeason(
+export async function setMemberBalance(
   leagueId: string,
   seasonId: string,
   userId: string,
-  totalTokenSalary: number | null,
+  balance: number,
 ): Promise<void> {
-  if (
-    totalTokenSalary !== null &&
-    (!Number.isInteger(totalTokenSalary) || totalTokenSalary < 0)
-  ) {
-    throw new Error(
-      "A team's total token salary must be a whole number of 0 or more.",
-    );
+  if (!Number.isInteger(balance) || balance < 0) {
+    throw new Error("A token balance must be a whole number of 0 or more.");
   }
 
-  const { error } = await supabase.rpc("update_team_salary_for_season", {
+  const { error } = await supabase.rpc("set_team_balance", {
     p_league_id: leagueId,
     p_season_id: seasonId,
     p_user_id: userId,
-    p_total_token_salary: totalTokenSalary,
+    p_target_balance: balance,
   });
 
   if (error) {

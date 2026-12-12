@@ -143,7 +143,8 @@ function actionLabel(
     | "trade_in"
     | "trade_out"
     | "token_transfer"
-    | "weekly_allowance",
+    | "weekly_allowance"
+    | "token_adjustment",
 ): string {
   switch (action) {
     case "added":
@@ -158,6 +159,8 @@ function actionLabel(
       return "Tokens traded";
     case "weekly_allowance":
       return "Weekly allowance";
+    case "token_adjustment":
+      return "Balance adjustment";
   }
 }
 
@@ -894,13 +897,12 @@ function TransactionHistory({
                         : `-${entry.cost_delta}`}
                   </span>
                 </div>
-                <div className="mt-1 flex items-center justify-between gap-3 text-xs text-slate-400">
+                <div className="mt-1 flex flex-col items-start gap-0.5 text-xs text-slate-400">
                   {/*
-                    On phones the mover's name must not be clipped, so the line
-                    wraps under the date. On desktop the line keeps its original
-                    single-line truncation.
+                    The date sits on its own line under the action so a long
+                    mover name never squeezes it off the card.
                   */}
-                  <span className="min-w-0 break-words fine:truncate">
+                  <span className="min-w-0 break-words">
                     {actionLabel(entry.action)}
                     {/*
                       Split into siblings rather than interpolated, so the member who

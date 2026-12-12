@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppChrome } from "@/components/app-chrome";
 import { CrownScope } from "@/components/crown-provider";
+import { ScrollToTop } from "@/components/scroll-to-top";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import "./globals.css";
 
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppChrome>
           <CrownScope>{children}</CrownScope>
         </AppChrome>
+        <ScrollToTop />
         <ServiceWorkerRegister />
       </body>
     </html>

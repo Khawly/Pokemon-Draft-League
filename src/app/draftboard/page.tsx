@@ -598,8 +598,7 @@ function DraftBoardPageContent() {
 
         {!goods.isOwner && (
           <p className="mt-3 text-sm text-slate-400">
-            The league owner prepares the draft here. Hang tight while they fill
-            the Player slots.
+            Preview Draft to see the draft page and set your priority list.
           </p>
         )}
       </header>

@@ -9,7 +9,8 @@
  * The CSP uses `'unsafe-inline'` for scripts because the app is statically
  * prerendered: Next's bootstrap scripts would need a per-request nonce, and a
  * nonce requires dynamic rendering. The policy still blocks third-party scripts,
- * objects, framing, form posts, and connections outside the app and Supabase.
+ * objects, framing, form posts, and connections outside the app, Supabase, and
+ * the Turnstile challenge frame.
  *
  * Long-lived cache headers cover the hand-maintained assets in `public/`.
  * `/_next/static` is already immutable through its hashed filenames; the sprite
@@ -46,11 +47,13 @@ const contentSecurityPolicy = [
   "worker-src 'self' blob:",
   "font-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  `script-src 'self' 'unsafe-inline'${
+  // Turnstile renders its challenge in a Cloudflare-hosted iframe.
+  "frame-src https://challenges.cloudflare.com",
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${
     process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
   }`,
   `img-src 'self' data: blob: ${supabaseOrigin}`,
-  `connect-src 'self' ${supabaseOrigin} ${supabaseSocketOrigin}`,
+  `connect-src 'self' ${supabaseOrigin} ${supabaseSocketOrigin} https://challenges.cloudflare.com`,
 ].join("; ");
 
 const nextConfig: NextConfig = {

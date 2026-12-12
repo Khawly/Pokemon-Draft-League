@@ -11,9 +11,13 @@
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { MAX_DISPLAY_NAME_LENGTH, resetPassword, signInWithEmail, signUpWithEmail } from "@/lib/supabase/auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { requireEmail, requireText } from "@/lib/validation";
+
+/** Public Turnstile site key, inlined at build time. */
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
 /** The two authentication modes the form can show. */
 export type AuthMode = "login" | "signup";
@@ -65,15 +69,41 @@ export function AuthForm({
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaAttempt, setCaptchaAttempt] = useState(0);
   const title = useMemo(
     () => (mode === "login" ? "Welcome Back" : "Create Your Account"),
     [mode],
   );
 
+  /**
+   * Returns the Turnstile token when CAPTCHA is configured.
+   *
+   * @throws When a site key is configured but the challenge is unanswered.
+   */
+  function requireCaptchaToken(): string | undefined {
+    if (!TURNSTILE_SITE_KEY) {
+      return undefined;
+    }
+
+    if (!captchaToken) {
+      throw new Error("Complete the verification challenge first.");
+    }
+
+    return captchaToken;
+  }
+
+  /** Discards the spent token and asks the widget for a fresh one. */
+  function resetCaptcha() {
+    setCaptchaToken(null);
+    setCaptchaAttempt((attempt) => attempt + 1);
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (isSubmitting) {
+    if (isSubmitting || isResetting) {
       return;
     }
 
@@ -83,6 +113,7 @@ export function AuthForm({
 
     try {
       const validEmail = requireEmail(email);
+      const token = requireCaptchaToken();
 
       if (!password) {
         throw new Error("Password is required.");
@@ -105,17 +136,23 @@ export function AuthForm({
           email: validEmail,
           password,
           displayName: validDisplayName,
+          captchaToken: token,
         });
         setMessage(
           "Account created. Check your inbox for the email verification link before continuing.",
         );
       } else {
-        await signInWithEmail({ email: validEmail, password });
+        await signInWithEmail({
+          email: validEmail,
+          password,
+          captchaToken: token,
+        });
         setMessage("Signed in successfully. Redirecting...");
         router.replace(safeRedirect(redirectTo) ?? "/dashboard");
       }
     } catch (caughtError) {
-      // Surface Supabase and validation error messages to the user.
+      // A failed call spent the token, so the next attempt needs a new one.
+      resetCaptcha();
       const resultMessage =
         caughtError instanceof Error
           ? caughtError.message
@@ -127,18 +164,28 @@ export function AuthForm({
   }
 
   async function handleResetPassword() {
+    if (isSubmitting || isResetting) {
+      return;
+    }
+
     setMessage(null);
     setError(null);
+    setIsResetting(true);
 
     try {
-      await resetPassword(requireEmail(email));
+      const token = requireCaptchaToken();
+      await resetPassword(requireEmail(email), token);
       setMessage("Password reset email sent.");
+      resetCaptcha();
     } catch (caughtError) {
+      resetCaptcha();
       const resultMessage =
         caughtError instanceof Error
           ? caughtError.message
           : "Unable to send reset email.";
       setError(resultMessage);
+    } finally {
+      setIsResetting(false);
     }
   }
 
@@ -235,6 +282,16 @@ export function AuthForm({
           />
         </label>
 
+        {TURNSTILE_SITE_KEY && (
+          <div className="flex justify-center">
+            <TurnstileWidget
+              siteKey={TURNSTILE_SITE_KEY}
+              onToken={setCaptchaToken}
+              resetKey={captchaAttempt}
+            />
+          </div>
+        )}
+
         {error && (
           <div className="rounded-lg border border-red-800 bg-red-950/50 px-3 py-2 text-sm text-red-200">
             {error}
@@ -249,7 +306,7 @@ export function AuthForm({
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isResetting}
           className="w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting
@@ -277,9 +334,10 @@ export function AuthForm({
         <button
           type="button"
           onClick={handleResetPassword}
-          className="mt-4 text-sm font-medium text-amber-400 underline-offset-4 hover:text-amber-300 hover:underline"
+          disabled={isSubmitting || isResetting}
+          className="mt-4 text-sm font-medium text-amber-400 underline-offset-4 hover:text-amber-300 hover:underline disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Reset password
+          {isResetting ? "Sending..." : "Reset password"}
         </button>
       )}
     </div>

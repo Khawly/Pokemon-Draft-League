@@ -65,10 +65,13 @@ export async function signUpWithEmail({
   email,
   password,
   displayName,
+  captchaToken,
 }: {
   email: string;
   password: string;
   displayName: string;
+  /** Turnstile token; Supabase requires one when CAPTCHA protection is on. */
+  captchaToken?: string;
 }) {
   const normalizedDisplayName = requireText(
     displayName,
@@ -88,6 +91,7 @@ export async function signUpWithEmail({
       data: {
         display_name: normalizedDisplayName,
       },
+      captchaToken,
     },
   });
 
@@ -114,13 +118,17 @@ export async function signUpWithEmail({
 export async function signInWithEmail({
   email,
   password,
+  captchaToken,
 }: {
   email: string;
   password: string;
+  /** Turnstile token; Supabase requires one when CAPTCHA protection is on. */
+  captchaToken?: string;
 }) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email: requireEmail(email),
     password,
+    options: { captchaToken },
   });
 
   if (error) {
@@ -136,11 +144,12 @@ export async function signInWithEmail({
  * @param email - The email address to send the reset link to.
  * @returns A Promise resolving to the Supabase reset result data.
  */
-export async function resetPassword(email: string) {
+export async function resetPassword(email: string, captchaToken?: string) {
   const { data, error } = await supabase.auth.resetPasswordForEmail(
     requireEmail(email),
     {
       redirectTo: `${window.location.origin}/auth/reset`,
+      captchaToken,
     },
   );
 

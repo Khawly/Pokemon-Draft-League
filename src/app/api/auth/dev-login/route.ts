@@ -1,10 +1,13 @@
 /*
  * Dev-only auto-login endpoint for the Pokemon Draft League.
  *
- * Signs a test account in on the server using credentials stored in
- * server-side environment variables (DEV_TEST_EMAIL / DEV_TEST_PASSWORD) so
- * the password never reaches the client bundle. Only active when
- * NEXT_PUBLIC_DEV_AUTO_LOGIN is set and the app is not running in production.
+ * Signs a test account in on the server without a browser challenge. CAPTCHA
+ * protection applies to password sign-in on the hosted project, so the route
+ * mints a one-time magic-link token with the service role and exchanges it for
+ * a session. The account emails still come from server-side environment
+ * variables (DEV_TEST_EMAIL / DEV_TEST_PASSWORD) so nothing reaches the client
+ * bundle. Only active when NEXT_PUBLIC_DEV_AUTO_LOGIN is set and the app is not
+ * running in production.
  *
  * Several accounts can be registered so a two-sided feature (a match time one
  * player proposes and the other accepts, for example) can be exercised from both
@@ -14,6 +17,7 @@
  */
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 /**
  * The accounts this endpoint may sign in, keyed by the `account` query
@@ -86,11 +90,44 @@ export async function GET(request: Request) {
     return new NextResponse("Supabase is not configured.", { status: 503 });
   }
 
-  const client = createClient(supabaseUrl, supabaseAnonKey);
+  /*
+   * CAPTCHA protection applies to password sign-in on the hosted project, and a
+   * server route cannot solve a challenge. Mint a one-time magic-link token with
+   * the service role and exchange it instead. This route only runs outside
+   * production.
+   */
+  const admin = createServiceRoleClient();
 
-  const { data, error } = await client.auth.signInWithPassword({
+  if (!admin) {
+    return new NextResponse("Dev auto-login needs the service role key.", {
+      status: 503,
+    });
+  }
+
+  const { data: link, error: linkError } = await admin.auth.admin.generateLink({
+    type: "magiclink",
     email,
-    password,
+  });
+
+  const tokenHash = link.properties?.hashed_token;
+
+  if (linkError || !tokenHash) {
+    return NextResponse.json(
+      {
+        error: linkError?.message ?? "Could not create a dev session.",
+        account,
+      },
+      { status: 401 },
+    );
+  }
+
+  const client = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data, error } = await client.auth.verifyOtp({
+    type: "magiclink",
+    token_hash: tokenHash,
   });
 
   if (error) {

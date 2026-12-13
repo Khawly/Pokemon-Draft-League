@@ -124,6 +124,10 @@ export const TRANSACTION_SOURCES = [
   "weekly_allowance",
   /** Raised or lowered by the league owner on Members Settings. */
   "token_adjustment",
+  /** Credited by the Pity System to the bottom teams on a closing week. */
+  "pity_bonus",
+  /** Credited by the Future Sight System to the top pickers on a closing week. */
+  "future_sight_bonus",
 ] as const;
 
 /** What caused a roster move, as classified by the ledger's source column. */
@@ -171,7 +175,9 @@ export type PokemonTransaction = {
     | "trade_out"
     | "token_transfer"
     | "weekly_allowance"
-    | "token_adjustment";
+    | "token_adjustment"
+    | "pity_bonus"
+    | "future_sight_bonus";
   /**
    * What caused the move. Null only for a row written before the column existed
    * and read before the backfill, which the panel treats as unknown rather than
@@ -278,7 +284,9 @@ type TransactionRow = {
     | "trade_out"
     | "token_transfer"
     | "weekly_allowance"
-    | "token_adjustment";
+    | "token_adjustment"
+    | "pity_bonus"
+    | "future_sight_bonus";
   source?: TransactionSource | null;
   cost_delta: number;
   note: string | null;
@@ -617,6 +625,8 @@ export async function loadPokemonPageData(
     .neq("source", "draft_pick")
     .neq("source", "weekly_allowance")
     .neq("source", "token_adjustment")
+    .neq("source", "pity_bonus")
+    .neq("source", "future_sight_bonus")
     .order("created_at", { ascending: false })
     .limit(LEAGUE_ACTIVITY_LIMIT);
 

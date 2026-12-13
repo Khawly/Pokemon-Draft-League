@@ -580,6 +580,8 @@ describe("TRANSACTION_SOURCES", () => {
       "release",
       "weekly_allowance",
       "token_adjustment",
+      "pity_bonus",
+      "future_sight_bonus",
     ]);
   });
 

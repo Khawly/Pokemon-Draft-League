@@ -170,11 +170,11 @@ function toMemberRow(
  * - `weekly_allowance_awards`, recorded once per team and collapsed to one row
  *   per awarded week so the history reads as a single league-wide entry.
  * - `transactions` rows with source `token_adjustment`, the owner's raises and
- *   lowers of a member's live balance. Each row shows the balance before and
+ *   lowers of a member's live balance, plus `pity_bonus` and
+ *   `future_sight_bonus` system awards. Each row shows the balance before and
  *   after the change, reconstructed from the season ledger. The row names the
- *   member whose balance moved and the league owner as the editor, since only the
- *   owner can adjust. These are deliberately kept out of the Pokémon page's
- *   transaction panel.
+ *   member whose balance moved and the owner (or the system) that caused it.
+ *   These are deliberately kept out of the Pokémon page's league activity feed.
  *
  * Names are resolved with a second query rather than an embedded join because
  * both foreign keys point at `profiles`; the separate lookup stays readable and
@@ -289,10 +289,7 @@ export async function loadTokenHistory(
    * and after figures are kept for the panel.
    */
   const balanceByTeam = new Map<string, number>();
-  const adjustmentBalances = new Map<
-    string,
-    { previous: number; next: number }
-  >();
+  const rowBalances = new Map<string, { previous: number; next: number }>();
 
   for (const row of ledger) {
     const previous = balanceByTeam.get(row.team_id) ?? startingSalary;
@@ -300,13 +297,20 @@ export async function loadTokenHistory(
 
     balanceByTeam.set(row.team_id, next);
 
-    if (row.source === "token_adjustment") {
-      adjustmentBalances.set(row.id, { previous, next });
+    if (
+      row.source === "token_adjustment" ||
+      row.source === "pity_bonus" ||
+      row.source === "future_sight_bonus"
+    ) {
+      rowBalances.set(row.id, { previous, next });
     }
   }
 
-  const adjustments = ledger.filter(
-    (row) => row.source === "token_adjustment",
+  const balanceChanges = ledger.filter(
+    (row) =>
+      row.source === "token_adjustment" ||
+      row.source === "pity_bonus" ||
+      row.source === "future_sight_bonus",
   );
 
   const ownerId =
@@ -317,7 +321,7 @@ export async function loadTokenHistory(
     ...new Set(
       [
         ...edits.flatMap((edit) => [edit.user_id, edit.changed_by]),
-        ...adjustments.map((row) => row.user_id),
+        ...balanceChanges.map((row) => row.user_id),
         ownerId,
       ].filter((id): id is string => Boolean(id)),
     ),
@@ -371,32 +375,43 @@ export async function loadTokenHistory(
   );
 
   /*
-   * A ledger row stores the member on `user_id`, and only the owner can write
-   * one, so the owner is the editor. The before and after figures come from the
-   * ledger replay above, matching what the balance column showed at the time.
+   * Owner adjustments name the league owner as the editor. Pity and Future
+   * Sight awards are system grants, so the editor is the system that made them.
+   * The before and after figures come from the ledger replay above, matching what
+   * the balance column showed at the time.
    */
-  const adjustmentRows: TokenHistoryRow[] = adjustments.map((row) => {
-    const balances = adjustmentBalances.get(row.id);
+  const balanceChangeRows: TokenHistoryRow[] = balanceChanges.map((row) => {
+    const balances = rowBalances.get(row.id);
+    const systemLabel =
+      row.source === "pity_bonus"
+        ? "Pity System"
+        : row.source === "future_sight_bonus"
+          ? "Future Sight System"
+          : null;
 
     return {
       id: row.id,
       user_id: row.user_id,
       previous_salary: balances?.previous ?? null,
       new_salary: balances?.next ?? 0,
-      changed_by: ownerId ?? "",
+      changed_by: systemLabel ? "" : (ownerId ?? ""),
       created_at: row.created_at,
       member_name: profileById.get(row.user_id)?.display_name ?? null,
       member_color: profileById.get(row.user_id)?.name_color ?? null,
-      editor_name: ownerId
-        ? (profileById.get(ownerId)?.display_name ?? null)
-        : null,
-      editor_color: ownerId
-        ? (profileById.get(ownerId)?.name_color ?? null)
-        : null,
+      editor_name: systemLabel
+        ? systemLabel
+        : ownerId
+          ? (profileById.get(ownerId)?.display_name ?? null)
+          : null,
+      editor_color: systemLabel
+        ? null
+        : ownerId
+          ? (profileById.get(ownerId)?.name_color ?? null)
+          : null,
     };
   });
 
-  return [...editRows, ...allowanceRows, ...adjustmentRows]
+  return [...editRows, ...allowanceRows, ...balanceChangeRows]
     .sort((left, right) => right.created_at.localeCompare(left.created_at))
     .slice(0, 100);
 }

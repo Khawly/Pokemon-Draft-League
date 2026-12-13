@@ -144,7 +144,9 @@ function actionLabel(
     | "trade_out"
     | "token_transfer"
     | "weekly_allowance"
-    | "token_adjustment",
+    | "token_adjustment"
+    | "pity_bonus"
+    | "future_sight_bonus",
 ): string {
   switch (action) {
     case "added":
@@ -161,6 +163,10 @@ function actionLabel(
       return "Weekly allowance";
     case "token_adjustment":
       return "Balance adjustment";
+    case "pity_bonus":
+      return "Pity System";
+    case "future_sight_bonus":
+      return "Future Sight System";
   }
 }
 

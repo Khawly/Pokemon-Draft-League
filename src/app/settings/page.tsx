@@ -926,7 +926,7 @@ export default function SettingsPage() {
               }
               className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
             >
-              Back to league
+              Back to Dashboard
             </button>
 
             {/*

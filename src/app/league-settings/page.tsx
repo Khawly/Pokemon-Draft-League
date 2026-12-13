@@ -13,7 +13,14 @@
  */
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   loadLeagueColumns,
@@ -65,7 +72,12 @@ import {
 } from "@/lib/supabase/leagues";
 import { MAX_NAME_LENGTH } from "@/lib/name-limits";
 import { useShellLeague } from "@/components/league-shell-context";
-import { PageShell, PageShellCard, PageShellError, PageShellLoading } from "@/components/page-shell";
+import {
+  PageShell,
+  PageShellCard,
+  PageShellError,
+  PageShellLoading,
+} from "@/components/page-shell";
 import { compressImageFile } from "@/lib/image-upload";
 import { requireInteger } from "@/lib/validation";
 import { clearSelectedSeason, getSelectedSeason } from "@/lib/season-selection";
@@ -212,6 +224,13 @@ function LeagueSettingsPageContent() {
    */
   const [allowTokenTrades, setAllowTokenTrades] = useState(false);
   const [pokemonCostsEnabled, setPokemonCostsEnabled] = useState(false);
+  /*
+   * Weekly token systems. Both award once per closing regular-season week:
+   * Pity to the bottom five of the standings, Future Sight to the top five in
+   * prediction points.
+   */
+  const [pitySystemEnabled, setPitySystemEnabled] = useState(false);
+  const [futureSightEnabled, setFutureSightEnabled] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   /** True briefly after the league id is copied, for button feedback. */
   const [copiedLeagueId, setCopiedLeagueId] = useState(false);
@@ -264,6 +283,8 @@ function LeagueSettingsPageContent() {
     ownersAdminsVoteOnTrades: false,
     allowTokenTrades: false,
     adminsEditMatchups: false,
+    pitySystemEnabled: false,
+    futureSightEnabled: false,
   });
 
   useEffect(() => {
@@ -365,8 +386,7 @@ function LeagueSettingsPageContent() {
           "id, season_number, name",
           // The settings menu links carry the season on screen; direct visits fall back
           // to the last season the member chose, and then to the newest.
-          searchParams.get("seasonId") ??
-            getSelectedSeason(activeLeagueId),
+          searchParams.get("seasonId") ?? getSelectedSeason(activeLeagueId),
         );
 
         if (seasonError || !seasonData) {
@@ -426,6 +446,8 @@ function LeagueSettingsPageContent() {
           owners_admins_vote_on_trades?: boolean | null;
           allow_token_trades?: boolean | null;
           enable_pokemon_costs?: boolean | null;
+          pity_system_enabled?: boolean | null;
+          future_sight_enabled?: boolean | null;
           trade_deadline_at?: string | null;
           free_agency_deadline_at?: string | null;
         } | null = null;
@@ -449,6 +471,8 @@ function LeagueSettingsPageContent() {
             ownersAdminsVoteOnTrades: false,
             allowTokenTrades: false,
             adminsEditMatchups: false,
+            pitySystemEnabled: false,
+            futureSightEnabled: false,
           };
           setLeagueName(leagueData.name || "");
           setNumberOfPlayers(resolvedNumberOfPlayers);
@@ -458,6 +482,8 @@ function LeagueSettingsPageContent() {
           setOwnersAdminsVoteOnTrades(false);
           setAllowTokenTrades(false);
           setAdminsEditMatchups(false);
+          setPitySystemEnabled(false);
+          setFutureSightEnabled(false);
           setPokemonCostsEnabled(false);
           setTradeDeadlineEnabled(false);
           setTradeDeadlineInput("");
@@ -474,12 +500,21 @@ function LeagueSettingsPageContent() {
             settingsData.enable_transaction_costs,
           ),
           transactionCost: settingsData.transaction_cost ?? 0,
-          adminsApproveTrades: Boolean(settingsData.admins_approve_trades),
+          adminsApproveTrades:
+            Boolean(settingsData.admins_approve_trades) ||
+            Boolean(settingsData.owners_admins_vote_on_trades),
+          /*
+           * Approval is one mode or the other: owner-only, or an owner/admin
+           * vote. A stored vote flag always counts as approval, so the two
+           * checkboxes never disagree with what a save would write.
+           */
           ownersAdminsVoteOnTrades: Boolean(
             settingsData.owners_admins_vote_on_trades,
           ),
           allowTokenTrades: Boolean(settingsData.allow_token_trades),
           adminsEditMatchups: Boolean(settingsData.admins_edit_matchups),
+          pitySystemEnabled: Boolean(settingsData.pity_system_enabled),
+          futureSightEnabled: Boolean(settingsData.future_sight_enabled),
         };
 
         originalSettingsRef.current = nextSettings;
@@ -491,6 +526,8 @@ function LeagueSettingsPageContent() {
         setOwnersAdminsVoteOnTrades(nextSettings.ownersAdminsVoteOnTrades);
         setAllowTokenTrades(nextSettings.allowTokenTrades);
         setAdminsEditMatchups(nextSettings.adminsEditMatchups);
+        setPitySystemEnabled(nextSettings.pitySystemEnabled);
+        setFutureSightEnabled(nextSettings.futureSightEnabled);
         setPokemonCostsEnabled(Boolean(settingsData.enable_pokemon_costs));
 
         const deadlineZone = browserTimeZone();
@@ -499,9 +536,7 @@ function LeagueSettingsPageContent() {
           settingsData.free_agency_deadline_at ?? null;
 
         setTradeDeadlineEnabled(Boolean(tradeDeadlineAt));
-        setTradeDeadlineInput(
-          toZonedInputValue(tradeDeadlineAt, deadlineZone),
-        );
+        setTradeDeadlineInput(toZonedInputValue(tradeDeadlineAt, deadlineZone));
         setFreeAgencyDeadlineEnabled(Boolean(freeAgencyDeadlineAt));
         setFreeAgencyDeadlineInput(
           toZonedInputValue(freeAgencyDeadlineAt, deadlineZone),
@@ -652,7 +687,8 @@ function LeagueSettingsPageContent() {
       return;
     }
 
-    const { current_week: currentWeek, total_weeks: totalWeeks } = progressState;
+    const { current_week: currentWeek, total_weeks: totalWeeks } =
+      progressState;
     const unreported = progressState.unreported_matches;
     const isFinalWeek = currentWeek >= totalWeeks;
 
@@ -883,17 +919,13 @@ function LeagueSettingsPageContent() {
     }
 
     if (trimmedLeagueName.length > MAX_NAME_LENGTH) {
-      setError(
-        `League name must be ${MAX_NAME_LENGTH} characters or fewer.`,
-      );
+      setError(`League name must be ${MAX_NAME_LENGTH} characters or fewer.`);
       return;
     }
 
     const trimmedSeasonName = seasonName.trim();
     if (trimmedSeasonName.length > MAX_NAME_LENGTH) {
-      setError(
-        `Season name must be ${MAX_NAME_LENGTH} characters or fewer.`,
-      );
+      setError(`Season name must be ${MAX_NAME_LENGTH} characters or fewer.`);
       return;
     }
 
@@ -999,7 +1031,8 @@ function LeagueSettingsPageContent() {
             "id, name",
           );
 
-        latestSupportsSeasonName = !seasonProbeError && seasonProbe?.name !== undefined;
+        latestSupportsSeasonName =
+          !seasonProbeError && seasonProbe?.name !== undefined;
       } catch {
         latestSupportsSeasonName = false;
       }
@@ -1046,10 +1079,7 @@ function LeagueSettingsPageContent() {
           throw new Error("No pending league image upload found.");
         }
 
-        nextLeagueImageUrl = await uploadLeagueImage(
-          leagueId,
-          fileToPersist,
-        );
+        nextLeagueImageUrl = await uploadLeagueImage(leagueId, fileToPersist);
       }
 
       const leagueUpdatePayload: {
@@ -1084,6 +1114,8 @@ function LeagueSettingsPageContent() {
         owners_admins_vote_on_trades?: boolean;
         allow_token_trades?: boolean;
         admins_edit_matchups?: boolean;
+        pity_system_enabled?: boolean;
+        future_sight_enabled?: boolean;
         trade_deadline_at?: string | null;
         free_agency_deadline_at?: string | null;
       } = {
@@ -1104,6 +1136,8 @@ function LeagueSettingsPageContent() {
         settingsPayload.allow_token_trades =
           pokemonCostsEnabled && allowTokenTrades;
         settingsPayload.admins_edit_matchups = adminsEditMatchups;
+        settingsPayload.pity_system_enabled = pitySystemEnabled;
+        settingsPayload.future_sight_enabled = futureSightEnabled;
         settingsPayload.trade_deadline_at = tradeDeadlineAt;
         settingsPayload.free_agency_deadline_at = freeAgencyDeadlineAt;
       } else {
@@ -1158,6 +1192,8 @@ function LeagueSettingsPageContent() {
         ownersAdminsVoteOnTrades: normalizedOwnersAdminsVoteOnTrades,
         allowTokenTrades: pokemonCostsEnabled && allowTokenTrades,
         adminsEditMatchups,
+        pitySystemEnabled,
+        futureSightEnabled,
       };
 
       setHasUnsavedChanges(false);
@@ -1319,83 +1355,78 @@ function LeagueSettingsPageContent() {
 
   return (
     <PageShell>
-        <header
-          className="sticky z-30 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-md sm:p-6 shadow-slate-950/40"
-          style={{ top: "calc(var(--app-nav-height, 4rem) + 1rem)" }}
-        >
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-white">League Settings</h1>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  void confirmLeaveSettings().then((allowed) => {
-                    if (!allowed) {
-                      return;
-                    }
-
-                    router.push(
-                      leagueId
-                        ? `/dashboard?leagueId=${leagueId}`
-                        : "/dashboard",
-                    );
-                  })
-                }
-                className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
-              >
-                Back to league
-              </button>
-
-              <button
-                type="button"
-                disabled={!isCurrentSeason || !hasUnsavedChanges || isSaving}
-                onClick={handleSaveChanges}
-                className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isSaving ? "Saving..." : "Save Changes"}
-              </button>
-            </div>
+      <header
+        className="sticky z-30 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-md sm:p-6 shadow-slate-950/40"
+        style={{ top: "calc(var(--app-nav-height, 4rem) + 1rem)" }}
+      >
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white">League Settings</h1>
           </div>
-        </header>
 
-        {!isCurrentSeason && (
-          <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
-            <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
-              Viewing History
-            </p>
-            <p className="mt-1">
-              This is not the league&apos;s current season, so its settings are
-              read-only. Switch to the current season from the dashboard to edit
-              them.
-            </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                void confirmLeaveSettings().then((allowed) => {
+                  if (!allowed) {
+                    return;
+                  }
+
+                  router.push(
+                    leagueId ? `/dashboard?leagueId=${leagueId}` : "/dashboard",
+                  );
+                })
+              }
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
+            >
+              Back to Dashboard
+            </button>
+
+            <button
+              type="button"
+              disabled={!isCurrentSeason || !hasUnsavedChanges || isSaving}
+              onClick={handleSaveChanges}
+              className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSaving ? "Saving..." : "Save Changes"}
+            </button>
           </div>
-        )}
+        </div>
+      </header>
 
-        {hasUnsavedChanges && (
-          <div className="rounded-xl border border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-200">
-            You have unsaved changes.
-          </div>
-        )}
+      {!isCurrentSeason && (
+        <div className="rounded-2xl border border-sky-800/60 bg-sky-950/40 px-5 py-4 text-sm text-sky-200">
+          <p className="font-semibold uppercase tracking-[0.15em] text-sky-300">
+            Viewing History
+          </p>
+          <p className="mt-1">
+            This is not the league&apos;s current season, so its settings are
+            read-only. Switch to the current season from the dashboard to edit
+            them.
+          </p>
+        </div>
+      )}
 
-        {error && (
-          <div className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm text-red-200">
-            {error}
-          </div>
-        )}
+      {hasUnsavedChanges && (
+        <div className="rounded-xl border border-amber-700 bg-amber-950/40 px-4 py-3 text-sm text-amber-200">
+          You have unsaved changes.
+        </div>
+      )}
 
-        {successMessage && (
-          <div className="rounded-xl border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-200">
-            {successMessage}
-          </div>
-        )}
+      {error && (
+        <div className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm text-red-200">
+          {error}
+        </div>
+      )}
 
-        <fieldset
-          disabled={!isCurrentSeason}
-          className="min-w-0 border-0 p-0"
-        >
+      {successMessage && (
+        <div className="rounded-xl border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-200">
+          {successMessage}
+        </div>
+      )}
+
+      <fieldset disabled={!isCurrentSeason} className="min-w-0 border-0 p-0">
         <section className="grid gap-6 lg:grid-cols-2">
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
             <div className="space-y-5">
@@ -1452,7 +1483,7 @@ function LeagueSettingsPageContent() {
                       disabled={isUploadingLeagueImage}
                       className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {isUploadingLeagueImage ? "Uploading..." : "Upload image"}
+                      {isUploadingLeagueImage ? "Uploading..." : "Upload Image"}
                     </button>
                     <button
                       type="button"
@@ -1473,9 +1504,9 @@ function LeagueSettingsPageContent() {
                       Season Name
                     </label>
                     <SettingInfo label="Season Name">
-                      Optional. Replaces &quot;Season {seasonNumber ?? "N"}&quot;
-                      across the league for the current season. Leave blank to
-                      keep the numbered label.
+                      Optional. Replaces &quot;Season {seasonNumber ?? "N"}
+                      &quot; across the league for the current season. Leave
+                      blank to keep the numbered label.
                     </SettingInfo>
                   </div>
                   <input
@@ -1559,18 +1590,21 @@ function LeagueSettingsPageContent() {
 
           <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
             <div className="space-y-5">
+              {/*
+                One approval mode at a time: owner-only, or an owner/admin vote.
+                Checking one clears the other; clearing the checked one turns
+                approval off entirely. Voting always implies approval, so its
+                checkbox also switches approval on.
+              */}
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span>Owner Has to Approve Trades</span>
                 <input
                   type="checkbox"
-                  checked={adminsApproveTrades}
+                  checked={adminsApproveTrades && !ownersAdminsVoteOnTrades}
                   onChange={(event) => {
-                    const nextValue = event.target.checked;
-                    setAdminsApproveTrades(nextValue);
+                    setAdminsApproveTrades(event.target.checked);
+                    setOwnersAdminsVoteOnTrades(false);
                     setHasUnsavedChanges(true);
-                    if (!nextValue) {
-                      setOwnersAdminsVoteOnTrades(false);
-                    }
                   }}
                   className="h-4 w-4 accent-amber-500"
                 />
@@ -1581,15 +1615,15 @@ function LeagueSettingsPageContent() {
                 <input
                   type="checkbox"
                   checked={ownersAdminsVoteOnTrades}
-                  disabled={!adminsApproveTrades}
                   onChange={(event) => {
-                    setOwnersAdminsVoteOnTrades(event.target.checked);
+                    const nextValue = event.target.checked;
+                    setOwnersAdminsVoteOnTrades(nextValue);
+                    setAdminsApproveTrades(nextValue);
                     setHasUnsavedChanges(true);
                   }}
-                  className="h-4 w-4 accent-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-4 w-4 accent-amber-500"
                 />
               </label>
-
               {/*
                 Hidden outright rather than shown disabled. The setting is
                 meaningless without a token economy, so rendering it greyed out
@@ -1632,9 +1666,11 @@ function LeagueSettingsPageContent() {
               <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
                 <p className="font-medium text-slate-200">Approval Logic</p>
                 <p className="mt-2 text-slate-400">
-                  {adminsApproveTrades
-                    ? "Trade approval is enabled. Voting requires a majority of owners and admins when the voting option is turned on."
-                    : "Trade approval is currently disabled for this league."}
+                  {!adminsApproveTrades
+                    ? "Trade approval is currently disabled for this league."
+                    : ownersAdminsVoteOnTrades
+                      ? "Trade approval is enabled. The owner and admins vote, and a majority decides; the owner can still override to settle a trade immediately."
+                      : "Trade approval is enabled. Only the league owner approves or rejects trades."}
                 </p>
               </div>
             </div>
@@ -1647,8 +1683,8 @@ function LeagueSettingsPageContent() {
             <SettingInfo label="Season deadlines">
               Optional cut-off times for trading and free agent pickups. Leave a
               checkbox off to keep that window open for the season. These are
-              saved with the Save Changes button at the top of the page. Deadline
-              times are entered in your device time zone (
+              saved with the Save Changes button at the top of the page.
+              Deadline times are entered in your device time zone (
               {formatTimeZoneLabel(deadlineEntryZone)}).
             </SettingInfo>
           </div>
@@ -1800,8 +1836,8 @@ function LeagueSettingsPageContent() {
                     League Format
                   </label>
                   <SettingInfo label="League Format">
-                    Pokemon per side. A match nobody reports by the deadline is a
-                    double loss: both teams take the loss and{" "}
+                    Pokemon per side. A match nobody reports by the deadline is
+                    a double loss: both teams take the loss and{" "}
                     {forfeitDifferential} KO differential
                     {deadlineSettings?.match_format === "single"
                       ? " (single game)."
@@ -1823,7 +1859,7 @@ function LeagueSettingsPageContent() {
               </div>
 
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Close Each Week Automatically</span>
+                <span>Set a Weekly Deadline</span>
                 <input
                   type="checkbox"
                   checked={deadlineEnabled}
@@ -1904,10 +1940,11 @@ function LeagueSettingsPageContent() {
                     Weekly Allowance
                   </label>
                   <SettingInfo label="Weekly Allowance">
-                    When on, every team is credited one token each time a week
-                    closes, whether that happens at the weekly deadline or when
-                    the week&apos;s last match is settled. Use Save Changes above
-                    to apply.
+                    When on, every team is credited one token when a week
+                    closes: either at the weekly deadline or when the owner
+                    closes the week by hand. Settling the week&apos;s last match
+                    does not credit it by itself. Use Save Changes above to
+                    apply.
                   </SettingInfo>
                 </span>
                 <input
@@ -1917,6 +1954,66 @@ function LeagueSettingsPageContent() {
                   disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
                   onChange={(event) => {
                     setWeeklyAllowanceEnabled(event.target.checked);
+                    setHasUnsavedChanges(true);
+                  }}
+                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <label
+                    htmlFor="pity-system-enabled"
+                    className="cursor-pointer"
+                  >
+                    Pity System
+                  </label>
+                  <SettingInfo label="Pity System">
+                    When on, the bottom five teams in the standings each receive
+                    one token when a week closes. Ties are settled by wins,
+                    losses, and KO diff, and every team tied at the fifth-worst
+                    record is rewarded, so more than five can qualify. The final
+                    regular week counts; playoff weeks do not. Use Save Changes
+                    above to apply the setting.
+                  </SettingInfo>
+                </span>
+                <input
+                  id="pity-system-enabled"
+                  type="checkbox"
+                  checked={pitySystemEnabled}
+                  disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                  onChange={(event) => {
+                    setPitySystemEnabled(event.target.checked);
+                    setHasUnsavedChanges(true);
+                  }}
+                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <label
+                    htmlFor="future-sight-enabled"
+                    className="cursor-pointer"
+                  >
+                    Future Sight System
+                  </label>
+                  <SettingInfo label="Future Sight System">
+                    When on, the top five teams in prediction points (PP) each
+                    receive one token when a week closes. Ties are settled by
+                    wins, losses, and KO diff, and every team tied at the fifth
+                    spot is rewarded, so more than five can qualify. The final
+                    regular week counts; playoff weeks do not. Use Save Changes
+                    above to apply the setting.
+                  </SettingInfo>
+                </span>
+                <input
+                  id="future-sight-enabled"
+                  type="checkbox"
+                  checked={futureSightEnabled}
+                  disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                  onChange={(event) => {
+                    setFutureSightEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
                   className="h-4 w-4 accent-amber-500 disabled:opacity-50"
@@ -1933,7 +2030,8 @@ function LeagueSettingsPageContent() {
                     <span className="text-slate-200">
                       {formatInTimeZone(deadlinePreview, deadlineTimeZone)}
                     </span>
-                    , then every 7 days at {deadlineTime} ({formatTimeZoneLabel(deadlineTimeZone)}).
+                    , then every 7 days at {deadlineTime} (
+                    {formatTimeZoneLabel(deadlineTimeZone)}).
                   </p>
                 ) : (
                   <p className="mt-2 text-slate-400">
@@ -2019,7 +2117,9 @@ function LeagueSettingsPageContent() {
                     <button
                       type="button"
                       disabled={
-                        isProgressing || isDeadlineSaving || !progressState.can_progress
+                        isProgressing ||
+                        isDeadlineSaving ||
+                        !progressState.can_progress
                       }
                       onClick={handleProgressWeek}
                       className="rounded-xl border border-sky-700 bg-sky-900/40 px-4 py-2 text-sm font-medium text-sky-100 transition hover:border-sky-500 hover:bg-sky-800/50 disabled:cursor-not-allowed disabled:opacity-50"
@@ -2027,18 +2127,20 @@ function LeagueSettingsPageContent() {
                       {isProgressing
                         ? "Working..."
                         : progressState.playoffs_active
-                          ? "Advance bracket"
-                          : "Progress week"}
+                          ? "Advance Bracket"
+                          : "Progress Week"}
                     </button>
                     <button
                       type="button"
                       disabled={
-                        isProgressing || isDeadlineSaving || !progressState.can_undo
+                        isProgressing ||
+                        isDeadlineSaving ||
+                        !progressState.can_undo
                       }
                       onClick={handleUndoProgressWeek}
                       className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Undo progress week
+                      Undo Week Progression
                     </button>
                   </div>
 
@@ -2049,12 +2151,13 @@ function LeagueSettingsPageContent() {
                     </p>
                   )}
 
-                  {!progressState.can_undo && progressState.latest_progress === null && (
-                    <p className="mt-2 text-slate-400">
-                      Nothing to undo yet. Undo becomes available after the first
-                      week progression.
-                    </p>
-                  )}
+                  {!progressState.can_undo &&
+                    progressState.latest_progress === null && (
+                      <p className="mt-2 text-slate-400">
+                        Nothing to undo yet. Undo becomes available after the
+                        first week progression.
+                      </p>
+                    )}
                 </div>
               )}
 
@@ -2085,51 +2188,50 @@ function LeagueSettingsPageContent() {
             </div>
           </div>
         </section>
+      </fieldset>
 
-        </fieldset>
-
-        {/*
+      {/*
           The two league-wide, irreversible actions share one footer panel. They
           sit outside the settings fieldset so the league can still be deleted
           while viewing a past season; Start new season keeps that restriction on
           its own disabled state instead.
         */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled={isStartingSeason || !isCurrentSeason || !leagueId}
-              onClick={() => void handleStartNewSeason()}
-              className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isStartingSeason ? "Starting season..." : "Start new season"}
-            </button>
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={isStartingSeason || !isCurrentSeason || !leagueId}
+            onClick={() => void handleStartNewSeason()}
+            className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isStartingSeason ? "Starting season..." : "Start new season"}
+          </button>
 
-            <button
-              type="button"
-              disabled={
-                isDeletingLeague ||
-                isSaving ||
-                isDeadlineSaving ||
-                isStartingSeason ||
-                !leagueId
-              }
-              onClick={() => void handleDeleteLeague()}
-              className="rounded-xl border border-red-700 bg-red-950/60 px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-500 hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isDeletingLeague ? "Deleting league..." : "Delete League"}
-            </button>
+          <button
+            type="button"
+            disabled={
+              isDeletingLeague ||
+              isSaving ||
+              isDeadlineSaving ||
+              isStartingSeason ||
+              !leagueId
+            }
+            onClick={() => void handleDeleteLeague()}
+            className="rounded-xl border border-red-700 bg-red-950/60 px-4 py-2 text-sm font-semibold text-red-200 transition hover:border-red-500 hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isDeletingLeague ? "Deleting league..." : "Delete League"}
+          </button>
 
-            <button
-              type="button"
-              disabled={!leagueId}
-              onClick={() => void handleCopyLeagueId()}
-              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {copiedLeagueId ? "Copied!" : "Copy League ID"}
-            </button>
-          </div>
-        </section>
+          <button
+            type="button"
+            disabled={!leagueId}
+            onClick={() => void handleCopyLeagueId()}
+            className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {copiedLeagueId ? "Copied!" : "Copy League ID"}
+          </button>
+        </div>
+      </section>
 
       {confirmDialog}
     </PageShell>

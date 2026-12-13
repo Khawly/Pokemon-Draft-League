@@ -21,7 +21,11 @@ import { MemberName } from "@/components/member-name";
 import { MemberAvatar } from "@/components/member-avatar";
 import { MemberTitleBadge } from "@/components/member-title-badge";
 import { useShellLeague } from "@/components/league-shell-context";
-import { PageShell, PageShellError, PageShellLoading } from "@/components/page-shell";
+import {
+  PageShell,
+  PageShellError,
+  PageShellLoading,
+} from "@/components/page-shell";
 import {
   MEMBER_TITLE_OPTIONS,
   MEMBER_TITLES_CHANGED_EVENT,
@@ -41,7 +45,6 @@ import {
 } from "@/lib/supabase/members";
 import { setMemberBalance } from "@/lib/supabase/teams";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
-
 
 /**
  * Members settings page that suspends rendering until the client-only
@@ -163,7 +166,8 @@ function MembersSettingsPageContent() {
   );
   /** Any balance that differs from the value it had at the last load or save. */
   const hasMemberBalanceChanges = members.some(
-    (member) => member.token_balance !== (savedBalances[member.user_id] ?? null),
+    (member) =>
+      member.token_balance !== (savedBalances[member.user_id] ?? null),
   );
   const isOwner = currentUserRole === "owner" || currentUserId === ownerUserId;
   const hasMemberChanges = hasMemberBalanceChanges || hasMemberTitleChanges;
@@ -259,7 +263,9 @@ function MembersSettingsPageContent() {
    * "Promote to Owner" button would still be on screen with no permissions behind it.
    */
   const reloadMembers = useCallback(async () => {
-    const { ownerId, members: roster } = await loadMembersRoster(leagueId ?? "");
+    const { ownerId, members: roster } = await loadMembersRoster(
+      leagueId ?? "",
+    );
 
     if (ownerId) {
       setOwnerUserId(ownerId);
@@ -372,12 +378,7 @@ function MembersSettingsPageContent() {
         // another tab's adjustment is absorbed rather than counted twice.
         for (const { member, next } of balanceUpdates) {
           writes.push(
-            setMemberBalance(
-              leagueId,
-              season.id,
-              member.user_id,
-              next ?? 0,
-            ),
+            setMemberBalance(leagueId, season.id, member.user_id, next ?? 0),
           );
         }
       }
@@ -430,7 +431,9 @@ function MembersSettingsPageContent() {
 
     const isLeavingOwner = currentUserRole === "owner";
     const confirmed = await confirm({
-      title: isLeavingOwner ? "Leave as the league owner?" : "Leave this league?",
+      title: isLeavingOwner
+        ? "Leave as the league owner?"
+        : "Leave this league?",
       detail: isLeavingOwner
         ? "Ownership transfers to another member if one is available"
         : "You lose access to this league unless you are re-invited",
@@ -695,436 +698,427 @@ function MembersSettingsPageContent() {
   return (
     <PageShell>
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-white">
-                Members Settings
-              </h1>
-              <p className="mt-2 text-sm text-slate-400">
-                {leagueName || "League members"}
-                {season ? ` • ${formatSeasonLabel(season)}` : ""}
-              </p>
-            </div>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white">Members Settings</h1>
+            <p className="mt-2 text-sm text-slate-400">
+              {leagueName || "League members"}
+              {season ? ` • ${formatSeasonLabel(season)}` : ""}
+            </p>
+          </div>
 
-            <div className="flex items-center gap-3">
-              {isOwner && (
-                <button
-                  type="button"
-                  onClick={saveMemberChanges}
-                  disabled={!hasMemberChanges || isBusy}
-                  className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isBusy ? "Saving..." : "Save Changes"}
-                </button>
-              )}
-
+          <div className="flex items-center gap-3">
+            {isOwner && (
               <button
                 type="button"
-                onClick={() =>
-                  void confirmLeaveSettings().then((allowed) => {
-                    if (!allowed) {
-                      return;
-                    }
-
-                    router.push(
-                      leagueId
-                        ? `/dashboard?leagueId=${leagueId}`
-                        : "/dashboard",
-                    );
-                  })
-                }
-                className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
+                onClick={saveMemberChanges}
+                disabled={!hasMemberChanges || isBusy}
+                className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Back to league
+                {isBusy ? "Saving..." : "Save Changes"}
               </button>
-            </div>
-          </div>
-        </header>
+            )}
 
-        {error && (
-          <div className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm text-red-200">
-            {error}
-          </div>
-        )}
-
-        {successMessage && (
-          <div className="rounded-xl border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-200">
-            {successMessage}
-          </div>
-        )}
-
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <div className="mb-5 flex flex-col gap-4 border-b border-slate-800 pb-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-2xl font-bold text-white">League Members</h2>
-                <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-xs font-semibold text-slate-300">
-                  {members.length}
-                </span>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-medium text-amber-200">
-                  {ownerCount} {ownerCount === 1 ? "Owner" : "Owners"}
-                </span>
-                <span className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-medium text-sky-200">
-                  {adminCount} {adminCount === 1 ? "Admin" : "Admins"}
-                </span>
-                <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 font-medium text-slate-300">
-                  {plainMemberCount}{" "}
-                  {plainMemberCount === 1 ? "Member" : "Members"}
-                </span>
-              </div>
-            </div>
             <button
               type="button"
-              onClick={handleLeaveLeague}
-              disabled={isBusy}
-              className="shrink-0 rounded-xl border border-red-900 bg-red-950/40 px-3.5 py-2 text-sm font-medium text-red-300 transition hover:border-red-700 hover:bg-red-950/70 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={() =>
+                void confirmLeaveSettings().then((allowed) => {
+                  if (!allowed) {
+                    return;
+                  }
+
+                  router.push(
+                    leagueId ? `/dashboard?leagueId=${leagueId}` : "/dashboard",
+                  );
+                })
+              }
+              className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 transition hover:border-slate-500 hover:bg-slate-700"
             >
-              Leave League
+              Back to Dashboard
             </button>
           </div>
+        </div>
+      </header>
 
-          {!isOwner && !error && (
-            <div className="mb-4 rounded-xl border border-amber-700/70 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
-              You can view the member list, but only the league owner can manage
-              roles, titles, token balances, and remove members.
+      {error && (
+        <div className="rounded-xl border border-red-800 bg-red-950/60 px-4 py-3 text-sm text-red-200">
+          {error}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="rounded-xl border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-sm text-emerald-200">
+          {successMessage}
+        </div>
+      )}
+
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+        <div className="mb-5 flex flex-col gap-4 border-b border-slate-800 pb-5 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-2xl font-bold text-white">League Members</h2>
+              <span className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-0.5 text-xs font-semibold text-slate-300">
+                {members.length}
+              </span>
             </div>
-          )}
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-medium text-amber-200">
+                {ownerCount} {ownerCount === 1 ? "Owner" : "Owners"}
+              </span>
+              <span className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-medium text-sky-200">
+                {adminCount} {adminCount === 1 ? "Admin" : "Admins"}
+              </span>
+              <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 font-medium text-slate-300">
+                {plainMemberCount}{" "}
+                {plainMemberCount === 1 ? "Member" : "Members"}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleLeaveLeague}
+            disabled={isBusy}
+            className="shrink-0 rounded-xl border border-red-900 bg-red-950/40 px-3.5 py-2 text-sm font-medium text-red-300 transition hover:border-red-700 hover:bg-red-950/70 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Leave League
+          </button>
+        </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/40">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-slate-950/80 text-[11px] uppercase tracking-[0.12em] text-slate-500">
-                <tr className="border-b border-slate-800">
-                  <th className="px-4 py-3 font-semibold">Member</th>
-                  <th className="px-4 py-3 font-semibold">Role</th>
-                  {enablePokemonCosts && (
-                    <th className="px-4 py-3 font-semibold">Token Balance</th>
-                  )}
-                  <th className="px-4 py-3 font-semibold">Title</th>
-                  {isOwner && (
-                    <th className="px-4 py-3 font-semibold">ID</th>
-                  )}
-                  <th className="px-4 py-3 font-semibold">Joined</th>
-                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/70">
-                {members.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={
-                        5 +
-                        (isOwner ? 1 : 0) +
-                        (enablePokemonCosts ? 1 : 0)
-                      }
-                      className="px-4 py-12 text-center"
-                    >
-                      <p className="text-sm font-medium text-slate-300">
-                        No members yet
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Invite trainers from the league dashboard to fill the
-                        league.
-                      </p>
-                    </td>
-                  </tr>
+        {!isOwner && !error && (
+          <div className="mb-4 rounded-xl border border-amber-700/70 bg-amber-950/30 px-4 py-3 text-sm text-amber-200">
+            You can view the member list, but only the league owner can manage
+            roles, titles, token balances, and remove members.
+          </div>
+        )}
+
+        <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/40">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-slate-950/80 text-[11px] uppercase tracking-[0.12em] text-slate-500">
+              <tr className="border-b border-slate-800">
+                <th className="px-4 py-3 font-semibold">Member</th>
+                <th className="px-4 py-3 font-semibold">Role</th>
+                {enablePokemonCosts && (
+                  <th className="px-4 py-3 font-semibold">Token Balance</th>
                 )}
+                <th className="px-4 py-3 font-semibold">Title</th>
+                {isOwner && <th className="px-4 py-3 font-semibold">ID</th>}
+                <th className="px-4 py-3 font-semibold">Joined</th>
+                <th className="px-4 py-3 text-right font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70">
+              {members.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={
+                      5 + (isOwner ? 1 : 0) + (enablePokemonCosts ? 1 : 0)
+                    }
+                    className="px-4 py-12 text-center"
+                  >
+                    <p className="text-sm font-medium text-slate-300">
+                      No members yet
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Invite trainers from the league dashboard to fill the
+                      league.
+                    </p>
+                  </td>
+                </tr>
+              )}
 
-                {members.map((member) => {
-                  const isCurrentUser = member.user_id === currentUserId;
-                  const isOwnerMember = member.role === "owner";
-                  const canManage = isOwner && !isCurrentUser && !isOwnerMember;
-                  const hasSavedBalance = Object.prototype.hasOwnProperty.call(
-                    savedBalances,
-                    member.user_id,
-                  );
-                  const previousBalance = hasSavedBalance
-                    ? (savedBalances[member.user_id] ?? null)
-                    : null;
-                  const balanceChanged =
-                    hasSavedBalance && member.token_balance !== previousBalance;
+              {members.map((member) => {
+                const isCurrentUser = member.user_id === currentUserId;
+                const isOwnerMember = member.role === "owner";
+                const canManage = isOwner && !isCurrentUser && !isOwnerMember;
+                const hasSavedBalance = Object.prototype.hasOwnProperty.call(
+                  savedBalances,
+                  member.user_id,
+                );
+                const previousBalance = hasSavedBalance
+                  ? (savedBalances[member.user_id] ?? null)
+                  : null;
+                const balanceChanged =
+                  hasSavedBalance && member.token_balance !== previousBalance;
 
-                  return (
-                    <tr
-                      key={member.user_id}
-                      className="text-slate-200 transition hover:bg-slate-900/60"
-                    >
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <MemberAvatar
-                            name={member.display_name}
-                            color={member.name_color}
-                            avatarUrl={member.avatar_url}
-                            initials={member.avatar_initials}
-                            size={40}
-                            className="border-transparent ring-1 ring-slate-700/80"
-                          />
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <MemberName
-                                name={member.display_name}
-                                color={member.name_color}
-                                userId={member.user_id}
-                                className="font-medium text-white"
-                                fallback="Member"
-                              />
-                            </div>
+                return (
+                  <tr
+                    key={member.user_id}
+                    className="text-slate-200 transition hover:bg-slate-900/60"
+                  >
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <MemberAvatar
+                          name={member.display_name}
+                          color={member.name_color}
+                          avatarUrl={member.avatar_url}
+                          initials={member.avatar_initials}
+                          size={40}
+                          className="border-transparent ring-1 ring-slate-700/80"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <MemberName
+                              name={member.display_name}
+                              color={member.name_color}
+                              userId={member.user_id}
+                              className="font-medium text-white"
+                              fallback="Member"
+                            />
                           </div>
                         </div>
-                      </td>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize ${
+                          member.role === "owner"
+                            ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
+                            : member.role === "admin"
+                              ? "border-sky-500/40 bg-sky-500/10 text-sky-200"
+                              : "border-slate-700 bg-slate-900 text-slate-300"
+                        }`}
+                      >
+                        {member.role}
+                      </span>
+                    </td>
+                    {enablePokemonCosts && (
                       <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium capitalize ${
-                            member.role === "owner"
-                              ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
-                              : member.role === "admin"
-                                ? "border-sky-500/40 bg-sky-500/10 text-sky-200"
-                                : "border-slate-700 bg-slate-900 text-slate-300"
-                          }`}
-                        >
-                          {member.role}
-                        </span>
-                      </td>
-                      {enablePokemonCosts && (
-                        <td className="px-4 py-3">
-                          <div className="flex flex-col gap-1.5">
-                            <div className="flex flex-wrap items-center gap-2">
-                              {/*
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {/*
                                 The owner raises or lowers a live balance with the
                                 input's arrows, then Save Changes writes the
                                 difference to the ledger. The input only appears
                                 once the draft has created a team to credit.
                               */}
-                              {isOwner && member.team_id ? (
-                                <>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    step={1}
-                                    aria-label={`Token balance for ${
-                                      member.display_name ?? "member"
-                                    }`}
-                                    value={member.token_balance ?? 0}
-                                    onChange={(event) =>
-                                      handleMemberBalanceChange(
-                                        member.user_id,
-                                        event.target.value,
-                                      )
-                                    }
-                                    className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm font-semibold tabular-nums text-slate-100 outline-none transition focus:border-amber-400"
-                                  />
-                                  {balanceChanged && (
-                                    <span className="text-[11px] text-slate-500">
-                                      was {previousBalance ?? 0}
-                                    </span>
-                                  )}
-                                </>
-                              ) : (
-                                <span
-                                  className={`text-base font-semibold tabular-nums ${
-                                    member.token_balance != null &&
-                                    member.token_balance < 0
-                                      ? "text-red-300"
-                                      : "text-slate-100"
-                                  }`}
-                                  title={
-                                    member.token_balance != null
-                                      ? `Starting salary ${
-                                          member.total_token_salary ??
-                                          defaultTotalTokenSalary
-                                        } plus credits minus spends`
-                                      : undefined
-                                  }
-                                >
-                                  {member.token_balance ?? "—"}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-                      )}
-                      <td className="px-4 py-3">
-                        <MemberTitleCell
-                          member={member}
-                          canEdit={isOwner}
-                          isBusy={isBusy}
-                          onChange={handleMemberTitleChange}
-                        />
-                      </td>
-                      {isOwner && (
-                        <td className="px-4 py-3">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void handleCopyMemberId(member.user_id)
-                            }
-                            aria-label={`Copy ${member.display_name ?? "member"} ID`}
-                            className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 transition hover:border-slate-500 hover:text-slate-200"
-                          >
-                            {copiedMemberId === member.user_id
-                              ? "Copied!"
-                              : "Copy ID"}
-                          </button>
-                        </td>
-                      )}
-                      <td className="px-4 py-3 text-xs text-slate-400">
-                        {member.joined_at
-                          ? formatDateTimeInZone(member.joined_at, timeZone)
-                          : "—"}
-                      </td>
-                      <td className="px-4 py-3">
-                        {canManage ? (
-                          <div className="flex flex-wrap justify-end gap-2">
-                            {member.role === "admin" ? (
+                            {isOwner && member.team_id ? (
                               <>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleUpdateMemberRole(member.user_id, "member")
+                                <input
+                                  type="number"
+                                  min={0}
+                                  step={1}
+                                  aria-label={`Token balance for ${
+                                    member.display_name ?? "member"
+                                  }`}
+                                  value={member.token_balance ?? 0}
+                                  onChange={(event) =>
+                                    handleMemberBalanceChange(
+                                      member.user_id,
+                                      event.target.value,
+                                    )
                                   }
-                                  disabled={isBusy}
-                                  className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                  Demote
-                                </button>
-                                {/*
+                                  className="w-20 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm font-semibold tabular-nums text-slate-100 outline-none transition focus:border-amber-400"
+                                />
+                                {balanceChanged && (
+                                  <span className="text-[11px] text-slate-500">
+                                    was {previousBalance ?? 0}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span
+                                className={`text-base font-semibold tabular-nums ${
+                                  member.token_balance != null &&
+                                  member.token_balance < 0
+                                    ? "text-red-300"
+                                    : "text-slate-100"
+                                }`}
+                                title={
+                                  member.token_balance != null
+                                    ? `Starting salary ${
+                                        member.total_token_salary ??
+                                        defaultTotalTokenSalary
+                                      } plus credits minus spends`
+                                    : undefined
+                                }
+                              >
+                                {member.token_balance ?? "—"}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                    )}
+                    <td className="px-4 py-3">
+                      <MemberTitleCell
+                        member={member}
+                        canEdit={isOwner}
+                        isBusy={isBusy}
+                        onChange={handleMemberTitleChange}
+                      />
+                    </td>
+                    {isOwner && (
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleCopyMemberId(member.user_id)
+                          }
+                          aria-label={`Copy ${member.display_name ?? "member"} ID`}
+                          className="rounded-lg border border-slate-700/80 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 transition hover:border-slate-500 hover:text-slate-200"
+                        >
+                          {copiedMemberId === member.user_id
+                            ? "Copied!"
+                            : "Copy ID"}
+                        </button>
+                      </td>
+                    )}
+                    <td className="px-4 py-3 text-xs text-slate-400">
+                      {member.joined_at
+                        ? formatDateTimeInZone(member.joined_at, timeZone)
+                        : "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      {canManage ? (
+                        <div className="flex flex-wrap justify-end gap-2">
+                          {member.role === "admin" ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateMemberRole(
+                                    member.user_id,
+                                    "member",
+                                  )
+                                }
+                                disabled={isBusy}
+                                className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                Demote
+                              </button>
+                              {/*
                                   Ownership handover. Only on admin rows, and only
                                   for the owner, matching the RPC's own guard. The
                                   button moves to the promoted member's card the
                                   moment this succeeds, because the clicker's own
                                   role is now admin.
                                 */}
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    promoteToOwner(member.user_id)
-                                  }
-                                  disabled={isBusy}
-                                  title="Transfer league ownership to this admin. You become an admin."
-                                  className="rounded-lg border border-amber-600 bg-amber-950/50 px-2.5 py-1.5 text-xs text-amber-200 transition hover:border-amber-500 hover:bg-amber-900/50 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                  Promote to Owner
-                                </button>
-                              </>
-                            ) : (
                               <button
                                 type="button"
-                                onClick={() =>
-                                  handleUpdateMemberRole(member.user_id, "admin")
-                                }
+                                onClick={() => promoteToOwner(member.user_id)}
                                 disabled={isBusy}
-                                className="rounded-lg border border-sky-700 bg-sky-950/40 px-2.5 py-1.5 text-xs text-sky-200 transition hover:border-sky-500 hover:bg-sky-900/50 disabled:cursor-not-allowed disabled:opacity-50"
+                                title="Transfer league ownership to this admin. You become an admin."
+                                className="rounded-lg border border-amber-600 bg-amber-950/50 px-2.5 py-1.5 text-xs text-amber-200 transition hover:border-amber-500 hover:bg-amber-900/50 disabled:cursor-not-allowed disabled:opacity-50"
                               >
-                                Promote to Admin
+                                Promote to Owner
                               </button>
-                            )}
-
+                            </>
+                          ) : (
                             <button
                               type="button"
-                              onClick={() => handleRemoveMember(member.user_id)}
+                              onClick={() =>
+                                handleUpdateMemberRole(member.user_id, "admin")
+                              }
                               disabled={isBusy}
-                              className="rounded-lg border border-red-700 bg-red-950/40 px-2.5 py-1.5 text-xs text-red-200 transition hover:border-red-500 hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+                              className="rounded-lg border border-sky-700 bg-sky-950/40 px-2.5 py-1.5 text-xs text-sky-200 transition hover:border-sky-500 hover:bg-sky-900/50 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                              Remove
+                              Promote to Admin
                             </button>
-                          </div>
-                        ) : (
-                          <div className="text-right text-xs text-slate-500">
-                            {isOwnerMember
-                              ? "Owner"
-                              : isCurrentUser
-                                ? "Current user"
-                                : "—"}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveMember(member.user_id)}
+                            disabled={isBusy}
+                            className="rounded-lg border border-red-700 bg-red-950/40 px-2.5 py-1.5 text-xs text-red-200 transition hover:border-red-500 hover:bg-red-900/60 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-right text-xs text-slate-500">
+                          {isOwnerMember
+                            ? "Owner"
+                            : isCurrentUser
+                              ? "Current user"
+                              : "—"}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+        <h2 className="text-2xl font-bold text-white">Token History</h2>
+
+        {tokenHistory.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3 text-sm text-slate-400">
+            No token changes have been recorded for this season yet.
+          </p>
+        ) : (
+          <div className="mt-4 overflow-x-auto">
+            <table className="min-w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
+                  <th className="px-3 py-2 font-medium">Member</th>
+                  <th className="px-3 py-2 font-medium">Change</th>
+                  <th className="px-3 py-2 font-medium">Changed By</th>
+                  <th className="px-3 py-2 font-medium">When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tokenHistory.map((edit) => (
+                  <tr
+                    key={edit.id}
+                    className={`border-b border-slate-800/80 text-slate-200 ${
+                      edit.leagueWide ? "bg-emerald-500/5" : ""
+                    }`}
+                  >
+                    <td className="px-3 py-3">
+                      {edit.leagueWide ? (
+                        <span className="font-medium text-white">
+                          All players
+                        </span>
+                      ) : (
+                        <MemberName
+                          name={edit.member_name ?? "Member"}
+                          color={edit.member_color}
+                          fallback="Member"
+                          className="font-medium text-white"
+                        />
+                      )}
+                    </td>
+                    <td className="px-3 py-3">
+                      {edit.leagueWide ? (
+                        <span className="font-semibold text-emerald-300">
+                          +{edit.new_salary} token
+                          {edit.new_salary === 1 ? "" : "s"} each
+                        </span>
+                      ) : (
+                        <>
+                          <span className="text-slate-400">
+                            {edit.previous_salary ?? "Default"}
+                          </span>
+                          <span className="mx-1.5 text-slate-500">→</span>
+                          <span className="font-semibold text-amber-200">
+                            {edit.new_salary}
+                          </span>
+                        </>
+                      )}
+                    </td>
+                    <td className="px-3 py-3">
+                      <MemberName
+                        name={edit.editor_name ?? "League owner"}
+                        color={edit.editor_color}
+                        fallback="League owner"
+                        className="text-slate-300"
+                      />
+                    </td>
+                    <td className="px-3 py-3 text-slate-400">
+                      {formatDateTimeInZone(edit.created_at, timeZone)}
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-        </section>
-
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-          <h2 className="text-2xl font-bold text-white">
-            Token History
-          </h2>
-
-          {tokenHistory.length === 0 ? (
-            <p className="mt-4 rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3 text-sm text-slate-400">
-              No token changes have been recorded for this season yet.
-            </p>
-          ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="min-w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
-                    <th className="px-3 py-2 font-medium">Member</th>
-                    <th className="px-3 py-2 font-medium">Change</th>
-                    <th className="px-3 py-2 font-medium">Changed By</th>
-                    <th className="px-3 py-2 font-medium">When</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tokenHistory.map((edit) => (
-                    <tr
-                      key={edit.id}
-                      className={`border-b border-slate-800/80 text-slate-200 ${
-                        edit.leagueWide ? "bg-emerald-500/5" : ""
-                      }`}
-                    >
-                      <td className="px-3 py-3">
-                        {edit.leagueWide ? (
-                          <span className="font-medium text-white">
-                            All players
-                          </span>
-                        ) : (
-                          <MemberName
-                            name={edit.member_name ?? "Member"}
-                            color={edit.member_color}
-                            fallback="Member"
-                            className="font-medium text-white"
-                          />
-                        )}
-                      </td>
-                      <td className="px-3 py-3">
-                        {edit.leagueWide ? (
-                          <span className="font-semibold text-emerald-300">
-                            +{edit.new_salary} token
-                            {edit.new_salary === 1 ? "" : "s"} each
-                          </span>
-                        ) : (
-                          <>
-                            <span className="text-slate-400">
-                              {edit.previous_salary ?? "Default"}
-                            </span>
-                            <span className="mx-1.5 text-slate-500">→</span>
-                            <span className="font-semibold text-amber-200">
-                              {edit.new_salary}
-                            </span>
-                          </>
-                        )}
-                      </td>
-                      <td className="px-3 py-3">
-                        <MemberName
-                          name={edit.editor_name ?? "League owner"}
-                          color={edit.editor_color}
-                          fallback="League owner"
-                          className="text-slate-300"
-                        />
-                      </td>
-                      <td className="px-3 py-3 text-slate-400">
-                        {formatDateTimeInZone(edit.created_at, timeZone)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+        )}
+      </section>
 
       {confirmDialog}
     </PageShell>

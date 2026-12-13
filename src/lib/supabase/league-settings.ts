@@ -140,20 +140,22 @@ export interface LeagueRulesSettings {
   allow_token_trades: boolean | null;
   enable_pokemon_costs: boolean | null;
   admins_edit_matchups: boolean | null;
+  pity_system_enabled: boolean | null;
+  future_sight_enabled: boolean | null;
   trade_deadline_at: string | null;
   free_agency_deadline_at: string | null;
 }
 
 /** Column list shared by the settings read and the save-time schema probe. */
 const LEAGUE_RULES_COLUMNS =
-  "enable_transaction_costs, transaction_cost, admins_approve_trades, owners_admins_vote_on_trades, allow_token_trades, enable_pokemon_costs, admins_edit_matchups, trade_deadline_at, free_agency_deadline_at";
+  "enable_transaction_costs, transaction_cost, admins_approve_trades, owners_admins_vote_on_trades, allow_token_trades, enable_pokemon_costs, admins_edit_matchups, pity_system_enabled, future_sight_enabled, trade_deadline_at, free_agency_deadline_at";
 
 /**
  * Columns the save path needs. `enable_pokemon_costs` is read but not required
  * here, matching what the save has always probed for.
  */
 const LEAGUE_RULES_PROBE_COLUMNS =
-  "enable_transaction_costs, transaction_cost, admins_approve_trades, owners_admins_vote_on_trades, allow_token_trades, admins_edit_matchups, trade_deadline_at, free_agency_deadline_at";
+  "enable_transaction_costs, transaction_cost, admins_approve_trades, owners_admins_vote_on_trades, allow_token_trades, admins_edit_matchups, pity_system_enabled, future_sight_enabled, trade_deadline_at, free_agency_deadline_at";
 
 /**
  * Loads a member's active league memberships, newest first.

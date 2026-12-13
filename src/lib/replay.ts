@@ -63,6 +63,24 @@ export type ReplaySummary = {
   turnCount: number | null;
 };
 
+/** Per-Pokemon totals from one replay, keyed by the side that brought it. */
+export type ReplayPokemonStat = {
+  /** `p1` or `p2`. */
+  side: string;
+  /** Canonical species name from team preview, e.g. `Moltres-Galar`. */
+  species: string;
+  /** Lowercase catalog slug, e.g. `moltres-galar`. */
+  slug: string;
+  /** Knocked-out opponents credited to this Pokemon. */
+  kos: number;
+  /** Times this Pokemon fainted. */
+  deaths: number;
+  /** Opponents this Pokemon damaged before a teammate landed the KO. */
+  assists: number;
+  /** HP percentage points removed from opposing Pokemon. */
+  damage: number;
+};
+
 /** Resolves the `.log` URL that backs a replay page, without fetching it. */
 function replayLogUrl(replayUrl: string): string {
   const path = replayUrl.trim().split(/[?#]/)[0].replace(/\/+$/, "");
@@ -212,20 +230,286 @@ function parseReplayLog(log: string): ReplaySummary {
 }
 
 /**
- * Fetches a replay's battle log from Showdown and parses it.
+ * Turns a Showdown species name into the catalog slug used by the app.
+ *
+ * @param name - A species name such as `Moltres-Galar` or `Mr. Mime`.
+ * @returns The lowercase slug, e.g. `moltres-galar` or `mr-mime`.
+ */
+function speciesSlug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[.'’]/g, "")
+    .replace(/\s+/g, "-");
+}
+
+/** Maps a Mega/Gmax form back to the species that was drafted. */
+function baseSpeciesSlug(slug: string): string {
+  return slug.replace(/-(mega|mega-x|mega-y|gmax|totem)$/i, "");
+}
+
+/**
+ * Reads a Showdown battle log and derives per-Pokemon league stats.
+ *
+ * Each side's six team-preview species are always returned, even when a Pokemon
+ * never left the bench, so a team page can join its roster against the result.
+ * Damage is denominated in HP percentage points; KOs go to the final damage
+ * source (including poison, hazards, and Leech Seed), and an assist is recorded
+ * for every teammate that damaged the target before the KO.
+ *
+ * @param log - The raw contents of a replay's `.log` file.
+ * @returns One row per Pokemon brought to the battle.
+ */
+export function parseReplayPokemonStats(log: string): ReplayPokemonStat[] {
+  const stats = new Map<string, ReplayPokemonStat>();
+  const tokenToKey = new Map<string, string>();
+  const hp = new Map<string, number>();
+  const contributions = new Map<string, Map<string, number>>();
+  const statusSource = new Map<string, string>();
+  const leechSource = new Map<string, string>();
+  const hazardSource = new Map<string, string>();
+  const lastDamageSource = new Map<string, string | null>();
+  let lastActor: string | null = null;
+
+  const keyFor = (side: string, slug: string): string => `${side}:${slug}`;
+
+  const ensure = (side: string, slug: string, species: string): string => {
+    const key = keyFor(side, slug);
+    if (!stats.has(key)) {
+      stats.set(key, {
+        side,
+        species,
+        slug,
+        kos: 0,
+        deaths: 0,
+        assists: 0,
+        damage: 0,
+      });
+    }
+    return key;
+  };
+
+  const token = (
+    raw: string | undefined,
+  ): { side: string; name: string } | null => {
+    const match = /^(p[1-4])([a-z]):\s*(.+)$/i.exec((raw ?? "").trim());
+    if (!match) return null;
+    return { side: match[1].toLowerCase(), name: match[3].trim() };
+  };
+
+  const sideToken = (raw: string | undefined): string | null => {
+    const match = /^(p[1-4])\b/i.exec((raw ?? "").trim());
+    return match ? match[1].toLowerCase() : null;
+  };
+
+  const resolve = (info: { side: string; name: string }): string => {
+    const known = tokenToKey.get(`${info.side}:${info.name}`);
+    if (known) return known;
+    const slug = speciesSlug(info.name);
+    const key = ensure(info.side, slug, info.name);
+    tokenToKey.set(`${info.side}:${info.name}`, key);
+    return key;
+  };
+
+  const canonicalSlug = (side: string, species: string): string => {
+    const full = speciesSlug(species);
+    if (stats.has(keyFor(side, full))) return full;
+    const base = baseSpeciesSlug(full);
+    if (stats.has(keyFor(side, base))) return base;
+    return full;
+  };
+
+  const parseHp = (field: string | undefined): number | null => {
+    if (!field) return null;
+    if (/^\d+\s+fnt/.test(field.trim())) return 0;
+    const match = /^(\d+)\/(\d+)/.exec(field.trim());
+    return match ? Number(match[1]) : null;
+  };
+
+  for (const line of log.split(/\r?\n/)) {
+    if (!line.startsWith("|")) continue;
+    const parts = line.split("|");
+    const tag = parts[1];
+
+    if (tag === "poke") {
+      const side = sideToken(parts[2]);
+      const species = (parts[3] ?? "").split(",")[0].trim();
+      if (side && species) {
+        ensure(side, baseSpeciesSlug(speciesSlug(species)), species);
+      }
+      continue;
+    }
+
+    if (tag === "switch" || tag === "drag" || tag === "replace") {
+      const info = token(parts[2]);
+      if (!info) continue;
+      const species = (parts[3] ?? "").split(",")[0].trim();
+      if (!species) continue;
+      const slug = canonicalSlug(info.side, species);
+      const key = ensure(info.side, slug, species);
+      tokenToKey.set(`${info.side}:${info.name}`, key);
+      const value = parseHp(parts[4]);
+      if (value !== null) hp.set(key, value);
+      if (!contributions.has(key)) contributions.set(key, new Map());
+      statusSource.delete(key);
+      leechSource.delete(key);
+      lastDamageSource.delete(key);
+      continue;
+    }
+
+    if (tag === "move") {
+      const info = token(parts[2]);
+      if (info) lastActor = resolve(info);
+      continue;
+    }
+
+    if (tag === "-status") {
+      const info = token(parts[2]);
+      const status = (parts[3] ?? "").toLowerCase();
+      if (
+        info &&
+        lastActor &&
+        (status === "psn" || status === "tox" || status === "brn")
+      ) {
+        statusSource.set(resolve(info), lastActor);
+      }
+      continue;
+    }
+
+    if (tag === "-curestatus") {
+      const info = token(parts[2]);
+      if (info) statusSource.delete(resolve(info));
+      continue;
+    }
+
+    if (tag === "-start") {
+      const info = token(parts[2]);
+      if (info && /Leech Seed/i.test(parts[3] ?? "") && lastActor) {
+        leechSource.set(resolve(info), lastActor);
+      }
+      continue;
+    }
+
+    if (tag === "-sidestart") {
+      const side = sideToken(parts[2]);
+      if (side && /Stealth Rock/i.test(parts[3] ?? "") && lastActor) {
+        hazardSource.set(side, lastActor);
+      }
+      continue;
+    }
+
+    if (tag === "-heal" || tag === "-sethp") {
+      const info = token(parts[2]);
+      if (!info) continue;
+      const value = parseHp(parts[3]);
+      if (value !== null) hp.set(resolve(info), value);
+      continue;
+    }
+
+    if (tag === "-damage") {
+      const info = token(parts[2]);
+      if (!info) continue;
+      const targetKey = resolve(info);
+      const previous = hp.get(targetKey) ?? null;
+      const next = parseHp(parts[3]);
+      if (next !== null) hp.set(targetKey, next);
+
+      const text = parts.slice(3).join("|");
+      const ofMatch = /\[of\]\s*([^|\]]+)/.exec(text);
+      const ofInfo = ofMatch ? token(ofMatch[1]) : null;
+      let source: string | null = lastActor;
+
+      if (
+        /\[from\]\s*item:\s*Life Orb/i.test(text) ||
+        /\[from\]\s*recoil/i.test(text) ||
+        /\[from\]\s*confusion/i.test(text)
+      ) {
+        source = null;
+      } else if (/\[from\]\s*(psn|tox|brn|burn)/i.test(text)) {
+        source = statusSource.get(targetKey) ?? null;
+      } else if (/\[from\]\s*Leech Seed/i.test(text)) {
+        source = ofInfo
+          ? resolve(ofInfo)
+          : (leechSource.get(targetKey) ?? null);
+      } else if (/\[from\]\s*Stealth Rock/i.test(text)) {
+        source = hazardSource.get(info.side) ?? null;
+      } else if (/\[from\]\s*move:/i.test(text) && ofInfo) {
+        source = resolve(ofInfo);
+      }
+
+      const amount =
+        previous !== null && next !== null
+          ? Math.max(0, previous - next)
+          : 0;
+      lastDamageSource.set(targetKey, source);
+      if (amount <= 0 || !source || source === targetKey) continue;
+
+      const attacker = stats.get(source);
+      if (attacker) attacker.damage += amount;
+
+      const map = contributions.get(targetKey) ?? new Map<string, number>();
+      map.set(source, (map.get(source) ?? 0) + amount);
+      contributions.set(targetKey, map);
+      continue;
+    }
+
+    if (tag === "faint") {
+      const info = token(parts[2]);
+      if (!info) continue;
+      const targetKey = resolve(info);
+      const target = stats.get(targetKey);
+      if (!target) continue;
+      target.deaths += 1;
+
+      const killer = lastDamageSource.get(targetKey) ?? null;
+      const killerStat = killer ? stats.get(killer) : null;
+      if (killer && killerStat && killerStat.side !== target.side) {
+        killerStat.kos += 1;
+        const map = contributions.get(targetKey);
+        if (map) {
+          for (const [attackerKey, damage] of map.entries()) {
+            const attacker = stats.get(attackerKey);
+            if (
+              attackerKey !== killer &&
+              damage > 0 &&
+              attacker &&
+              attacker.side === killerStat.side
+            ) {
+              attacker.assists += 1;
+            }
+          }
+        }
+      }
+
+      contributions.delete(targetKey);
+      statusSource.delete(targetKey);
+      leechSource.delete(targetKey);
+      lastDamageSource.delete(targetKey);
+    }
+  }
+
+  return [...stats.values()];
+}
+
+/**
+ * Fetches a replay's battle log from Showdown.
  *
  * @param replayUrl - A Showdown replay link, e.g. `https://replay.pokemonshowdown.com/gen9ou-1`.
  * @param options - Optional `timeoutMs` (default 10s) and `fetchImpl` for tests.
- * @returns The parsed summary of the game.
+ * @returns The raw log text.
  * @throws When the link is not a Showdown replay, or the log cannot be fetched.
  */
-export async function fetchReplaySummary(
+export async function fetchReplayLog(
   replayUrl: string,
   options: { timeoutMs?: number; fetchImpl?: typeof fetch } = {},
-): Promise<ReplaySummary> {
+): Promise<string> {
   const logUrl = replayLogUrl(replayUrl);
   const parsed = new URL(logUrl);
-  if (parsed.protocol !== "https:" || !ALLOWED_REPLAY_HOSTS.has(parsed.hostname)) {
+  if (
+    parsed.protocol !== "https:" ||
+    !ALLOWED_REPLAY_HOSTS.has(parsed.hostname)
+  ) {
     throw new Error("That does not look like a Pokemon Showdown replay link.");
   }
 
@@ -245,7 +529,22 @@ export async function fetchReplaySummary(
     throw new Error("That replay is too large to read.");
   }
 
-  const log = await response.text();
+  return response.text();
+}
+
+/**
+ * Fetches a replay's battle log from Showdown and parses it.
+ *
+ * @param replayUrl - A Showdown replay link, e.g. `https://replay.pokemonshowdown.com/gen9ou-1`.
+ * @param options - Optional `timeoutMs` (default 10s) and `fetchImpl` for tests.
+ * @returns The parsed summary of the game.
+ * @throws When the link is not a Showdown replay, or the log cannot be fetched.
+ */
+export async function fetchReplaySummary(
+  replayUrl: string,
+  options: { timeoutMs?: number; fetchImpl?: typeof fetch } = {},
+): Promise<ReplaySummary> {
+  const log = await fetchReplayLog(replayUrl, options);
   if (log.length > MAX_REPLAY_BYTES) {
     throw new Error("That replay is too large to read.");
   }

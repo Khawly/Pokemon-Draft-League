@@ -67,9 +67,17 @@ import { SetupTab } from "./setup-tab";
 import { HistoryTab } from "./history-tab";
 import { MatchupTab } from "./matchup-tab";
 import { useMatchupPanel } from "./use-matchup-panel";
+import { PokemonLeaderboardPanel } from "@/components/pokemon-leaderboard-panel";
 
 /** Labels enumerating the visible tabs (Setup is owner-only). */
-const TABS = ["Schedule", "Standings", "Playoffs", "History", "Setup"] as const;
+const TABS = [
+  "Schedule",
+  "Standings",
+  "Leaderboard",
+  "Playoffs",
+  "History",
+  "Setup",
+] as const;
 
 type Tab = (typeof TABS)[number];
 
@@ -158,6 +166,11 @@ function SchedulePageContent({
       "Schedule"
     );
   });
+
+  /** Regular-season or playoff replays behind the Leaderboard tab. */
+  const [leaderboardScope, setLeaderboardScope] = useState<
+    "regular" | "playoffs"
+  >("regular");
 
   const [form, setForm] = useState({
     weeks: 0,
@@ -1260,6 +1273,63 @@ function SchedulePageContent({
               teamOwnerId={teamOwnerId}
             />
           )}
+
+          {activeTab === "Leaderboard" && (() => {
+            const hasPlayoffs = goods.matches.some(
+              (match) => match.is_playoff,
+            );
+            const scope = hasPlayoffs ? leaderboardScope : "regular";
+
+            return (
+              <div className="space-y-4">
+                {hasPlayoffs && (
+                  <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+                    {(
+                      [
+                        ["regular", "Regular Season"],
+                        ["playoffs", "Playoffs"],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setLeaderboardScope(value)}
+                        className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+                          scope === value
+                            ? "bg-amber-500 text-slate-950"
+                            : "text-slate-300 hover:bg-slate-800"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <PokemonLeaderboardPanel
+                  leagueId={goods.league.id}
+                  seasonId={goods.season?.id ?? null}
+                  scope={scope}
+                  sortable
+                  title={
+                    scope === "playoffs"
+                      ? "Playoff Leaderboard"
+                      : "Pokémon Leaderboard"
+                  }
+                  description={
+                    scope === "playoffs"
+                      ? "KOs, assists, deaths, and KD from submitted playoff replays."
+                      : "KOs, assists, deaths, and KD from this season's submitted regular-season replays."
+                  }
+                  emptyMessage={
+                    scope === "playoffs"
+                      ? "No playoff replays yet. Submit playoff results with replay links to build this table."
+                      : undefined
+                  }
+                />
+              </div>
+            );
+          })()}
 
           {activeTab === "Playoffs" && (
             <PlayoffsTab

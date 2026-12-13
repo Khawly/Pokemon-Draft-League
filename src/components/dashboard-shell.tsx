@@ -38,6 +38,7 @@ import { formatDateTimeInZone } from "@/lib/datetime";
 import { Card } from "@/components/card";
 import { SectionLabel } from "@/components/section-label";
 import { SettingInfo } from "@/components/setting-info";
+import { PokemonLeaderboardPanel } from "@/components/pokemon-leaderboard-panel";
 
 /** Props for the {@link DashboardShell} component. */
 export interface DashboardShellProps {
@@ -924,6 +925,21 @@ export function DashboardShell({
               />
             )}
         </div>
+      )}
+
+      {/*
+        After the first week has closed there is enough replay data to rank the
+        league's Pokemon. The panel caps itself at the top ten by KD, matching
+        the full table on the Schedule page.
+      */}
+      {draftFinished && (goods.currentWeek ?? 0) > 1 && (
+        <PokemonLeaderboardPanel
+          leagueId={goods.leagueId}
+          seasonId={goods.season?.id ?? null}
+          title="Pokémon Leaderboard"
+          description="Top ten by KD ratio from this season's regular-season replays."
+          limit={10}
+        />
       )}
 
       {/*

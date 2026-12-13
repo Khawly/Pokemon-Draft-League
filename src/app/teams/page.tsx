@@ -64,6 +64,7 @@ import {
 } from "@/lib/supabase/teams";
 import { Card } from "@/components/card";
 import { SectionLabel } from "@/components/section-label";
+import { PokemonLeaderboardPanel } from "@/components/pokemon-leaderboard-panel";
 
 /** Sortable columns of the team stats table. */
 type StatSortKey =
@@ -1387,6 +1388,20 @@ function TeamsPageContent({
             matches={selectedMatches}
             isStaff={goods.isStaff && goods.isCurrentSeason}
             onDelete={handleDeleteMatch}
+          />
+
+          <PokemonLeaderboardPanel
+            leagueId={goods.league.id}
+            seasonId={goods.season?.id ?? null}
+            title="Pokémon Leaderboard"
+            description={`Regular-season replay stats for ${selectedTeamLabel}'s Pokémon.`}
+            sortable
+            roster={selectedRoster.map((pokemon) => ({
+              slug: pokemon.pokemon_id,
+              name: pokemon.name,
+              spriteId: pokemon.spriteId,
+            }))}
+            emptyMessage="No replay stats for this roster yet. Submit results with replay links to build this table."
           />
         </>
       )}

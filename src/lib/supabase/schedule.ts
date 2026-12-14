@@ -886,6 +886,43 @@ export async function loadScheduleStandings(
   };
 }
 
+/**
+ * Loads prediction points earned on one week's matches, keyed by team.
+ *
+ * Used beside the standings total so the panel can show the gain from the most
+ * recently closed week, which is the same week Future Sight rewards.
+ *
+ * @param leagueId - League whose season to read.
+ * @param seasonId - Season that owns the week.
+ * @param weekNumber - The regular-season week to total.
+ * @returns Team id to PP earned that week.
+ * @throws If the weekly read fails.
+ */
+export async function loadWeekPredictionPoints(
+  leagueId: string,
+  seasonId: string,
+  weekNumber: number,
+): Promise<Map<string, number>> {
+  const { data, error } = await supabase.rpc("week_prediction_points_for", {
+    p_league_id: leagueId,
+    p_season_id: seasonId,
+    p_week_number: weekNumber,
+  });
+
+  if (error) {
+    throw new Error("Weekly prediction points could not be loaded.");
+  }
+
+  return new Map(
+    (
+      (data ?? []) as {
+        team_id: string;
+        prediction_points: number | string | null;
+      }[]
+    ).map((row) => [row.team_id, Number(row.prediction_points ?? 0)]),
+  );
+}
+
 /** Complete schedule page payload for a league. */
 export type SchedulePageGoods = {
   /**

@@ -52,7 +52,7 @@ export function PokemonLeaderboardPanel({
   leagueId,
   seasonId,
   title = "Pokémon Leaderboard",
-  description = "Replay stats for this season's games.",
+  description = "",
   limit,
   scope = "regular",
   sortable = false,
@@ -94,7 +94,9 @@ export function PokemonLeaderboardPanel({
   const error = current?.error ?? null;
   const isLoading = Boolean(key) && current === null;
 
-  const rows = roster ? mergeRosterRows(data?.rows ?? [], roster) : (data?.rows ?? []);
+  const rows = roster
+    ? mergeRosterRows(data?.rows ?? [], roster)
+    : (data?.rows ?? []);
 
   return (
     <section
@@ -102,17 +104,6 @@ export function PokemonLeaderboardPanel({
     >
       <h2 className="text-2xl font-bold text-white">{title}</h2>
       <p className="mt-1 text-sm text-slate-400">{description}</p>
-
-      {data && data.replays.total > 0 && (
-        <p className="mt-2 text-xs text-slate-500">
-          Based on {data.replays.parsed} of {data.replays.total} submitted{" "}
-          {data.replays.total === 1 ? "replay" : "replays"}
-          {data.replays.failed > 0
-            ? `; ${data.replays.failed} could not be read.`
-            : "."}
-        </p>
-      )}
-
       {!key ? (
         <p className="mt-4 rounded-xl border border-slate-800 bg-slate-950/50 px-4 py-3 text-sm text-slate-400">
           Select a season to see replay stats.

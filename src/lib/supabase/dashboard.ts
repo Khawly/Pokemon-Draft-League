@@ -287,6 +287,13 @@ export type DashboardGoods = {
   rules: DashboardRules | null;
   standings: DashboardStanding[];
   /**
+   * PP each team earned in the most recently closed regular-season week, keyed
+   * by team id. Empty until a regular-season week has fully settled.
+   */
+  weeklyPredictionPoints: Record<string, number>;
+  /** The closed week those points belong to, or null when none has closed. */
+  weeklyPredictionWeek: number | null;
+  /**
    * Every open match in the current week, soonest first, backing the Schedule
    * panel. Uncapped, because the point of the panel is to show the whole week's
    * slate rather than a preview of it. Falls back to every open match once the
@@ -349,6 +356,8 @@ matchFormat: null,
     pendingTradesCount: 0,
     rules: null,
 standings: [],
+    weeklyPredictionPoints: {},
+    weeklyPredictionWeek: null,
     currentWeekMatches: [],
     nextMatch: null,
     rostersByTeam: {},
@@ -592,7 +601,7 @@ export async function loadDashboardData(
       supabase
         .from("matches")
         .select(
-          "id, week_number, is_playoff, scheduled_at, status, player_1_team_id, player_2_team_id, results:match_results (id), player_1: player_1_team_id (team_name, owner_user_id, owner: owner_user_id (display_name, pokemon_showdown_username, avatar_url, name_color, avatar_initials)), player_2: player_2_team_id (team_name, owner_user_id, owner: owner_user_id (display_name, pokemon_showdown_username, avatar_url, name_color, avatar_initials))",
+          "id, week_number, is_playoff, scheduled_at, status, winner_team_id, player_1_team_id, player_2_team_id, results:match_results (id), player_1: player_1_team_id (team_name, owner_user_id, owner: owner_user_id (display_name, pokemon_showdown_username, avatar_url, name_color, avatar_initials)), player_2: player_2_team_id (team_name, owner_user_id, owner: owner_user_id (display_name, pokemon_showdown_username, avatar_url, name_color, avatar_initials))",
         )
         .eq("league_id", leagueId)
         .eq("season_id", season.id)
@@ -717,6 +726,11 @@ export async function loadDashboardData(
 
   const predictionsByMatch = new Map<string, string>();
   const predictionCountsByMatch = new Map<string, Record<string, number>>();
+  /** Every member's pick per match, used to total a closed week's PP. */
+  const allPredictionsByMatch = new Map<
+    string,
+    { user_id: string; predicted_team_id: string }[]
+  >();
 
   if (!predictionResult.error) {
     for (const prediction of (predictionResult.data ?? []) as {
@@ -735,6 +749,74 @@ export async function loadDashboardData(
       counts[prediction.predicted_team_id] =
         (counts[prediction.predicted_team_id] ?? 0) + 1;
       predictionCountsByMatch.set(prediction.match_id, counts);
+
+      const picks = allPredictionsByMatch.get(prediction.match_id) ?? [];
+      picks.push({
+        user_id: prediction.user_id,
+        predicted_team_id: prediction.predicted_team_id,
+      });
+      allPredictionsByMatch.set(prediction.match_id, picks);
+    }
+  }
+
+  /*
+   * PP earned in the most recently closed regular-season week. The dashboard
+   * already holds every match and pick, so this is a tally rather than another
+   * round trip. It is the same week the standings brackets and Future Sight use.
+   */
+  const rawMatches = (matchResult.data ?? []) as {
+    id: string;
+    week_number: number;
+    is_playoff: boolean;
+    status: string;
+    winner_team_id: string | null;
+  }[];
+  const regularMatchRows = rawMatches.filter((match) => !match.is_playoff);
+  const regularWeeks = [
+    ...new Set(regularMatchRows.map((match) => match.week_number)),
+  ].sort((a, b) => b - a);
+
+  let weeklyPredictionWeek: number | null = null;
+  for (const week of regularWeeks) {
+    const weekRows = regularMatchRows.filter(
+      (match) => match.week_number === week,
+    );
+    const settled = weekRows.every(
+      (match) =>
+        match.status === "completed" ||
+        match.status === "forfeit" ||
+        match.status === "cancelled",
+    );
+
+    if (weekRows.length > 0 && settled) {
+      weeklyPredictionWeek = week;
+      break;
+    }
+  }
+
+  const weeklyPredictionPoints: Record<string, number> = {};
+  if (weeklyPredictionWeek !== null) {
+    const teamByOwner = new Map(
+      teams.map((team) => [team.owner_user_id, team.id]),
+    );
+
+    for (const match of regularMatchRows) {
+      if (
+        match.week_number !== weeklyPredictionWeek ||
+        (match.status !== "completed" && match.status !== "forfeit") ||
+        !match.winner_team_id
+      ) {
+        continue;
+      }
+
+      for (const pick of allPredictionsByMatch.get(match.id) ?? []) {
+        if (pick.predicted_team_id !== match.winner_team_id) continue;
+        const teamId = teamByOwner.get(pick.user_id);
+        if (teamId) {
+          weeklyPredictionPoints[teamId] =
+            (weeklyPredictionPoints[teamId] ?? 0) + 1;
+        }
+      }
     }
   }
 
@@ -744,6 +826,7 @@ export async function loadDashboardData(
     is_playoff: boolean;
     scheduled_at: string | null;
     status: DashboardMatch["status"];
+    winner_team_id: string | null;
     player_1_team_id: string;
     player_2_team_id: string;
     /** Submitted game ids, embedded by the schedule read. */
@@ -1042,6 +1125,8 @@ export async function loadDashboardData(
     pendingTradesCount: (tradeResult.data ?? []).length,
     rules,
 standings,
+    weeklyPredictionPoints,
+    weeklyPredictionWeek,
     currentWeekMatches,
     nextMatch: myNextMatch,
     rostersByTeam,

@@ -54,6 +54,19 @@ export interface TokenHistoryRow {
    * amount each player received.
    */
   leagueWide?: boolean;
+  /**
+   * Ledger source for a token movement (`token_adjustment`, `pity_bonus`,
+   * `future_sight_bonus`). Used to keep the two weekly systems in separate
+   * blocks when their awards share a timestamp.
+   */
+  source?: string;
+  /** The closing week a weekly-system award belongs to. */
+  awardWeek?: number;
+  /**
+   * The instant that week's awards were written. A later correction reuses this
+   * time for sorting so it stays inside its original week's block.
+   */
+  awardWeekAt?: string;
 }
 /** Everything the members settings page needs for one league-season. */
 export interface MembersPageData {
@@ -162,6 +175,22 @@ function toMemberRow(
 }
 
 /**
+ * Orders rows written at the same instant.
+ *
+ * A closing week's Pity and Future Sight awards share one transaction timestamp,
+ * so time alone leaves them interleaved by team. This puts the Pity block first
+ * and the Future Sight block next, with every other row after them.
+ *
+ * @param row - The history row.
+ * @returns A small sort rank.
+ */
+function sameInstantRank(row: TokenHistoryRow): number {
+  if (row.source === "pity_bonus") return 0;
+  if (row.source === "future_sight_bonus") return 1;
+  return 2;
+}
+
+/**
  * Loads one season's token history, newest first.
  *
  * Three kinds of change share the panel:
@@ -193,6 +222,7 @@ export async function loadTokenHistory(
     awardsResult,
     ledgerResult,
     settingsResult,
+    bonusAwardsResult,
     leagueResult,
   ] = await Promise.all([
     supabase
@@ -229,6 +259,17 @@ export async function loadTokenHistory(
       .eq("league_id", leagueId)
       .eq("season_id", seasonId)
       .maybeSingle(),
+    /*
+     * The weekly system awards carry the PP a Future Sight winner gained that
+     * week. Linked by transaction id, so the history label never has to parse a
+     * note or re-derive the week's picks.
+     */
+    supabase
+      .from("weekly_bonus_awards")
+      .select("transaction_id, pp_gained, week_number, created_at")
+      .eq("league_id", leagueId)
+      .eq("season_id", seasonId)
+      .not("transaction_id", "is", null),
     supabase
       .from("leagues")
       .select("owner_id")
@@ -380,13 +421,45 @@ export async function loadTokenHistory(
    * The before and after figures come from the ledger replay above, matching what
    * the balance column showed at the time.
    */
+  const awardByTransaction = new Map<
+    string,
+    { pp: number | null; week: number }
+  >();
+  const awardWeekAt = new Map<number, string>();
+
+  for (const award of (bonusAwardsResult.data ?? []) as {
+    transaction_id: string | null;
+    pp_gained: number | null;
+    week_number: number;
+    created_at: string;
+  }[]) {
+    if (!award.transaction_id) continue;
+
+    awardByTransaction.set(award.transaction_id, {
+      pp: award.pp_gained,
+      week: award.week_number,
+    });
+
+    const existing = awardWeekAt.get(award.week_number);
+    if (!existing || award.created_at < existing) {
+      awardWeekAt.set(award.week_number, award.created_at);
+    }
+  }
+
   const balanceChangeRows: TokenHistoryRow[] = balanceChanges.map((row) => {
     const balances = rowBalances.get(row.id);
+    const award = awardByTransaction.get(row.id);
+    const weeklyPp =
+      row.source === "future_sight_bonus" && award?.pp != null
+        ? award.pp
+        : undefined;
     const systemLabel =
       row.source === "pity_bonus"
         ? "Pity System"
         : row.source === "future_sight_bonus"
-          ? "Future Sight System"
+          ? weeklyPp != null
+            ? `Future Sight System (+${weeklyPp})`
+            : "Future Sight System"
           : null;
 
     return {
@@ -396,6 +469,9 @@ export async function loadTokenHistory(
       new_salary: balances?.next ?? 0,
       changed_by: systemLabel ? "" : (ownerId ?? ""),
       created_at: row.created_at,
+      source: row.source,
+      awardWeek: award?.week,
+      awardWeekAt: award ? awardWeekAt.get(award.week) : undefined,
       member_name: profileById.get(row.user_id)?.display_name ?? null,
       member_color: profileById.get(row.user_id)?.name_color ?? null,
       editor_name: systemLabel
@@ -412,7 +488,13 @@ export async function loadTokenHistory(
   });
 
   return [...editRows, ...allowanceRows, ...balanceChangeRows]
-    .sort((left, right) => right.created_at.localeCompare(left.created_at))
+    .sort((left, right) => {
+      const leftTime = left.awardWeekAt ?? left.created_at;
+      const rightTime = right.awardWeekAt ?? right.created_at;
+      const byTime = rightTime.localeCompare(leftTime);
+      if (byTime !== 0) return byTime;
+      return sameInstantRank(left) - sameInstantRank(right);
+    })
     .slice(0, 100);
 }
 

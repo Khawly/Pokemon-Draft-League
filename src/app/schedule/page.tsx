@@ -46,14 +46,29 @@
  */
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { PageShell, PageShellCard, PageShellLoading } from "@/components/page-shell";
+import {
+  PageShell,
+  PageShellCard,
+  PageShellLoading,
+} from "@/components/page-shell";
 import { useShellLeague } from "@/components/league-shell-context";
 import { getSelectedSeason } from "@/lib/season-selection";
 import { useConfirm } from "@/components/confirm-dialog";
 import { CrownProvider } from "@/components/crown-provider";
-import { loadWeekProgressState, runWeekDeadlineSweep, type WeekProgressState } from "@/lib/supabase/week-deadline";
+import {
+  loadWeekProgressState,
+  runWeekDeadlineSweep,
+  type WeekProgressState,
+} from "@/lib/supabase/week-deadline";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
 import { deleteMatch } from "@/lib/supabase/teams";
 import { useUserTimeZone } from "@/lib/user-timezone";
@@ -116,7 +131,9 @@ function SchedulePageContent({
 }) {
   const router = useRouter();
   const { confirm, confirmDialog } = useConfirm();
-  const [goods, setGoods] = useState<scheduleApi.SchedulePageGoods | null>(null);
+  const [goods, setGoods] = useState<scheduleApi.SchedulePageGoods | null>(
+    null,
+  );
 
   /**
    * The current payload, readable from a callback without re-creating it.
@@ -354,6 +371,76 @@ function SchedulePageContent({
     }
     return null;
   }, [goods?.isCurrentSeason, regularMatches, weekProgress]);
+
+  /*
+   * The latest regular-season week whose matches are all settled. That is the
+   * week Future Sight rewards when it closes, so it is also the week whose PP
+   * gain the standings show in parentheses.
+   */
+  const lastClosedWeek = useMemo(() => {
+    const weeks = [
+      ...new Set(regularMatches.map((match) => match.week_number)),
+    ].sort((a, b) => b - a);
+
+    for (const week of weeks) {
+      const weekMatches = regularMatches.filter(
+        (match) => match.week_number === week,
+      );
+      const settled = weekMatches.every(
+        (match) =>
+          match.status === "completed" ||
+          match.status === "forfeit" ||
+          match.status === "cancelled",
+      );
+
+      if (weekMatches.length > 0 && settled) {
+        return week;
+      }
+    }
+
+    return null;
+  }, [regularMatches]);
+
+  /** Weekly PP keyed by season and week, so a stale response is ignored. */
+  const [weeklyPredictionPoints, setWeeklyPredictionPoints] = useState<{
+    key: string;
+    values: Map<string, number>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!goods?.league.id || !goods.season?.id || lastClosedWeek == null) {
+      return;
+    }
+
+    const key = `${goods.season.id}:${lastClosedWeek}`;
+    let active = true;
+
+    scheduleApi
+      .loadWeekPredictionPoints(
+        goods.league.id,
+        goods.season.id,
+        lastClosedWeek,
+      )
+      .then((values) => {
+        if (active) setWeeklyPredictionPoints({ key, values });
+      })
+      .catch(() => {
+        if (active) setWeeklyPredictionPoints({ key, values: new Map() });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [goods?.league.id, goods?.season?.id, lastClosedWeek]);
+
+  const weeklyPpKey =
+    goods?.season?.id && lastClosedWeek != null
+      ? `${goods.season.id}:${lastClosedWeek}`
+      : null;
+  const weeklyPoints =
+    weeklyPredictionPoints?.key === weeklyPpKey
+      ? weeklyPredictionPoints.values
+      : null;
 
   /*
    * What the header calls the phase the league is in.
@@ -759,7 +846,9 @@ function SchedulePageContent({
     if (!goods) {
       return [];
     }
-    const games: (scheduleApi.ScheduleMatchResult & { match: scheduleApi.ScheduleMatch })[] = [];
+    const games: (scheduleApi.ScheduleMatchResult & {
+      match: scheduleApi.ScheduleMatch;
+    })[] = [];
     for (const match of goods.matches) {
       for (const result of match.results) {
         games.push({ ...result, match });
@@ -785,7 +874,8 @@ function SchedulePageContent({
 
   /** The owner's proposal log, bucketed into weeks for the history panel. */
   const proposalHistoryGroups = useMemo(
-    () => scheduleApi.groupProposalHistoryByWeek(proposalHistory?.entries ?? []),
+    () =>
+      scheduleApi.groupProposalHistoryByWeek(proposalHistory?.entries ?? []),
     [proposalHistory],
   );
 
@@ -863,7 +953,9 @@ function SchedulePageContent({
    * season's matches either way and an owner who forgot they had results would otherwise
    * lose them without warning.
    */
-  async function handleSaveManualSchedule(games: scheduleApi.ManualScheduleGame[]) {
+  async function handleSaveManualSchedule(
+    games: scheduleApi.ManualScheduleGame[],
+  ) {
     if (!goods) {
       return;
     }
@@ -1271,65 +1363,63 @@ function SchedulePageContent({
               teamColor={teamColor}
               teamInitials={teamInitials}
               teamOwnerId={teamOwnerId}
+              weeklyPredictionPoints={weeklyPoints}
+              weekNumber={lastClosedWeek}
             />
           )}
 
-          {activeTab === "Leaderboard" && (() => {
-            const hasPlayoffs = goods.matches.some(
-              (match) => match.is_playoff,
-            );
-            const scope = hasPlayoffs ? leaderboardScope : "regular";
+          {activeTab === "Leaderboard" &&
+            (() => {
+              const hasPlayoffs = goods.matches.some(
+                (match) => match.is_playoff,
+              );
+              const scope = hasPlayoffs ? leaderboardScope : "regular";
 
-            return (
-              <div className="space-y-4">
-                {hasPlayoffs && (
-                  <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900/80 p-1">
-                    {(
-                      [
-                        ["regular", "Regular Season"],
-                        ["playoffs", "Playoffs"],
-                      ] as const
-                    ).map(([value, label]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => setLeaderboardScope(value)}
-                        className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                          scope === value
-                            ? "bg-amber-500 text-slate-950"
-                            : "text-slate-300 hover:bg-slate-800"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+              return (
+                <div className="space-y-4">
+                  {hasPlayoffs && (
+                    <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+                      {(
+                        [
+                          ["regular", "Regular Season"],
+                          ["playoffs", "Playoffs"],
+                        ] as const
+                      ).map(([value, label]) => (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => setLeaderboardScope(value)}
+                          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+                            scope === value
+                              ? "bg-amber-500 text-slate-950"
+                              : "text-slate-300 hover:bg-slate-800"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
 
-                <PokemonLeaderboardPanel
-                  leagueId={goods.league.id}
-                  seasonId={goods.season?.id ?? null}
-                  scope={scope}
-                  sortable
-                  title={
-                    scope === "playoffs"
-                      ? "Playoff Leaderboard"
-                      : "Pokémon Leaderboard"
-                  }
-                  description={
-                    scope === "playoffs"
-                      ? "KOs, assists, deaths, and KD from submitted playoff replays."
-                      : "KOs, assists, deaths, and KD from this season's submitted regular-season replays."
-                  }
-                  emptyMessage={
-                    scope === "playoffs"
-                      ? "No playoff replays yet. Submit playoff results with replay links to build this table."
-                      : undefined
-                  }
-                />
-              </div>
-            );
-          })()}
+                  <PokemonLeaderboardPanel
+                    leagueId={goods.league.id}
+                    seasonId={goods.season?.id ?? null}
+                    scope={scope}
+                    sortable
+                    title={
+                      scope === "playoffs"
+                        ? "Playoff Leaderboard"
+                        : "Pokémon Leaderboard"
+                    }
+                    emptyMessage={
+                      scope === "playoffs"
+                        ? "No playoff replays yet. Submit playoff results with replay links to build this table."
+                        : undefined
+                    }
+                  />
+                </div>
+              );
+            })()}
 
           {activeTab === "Playoffs" && (
             <PlayoffsTab
@@ -1366,5 +1456,3 @@ function SchedulePageContent({
     </PageShell>
   );
 }
-
-

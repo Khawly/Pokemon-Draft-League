@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { PokemonSprite } from "@/components/pokemon-sprite";
 import {
   formatKd,
@@ -144,7 +144,11 @@ export function PokemonLeaderboardTable({
     );
   }
 
-  const header = (label: string, key: SortKey, centered = false) => {
+  const header = (
+    label: ReactNode,
+    key: SortKey,
+    centered = false,
+  ) => {
     const active = sortable && sort.key === key;
     const ariaSort = !sortable
       ? undefined
@@ -189,11 +193,11 @@ export function PokemonLeaderboardTable({
           <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500">
             {header("Pokémon", "name")}
             {header("GP", "games", true)}
-            {header("KOs", "kos", true)}
+            {header(<span className="normal-case">KOs</span>, "kos", true)}
             {header("Assists", "assists", true)}
             {header("Deaths", "deaths", true)}
             {header("KD", "kd", true)}
-            {header("KOs/G", "kosPerGame", true)}
+            {header(<span className="normal-case">KOs/G</span>, "kosPerGame", true)}
             {header("Assists/G", "assistsPerGame", true)}
             {header("Deaths/G", "deathsPerGame", true)}
           </tr>

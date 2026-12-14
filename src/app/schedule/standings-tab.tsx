@@ -21,6 +21,10 @@ export interface StandingsTabProps {
   teamInitials: (teamId: string) => string | null;
   /** Resolves a team to its owner's member id, or null when vacant. */
   teamOwnerId: (teamId: string) => string | null;
+  /** Team id to PP earned in the most recently closed week. */
+  weeklyPredictionPoints?: Map<string, number> | null;
+  /** The closed week those points belong to, or null when none has closed. */
+  weekNumber?: number | null;
 }
 
 /**
@@ -35,11 +39,13 @@ export function StandingsTab({
   teamColor,
   teamInitials,
   teamOwnerId,
+  weeklyPredictionPoints,
+  weekNumber,
 }: StandingsTabProps) {
   return (
     <SectionCard title="Standings">
       <div className="overflow-x-auto rounded-xl border border-slate-800">
-        <table className="min-w-full divide-y divide-slate-800 text-sm">
+        <table className="min-w-full divide-y divide-slate-800 text-sm [&_td]:align-middle [&_th]:align-middle">
           <thead className="bg-slate-950 text-slate-300">
             <tr>
               <th className="px-4 py-3 text-left font-semibold">Rank</th>
@@ -52,7 +58,8 @@ export function StandingsTab({
                   PP
                   <SettingInfo label="Prediction points">
                     PP = prediction points: one for each correct winner pick,
-                    credited to the picker&apos;s team.
+                    credited to the picker&apos;s team. The amount in brackets is
+                    what that team earned in the most recently closed week.
                   </SettingInfo>
                 </span>
               </th>
@@ -97,8 +104,19 @@ export function StandingsTab({
                 <td className="px-4 py-3 text-center font-medium text-slate-100">
                   {row.ko_diff}
                 </td>
-                <td className="px-4 py-3 text-center font-medium text-white">
-                  {row.prediction_points}
+                <td className="px-4 py-3 font-medium text-white">
+                  {weekNumber != null && weeklyPredictionPoints ? (
+                    <span className="flex items-baseline justify-center gap-1 tabular-nums">
+                      <span className="w-10 text-right">
+                        {row.prediction_points}
+                      </span>
+                      <span className="w-12 text-left text-[0.85em] font-normal text-emerald-300">
+                        (+{weeklyPredictionPoints.get(row.team_id) ?? 0})
+                      </span>
+                    </span>
+                  ) : (
+                    row.prediction_points
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <ul className="flex flex-wrap items-center gap-1.5">

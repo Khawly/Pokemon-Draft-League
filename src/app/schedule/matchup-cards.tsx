@@ -368,7 +368,7 @@ export function MatchupHistoryCard({
                   {result.pokemon_left_alive != null && (
                     <Spoiler hidden={hideSpoilers}>
                       <span className="text-slate-400">
-                        • {result.pokemon_left_alive} alive
+                        • +{result.pokemon_left_alive}
                       </span>
                     </Spoiler>
                   )}

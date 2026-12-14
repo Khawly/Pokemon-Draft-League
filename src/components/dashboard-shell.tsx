@@ -111,9 +111,7 @@ function RulesPanel({ rules, timeZone, isOwner, leagueId }: RulesPanelProps) {
     <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <SectionLabel>
-            Rules
-          </SectionLabel>
+          <SectionLabel>Rules</SectionLabel>
         </div>
         <button
           type="button"
@@ -552,9 +550,7 @@ export function DashboardShell({
             <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30 xl:col-start-1 xl:row-start-2">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <SectionLabel>
-                    Schedule
-                  </SectionLabel>
+                  <SectionLabel>Schedule</SectionLabel>
                   <h2 className="mt-2 text-xl font-bold text-white">
                     {goods.currentWeek != null
                       ? `Week ${goods.currentWeek} Matchups`
@@ -665,12 +661,8 @@ export function DashboardShell({
                                       predictedTeamId={
                                         match.my_prediction_team_id
                                       }
-                                      predictionCounts={
-                                        match.prediction_counts
-                                      }
-                                      disabled={
-                                        predictingMatchId === match.id
-                                      }
+                                      predictionCounts={match.prediction_counts}
+                                      disabled={predictingMatchId === match.id}
                                       onPick={(teamId) =>
                                         onPredict(match.id, teamId)
                                       }
@@ -682,8 +674,11 @@ export function DashboardShell({
                         ))}
                       </div>
 
-                      {!(onPredict && isCurrentSeason && predictionIsOpen(match)) &&
-                      match.my_prediction_team_id ? (
+                      {!(
+                        onPredict &&
+                        isCurrentSeason &&
+                        predictionIsOpen(match)
+                      ) && match.my_prediction_team_id ? (
                         <p className="border-t border-slate-700/60 pt-3 text-xs font-medium text-amber-200/80">
                           Your pick:{" "}
                           {match.my_prediction_team_id ===
@@ -713,10 +708,7 @@ export function DashboardShell({
                         goods.nextMatch.is_playoff
                           ? "Postseason"
                           : `Week ${goods.nextMatch.week_number}`,
-                        formatMatchTime(
-                          goods.nextMatch.scheduled_at,
-                          timeZone,
-                        ),
+                        formatMatchTime(goods.nextMatch.scheduled_at, timeZone),
                       ]
                         .filter(Boolean)
                         .join(", ")}
@@ -789,9 +781,7 @@ export function DashboardShell({
               <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <SectionLabel>
-                      Standings
-                    </SectionLabel>
+                    <SectionLabel>Standings</SectionLabel>
                   </div>
                   <button
                     type="button"
@@ -813,7 +803,7 @@ export function DashboardShell({
                     reachable when names are long or the viewport is narrow; a hidden
                     overflow would clip the right hand columns with no way to reach them.
                   */}
-                    <table className="min-w-full divide-y divide-slate-800 text-left text-sm">
+                    <table className="min-w-full divide-y divide-slate-800 text-left text-sm [&_td]:align-middle [&_th]:align-middle">
                       <thead className="bg-slate-950 text-slate-300">
                         <tr>
                           <th className="px-4 py-3 font-semibold">Rank</th>
@@ -829,6 +819,8 @@ export function DashboardShell({
                               <SettingInfo label="Prediction points">
                                 PP = prediction points: one for each correct
                                 winner pick, credited to the picker&apos;s team.
+                                The amount in brackets is what that team earned
+                                in the most recently closed week.
                               </SettingInfo>
                             </span>
                           </th>
@@ -862,8 +854,23 @@ export function DashboardShell({
                                 ? `+${row.ko_diff}`
                                 : row.ko_diff}
                             </td>
-                            <td className="px-4 py-3 text-center font-medium text-white">
-                              {row.prediction_points}
+                            <td className="px-4 py-3 font-medium text-white">
+                              {goods.weeklyPredictionWeek != null ? (
+                                <span className="flex items-baseline justify-center gap-1 tabular-nums">
+                                  <span className="w-10 text-right">
+                                    {row.prediction_points}
+                                  </span>
+                                  <span className="w-12 text-left text-[0.85em] font-normal text-emerald-300">
+                                    (+
+                                    {goods.weeklyPredictionPoints[
+                                      row.team_id
+                                    ] ?? 0}
+                                    )
+                                  </span>
+                                </span>
+                              ) : (
+                                row.prediction_points
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -898,7 +905,9 @@ export function DashboardShell({
             />
 
             <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-              <h2 className="text-lg font-semibold text-white">Draft Preview</h2>
+              <h2 className="text-lg font-semibold text-white">
+                Draft Preview
+              </h2>
               <p className="mt-1 text-sm text-slate-400">
                 {goods.season?.status === "draft_active"
                   ? "The draft is under way. Open the arena to follow the picks live."
@@ -937,7 +946,6 @@ export function DashboardShell({
           leagueId={goods.leagueId}
           seasonId={goods.season?.id ?? null}
           title="Pokémon Leaderboard"
-          description="Top ten by KD ratio from this season's regular-season replays."
           limit={10}
         />
       )}

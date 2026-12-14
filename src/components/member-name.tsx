@@ -83,49 +83,45 @@ export function MemberName({
    * member's choice silently does nothing on that page.
    */
   const classes = mergeNameColorClasses(className, color);
-  const hasHonor =
-    honor === "champion" || honor === "elite" || honor === "toilet";
 
   return (
     <span className={classes}>
       {/*
-        When an honor badge is present, the badge and the name share one
-        inline-flex line so their boxes centre on each other. Baseline alignment
-        left the badge sitting below the name because a badge and an emoji have
-        different heights from the text. The extra span is omitted for ordinary
-        names so their inline layout is unchanged.
+        The honor badge is inline rather than wrapped with the name in a flex
+        row. A flex row tall enough to hold the badge changes where the name's
+        baseline sits, which dropped the name below surrounding text in compact
+        buttons. Keeping the badge inline with align-middle leaves the name on
+        the line's normal baseline.
       */}
-      <span className={hasHonor ? "inline-flex items-center" : undefined}>
-        {honor === "champion" && (
-          <span
-            role="img"
-            aria-label="League champion"
-            title="League champion"
-            className="relative -top-[0.1em] mr-1"
-          >
-            👑
-          </span>
-        )}
-        {honor === "elite" && (
-          <span
-            title="Top finisher in last season's playoffs"
-            className="relative -top-[0.1em] mr-1 rounded bg-amber-500/15 px-1 py-0.5 text-[0.7em] font-bold uppercase tracking-wide text-amber-300"
-          >
-            E4
-          </span>
-        )}
-        {honor === "toilet" && (
-          <span
-            role="img"
-            aria-label="Toilet Bowl"
-            title="Toilet Bowl"
-            className="relative -top-[0.1em] mr-1"
-          >
-            🚽
-          </span>
-        )}
-        {resolved}
-      </span>
+      {honor === "champion" && (
+        <span
+          role="img"
+          aria-label="League champion"
+          title="League champion"
+          className="mr-1 align-middle"
+        >
+          👑
+        </span>
+      )}
+      {honor === "elite" && (
+        <span
+          title="Top finisher in last season's playoffs"
+          className="mr-1 inline-flex h-4 items-center justify-center rounded bg-amber-500/15 px-1 align-middle text-[0.7em] font-bold uppercase leading-none tracking-wide text-amber-300"
+        >
+          E4
+        </span>
+      )}
+      {honor === "toilet" && (
+        <span
+          role="img"
+          aria-label="Toilet Bowl"
+          title="Toilet Bowl"
+          className="mr-1 align-middle"
+        >
+          🚽
+        </span>
+      )}
+      {resolved}
       {showdown && (
         <span className="ml-1 text-[0.9em] font-normal text-slate-400">
           ({showdown})

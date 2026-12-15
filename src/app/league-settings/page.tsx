@@ -91,6 +91,11 @@ import {
   MIN_WEEKLY_TOKEN_AMOUNT,
   normalizeWeeklyTokenAmount,
 } from "@/lib/weekly-token-amounts";
+import {
+  fieldWidthStyle,
+  numberFieldWidthStyle,
+  selectWidthStyle,
+} from "@/lib/settings-field-widths";
 
 /**
  * Picks a sensible first weekly deadline date: today when the chosen time is
@@ -610,6 +615,16 @@ function LeagueSettingsPageContent() {
       )),
     [timeZoneOptions],
   );
+
+  /** Width for the time zone dropdown, sized to its longest option label. */
+  const timeZoneSelectWidth = useMemo(() => {
+    const longestLabel = timeZoneOptions.reduce(
+      (longest, zone) =>
+        Math.max(longest, formatTimeZoneLabel(zone).length),
+      0,
+    );
+    return selectWidthStyle(longestLabel);
+  }, [timeZoneOptions]);
 
   /** The first deadline the owner has typed, resolved to an absolute instant. */
   const deadlinePreview = useMemo(() => {
@@ -1424,7 +1439,7 @@ function LeagueSettingsPageContent() {
   }
 
   return (
-    <PageShell>
+    <PageShell columnClassName="mx-auto max-w-7xl space-y-6">
       <header
         className="sticky z-30 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-md sm:p-6 shadow-slate-950/40"
         style={{ top: "calc(var(--app-nav-height, 4rem) + 1rem)" }}
@@ -1497,10 +1512,10 @@ function LeagueSettingsPageContent() {
       )}
 
       <fieldset disabled={!isCurrentSeason} className="min-w-0 border-0 p-0">
-        <section className="grid gap-6 lg:grid-cols-2">
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div className="space-y-5">
-              <div>
+        <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
+          <Card className="min-w-0 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 [&>*]:min-w-0">
+              <div className="order-1">
                 <label className="mb-2 block text-sm font-medium text-slate-300">
                   League Name
                 </label>
@@ -1513,11 +1528,12 @@ function LeagueSettingsPageContent() {
                     setHasUnsavedChanges(true);
                   }}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  style={fieldWidthStyle(MAX_NAME_LENGTH)}
+                  className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                 />
               </div>
 
-              <div>
+              <div className="order-3">
                 <div className="mb-2 flex items-center gap-1.5">
                   <label className="text-sm font-medium text-slate-300">
                     League Image
@@ -1568,7 +1584,7 @@ function LeagueSettingsPageContent() {
               </div>
 
               {supportsSeasonName && (
-                <div>
+                <div className="order-2">
                   <div className="mb-2 flex items-center gap-1.5">
                     <label className="text-sm font-medium text-slate-300">
                       Season Name
@@ -1587,12 +1603,13 @@ function LeagueSettingsPageContent() {
                       setSeasonName(event.target.value);
                       setHasUnsavedChanges(true);
                     }}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                    style={fieldWidthStyle(MAX_NAME_LENGTH)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                   />
                 </div>
               )}
 
-              <div>
+              <div className="order-4">
                 <label className="mb-2 block text-sm font-medium text-slate-300">
                   Number of Players
                 </label>
@@ -1606,12 +1623,23 @@ function LeagueSettingsPageContent() {
                     setNumberOfPlayers(Number(event.target.value) || 1);
                     setHasUnsavedChanges(true);
                   }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  style={numberFieldWidthStyle(2)}
+                  className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span className="flex min-w-0 items-center gap-1.5">
+              <div
+                className={`order-5 flex w-full max-w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:col-span-2 sm:w-fit sm:flex-nowrap ${
+                  enableTransactionCosts ? "flex-wrap" : "flex-nowrap"
+                }`}
+              >
+                <span
+                  className={`flex items-center gap-1.5 sm:w-52 sm:shrink-0 ${
+                    enableTransactionCosts
+                      ? "w-full"
+                      : "min-w-0 flex-1 sm:flex-none"
+                  }`}
+                >
                   <label
                     htmlFor="enable-transaction-costs"
                     className="cursor-pointer"
@@ -1623,28 +1651,35 @@ function LeagueSettingsPageContent() {
                     incur this cost.
                   </SettingInfo>
                 </span>
-                {enableTransactionCosts && (
-                  <div className="flex items-center gap-2">
-                    <label
-                      htmlFor="transaction-cost"
-                      className="text-xs font-medium text-slate-400"
-                    >
-                      Cost
-                    </label>
-                    <input
-                      id="transaction-cost"
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={transactionCost}
-                      onChange={(event) => {
-                        setTransactionCost(Number(event.target.value) || 0);
-                        setHasUnsavedChanges(true);
-                      }}
-                      className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400"
-                    />
-                  </div>
-                )}
+                <div
+                  aria-hidden={!enableTransactionCosts}
+                  className={
+                    enableTransactionCosts
+                      ? "flex shrink-0 items-center gap-2"
+                      : "invisible hidden shrink-0 items-center gap-2 sm:flex"
+                  }
+                >
+                  <label
+                    htmlFor="transaction-cost"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
+                  >
+                    Cost
+                  </label>
+                  <input
+                    id="transaction-cost"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={transactionCost}
+                    disabled={!enableTransactionCosts}
+                    onChange={(event) => {
+                      setTransactionCost(Number(event.target.value) || 0);
+                      setHasUnsavedChanges(true);
+                    }}
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  />
+                </div>
                 <input
                   id="enable-transaction-costs"
                   type="checkbox"
@@ -1653,88 +1688,90 @@ function LeagueSettingsPageContent() {
                     setEnableTransactionCosts(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="ml-auto h-4 w-4 accent-amber-500"
+                  className="h-4 w-4 shrink-0 accent-amber-500"
                 />
               </div>
             </div>
           </Card>
 
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div className="space-y-5">
-              {/*
-                One approval mode at a time: owner-only, or an owner/admin vote.
-                Checking one clears the other; clearing the checked one turns
-                approval off entirely. Voting always implies approval, so its
-                checkbox also switches approval on.
-              */}
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owner Has to Approve Trades</span>
-                <input
-                  type="checkbox"
-                  checked={adminsApproveTrades && !ownersAdminsVoteOnTrades}
-                  onChange={(event) => {
-                    setAdminsApproveTrades(event.target.checked);
-                    setOwnersAdminsVoteOnTrades(false);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="h-4 w-4 accent-amber-500"
-                />
-              </label>
-
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owners/Admins Vote on Approving Trades</span>
-                <input
-                  type="checkbox"
-                  checked={ownersAdminsVoteOnTrades}
-                  onChange={(event) => {
-                    const nextValue = event.target.checked;
-                    setOwnersAdminsVoteOnTrades(nextValue);
-                    setAdminsApproveTrades(nextValue);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="h-4 w-4 accent-amber-500"
-                />
-              </label>
-              {/*
-                Hidden outright rather than shown disabled. The setting is
-                meaningless without a token economy, so rendering it greyed out
-                would offer the owner a control that cannot do anything, and the
-                reason it is unavailable lives on a different page.
-              */}
-              {pokemonCostsEnabled && (
+          <Card className="min-w-0 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+            <div className="flex flex-wrap items-start gap-4">
+              <div className="grid w-fit max-w-full grid-cols-1 gap-4">
+                {/*
+                  One approval mode at a time: owner-only, or an owner/admin vote.
+                  Checking one clears the other; clearing the checked one turns
+                  approval off entirely. Voting always implies approval, so its
+                  checkbox also switches approval on.
+                */}
                 <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                  <span>Allow Tokens to Be Traded</span>
+                  <span>Owner Has to Approve Trades</span>
                   <input
                     type="checkbox"
-                    checked={allowTokenTrades}
+                    checked={adminsApproveTrades && !ownersAdminsVoteOnTrades}
                     onChange={(event) => {
-                      setAllowTokenTrades(event.target.checked);
+                      setAdminsApproveTrades(event.target.checked);
+                      setOwnersAdminsVoteOnTrades(false);
                       setHasUnsavedChanges(true);
                     }}
                     className="h-4 w-4 accent-amber-500"
                   />
                 </label>
-              )}
 
-              {/*
-                Owner-only, like every control on this page. When on, admins can
-                submit results, forfeit, revert forfeits and read replays on any
-                matchup card, the same as the owner.
-              */}
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Admins Can Edit All Matchup Cards</span>
-                <input
-                  type="checkbox"
-                  checked={adminsEditMatchups}
-                  onChange={(event) => {
-                    setAdminsEditMatchups(event.target.checked);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="h-4 w-4 accent-amber-500"
-                />
-              </label>
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                  <span>Owners/Admins Vote on Approving Trades</span>
+                  <input
+                    type="checkbox"
+                    checked={ownersAdminsVoteOnTrades}
+                    onChange={(event) => {
+                      const nextValue = event.target.checked;
+                      setOwnersAdminsVoteOnTrades(nextValue);
+                      setAdminsApproveTrades(nextValue);
+                      setHasUnsavedChanges(true);
+                    }}
+                    className="h-4 w-4 accent-amber-500"
+                  />
+                </label>
+                {/*
+                  Hidden outright rather than shown disabled. The setting is
+                  meaningless without a token economy, so rendering it greyed out
+                  would offer the owner a control that cannot do anything, and the
+                  reason it is unavailable lives on a different page.
+                */}
+                {pokemonCostsEnabled && (
+                  <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                    <span>Allow Tokens to Be Traded</span>
+                    <input
+                      type="checkbox"
+                      checked={allowTokenTrades}
+                      onChange={(event) => {
+                        setAllowTokenTrades(event.target.checked);
+                        setHasUnsavedChanges(true);
+                      }}
+                      className="h-4 w-4 accent-amber-500"
+                    />
+                  </label>
+                )}
 
-              <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
+                {/*
+                  Owner-only, like every control on this page. When on, admins can
+                  submit results, forfeit, revert forfeits and read replays on any
+                  matchup card, the same as the owner.
+                */}
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                  <span>Admins Can Edit All Matchup Cards</span>
+                  <input
+                    type="checkbox"
+                    checked={adminsEditMatchups}
+                    onChange={(event) => {
+                      setAdminsEditMatchups(event.target.checked);
+                      setHasUnsavedChanges(true);
+                    }}
+                    className="h-4 w-4 accent-amber-500"
+                  />
+                </label>
+              </div>
+
+              <div className="min-w-40 flex-1 rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
                 <p className="font-medium text-slate-200">Approval Logic</p>
                 <p className="mt-2 text-slate-400">
                   {!adminsApproveTrades
@@ -1748,7 +1785,7 @@ function LeagueSettingsPageContent() {
           </Card>
         </section>
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+        <section className="w-fit max-w-full rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="text-xl font-bold text-white">Season Deadlines</h2>
             <SettingInfo label="Season deadlines">
@@ -1760,8 +1797,8 @@ function LeagueSettingsPageContent() {
             </SettingInfo>
           </div>
 
-          <div className="mt-5 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+          <div className="mt-5 flex flex-wrap items-start gap-6">
+            <div className="w-fit max-w-full rounded-xl border border-slate-800 bg-slate-950/40 p-4">
               <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <label
@@ -1810,7 +1847,7 @@ function LeagueSettingsPageContent() {
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+            <div className="w-fit max-w-full rounded-xl border border-slate-800 bg-slate-950/40 p-4">
               <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <label
@@ -1899,8 +1936,8 @@ function LeagueSettingsPageContent() {
             </div>
           )}
 
-          <div className="mt-5 grid gap-6 lg:grid-cols-2">
-            <div className="space-y-5">
+          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-5">
               <div>
                 <div className="mb-2 flex items-center gap-1.5">
                   <label className="text-sm font-medium text-slate-300">
@@ -1922,14 +1959,15 @@ function LeagueSettingsPageContent() {
                     setLeagueFormat(event.target.value as LeagueFormat);
                     setHasUnsavedChanges(true);
                   }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  style={selectWidthStyle(3)}
+                  className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                 >
                   <option value="6v6">6v6</option>
                   <option value="4v4">4v4</option>
                 </select>
               </div>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <label className="flex w-fit max-w-full items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span>Set a Weekly Deadline</span>
                 <input
                   type="checkbox"
@@ -1979,7 +2017,7 @@ function LeagueSettingsPageContent() {
                         setHasUnsavedChanges(true);
                       }}
                       required
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                      className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                     />
                   </div>
 
@@ -1994,7 +2032,8 @@ function LeagueSettingsPageContent() {
                         setDeadlineTimeZone(event.target.value);
                         setHasUnsavedChanges(true);
                       }}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                      style={timeZoneSelectWidth}
+                      className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                     >
                       {timeZoneOptionElements}
                     </select>
@@ -2002,8 +2041,8 @@ function LeagueSettingsPageContent() {
                 </>
               )}
 
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span className="flex min-w-0 items-center gap-1.5">
+              <div className="flex w-full max-w-full flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:w-fit sm:flex-nowrap">
+                <span className="flex w-full items-center gap-1.5 sm:w-52 sm:shrink-0">
                   <label
                     htmlFor="weekly-allowance-enabled"
                     className="cursor-pointer"
@@ -2021,7 +2060,7 @@ function LeagueSettingsPageContent() {
                 <div className="flex shrink-0 items-center gap-2">
                   <label
                     htmlFor="weekly-allowance-amount"
-                    className="text-xs font-medium text-slate-400"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
                   >
                     Tokens
                   </label>
@@ -2039,7 +2078,8 @@ function LeagueSettingsPageContent() {
                       );
                       setHasUnsavedChanges(true);
                     }}
-                    className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                   />
                 </div>
                 <input
@@ -2051,12 +2091,12 @@ function LeagueSettingsPageContent() {
                     setWeeklyAllowanceEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="ml-auto h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="h-4 w-4 shrink-0 accent-amber-500 disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span className="flex min-w-0 items-center gap-1.5">
+              <div className="flex w-full max-w-full flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:w-fit sm:flex-nowrap">
+                <span className="flex w-full items-center gap-1.5 sm:w-52 sm:shrink-0">
                   <label
                     htmlFor="pity-system-enabled"
                     className="cursor-pointer"
@@ -2076,7 +2116,7 @@ function LeagueSettingsPageContent() {
                 <div className="flex shrink-0 items-center gap-2">
                   <label
                     htmlFor="pity-system-amount"
-                    className="text-xs font-medium text-slate-400"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
                   >
                     Tokens
                   </label>
@@ -2094,7 +2134,8 @@ function LeagueSettingsPageContent() {
                       );
                       setHasUnsavedChanges(true);
                     }}
-                    className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                   />
                 </div>
                 <input
@@ -2106,12 +2147,12 @@ function LeagueSettingsPageContent() {
                     setPitySystemEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="ml-auto h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="h-4 w-4 shrink-0 accent-amber-500 disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span className="flex min-w-0 items-center gap-1.5">
+              <div className="flex w-full max-w-full flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:w-fit sm:flex-nowrap">
+                <span className="flex w-full items-center gap-1.5 sm:w-52 sm:shrink-0">
                   <label
                     htmlFor="future-sight-enabled"
                     className="cursor-pointer"
@@ -2130,7 +2171,7 @@ function LeagueSettingsPageContent() {
                 <div className="flex shrink-0 items-center gap-2">
                   <label
                     htmlFor="future-sight-amount"
-                    className="text-xs font-medium text-slate-400"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
                   >
                     Tokens
                   </label>
@@ -2148,7 +2189,8 @@ function LeagueSettingsPageContent() {
                       );
                       setHasUnsavedChanges(true);
                     }}
-                    className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                   />
                 </div>
                 <input
@@ -2160,12 +2202,12 @@ function LeagueSettingsPageContent() {
                     setFutureSightEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="ml-auto h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="h-4 w-4 shrink-0 accent-amber-500 disabled:opacity-50"
                 />
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 content-start items-start gap-4 xl:grid-cols-2">
               <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
                 <p className="font-medium text-slate-200">Deadline Preview</p>
                 {deadlineEnabled && deadlinePreview ? (

@@ -45,6 +45,12 @@ import {
 } from "@/lib/supabase/members";
 import { setMemberBalance } from "@/lib/supabase/teams";
 import { formatSeasonLabel } from "@/lib/supabase/seasons";
+import { selectWidthStyle } from "@/lib/settings-field-widths";
+
+/** Width for the title dropdown, sized to its longest option label. */
+const TITLE_SELECT_WIDTH = selectWidthStyle(
+  Math.max(...MEMBER_TITLE_OPTIONS.map((option) => option.label.length)),
+);
 
 /**
  * Members settings page that suspends rendering until the client-only
@@ -100,7 +106,8 @@ function MemberTitleCell({
         onChange(member.user_id, event.target.value as MemberTitle)
       }
       aria-label={`Title for ${member.display_name ?? "member"}`}
-      className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+      style={TITLE_SELECT_WIDTH}
+      className="max-w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {MEMBER_TITLE_OPTIONS.map((option) => (
         <option key={option.value} value={option.value}>
@@ -696,7 +703,7 @@ function MembersSettingsPageContent() {
   }
 
   return (
-    <PageShell>
+    <PageShell columnClassName="mx-auto max-w-6xl space-y-6">
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>

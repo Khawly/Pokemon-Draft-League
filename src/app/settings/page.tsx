@@ -71,6 +71,10 @@ import { MemberName } from "@/components/member-name";
 import { MemberAvatar } from "@/components/member-avatar";
 import { resolveAvatarInitials } from "@/lib/avatar-initials";
 import { PageShell, PageShellLoading } from "@/components/page-shell";
+import {
+  fieldWidthStyle,
+  selectWidthStyle,
+} from "@/lib/settings-field-widths";
 import { Card } from "@/components/card";
 import { SettingInfo } from "@/components/setting-info";
 
@@ -197,6 +201,16 @@ export default function SettingsPage() {
    * rather than on every render of a page that re-renders on each keystroke.
    */
   const timeZoneOptions = useMemo(() => listTimeZones(), []);
+
+  /** Width for the time zone dropdown, sized to its longest option label. */
+  const timeZoneSelectWidth = useMemo(() => {
+    const longestLabel = timeZoneOptions.reduce(
+      (longest, zone) =>
+        Math.max(longest, formatTimeZoneLabel(zone).length),
+      0,
+    );
+    return selectWidthStyle(longestLabel);
+  }, [timeZoneOptions]);
 
   /**
    * Re-running the search on each keystroke is cheap because the sprite index is
@@ -913,7 +927,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <PageShell>
+    <PageShell columnClassName="mx-auto max-w-6xl space-y-6">
       <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40 backdrop-blur-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl font-bold text-white">User Settings</h1>
@@ -942,14 +956,14 @@ export default function SettingsPage() {
               onClick={handleSaveChanges}
               className="rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isSaving ? "Saving..." : "Save changes"}
+              {isSaving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </div>
       </header>
 
-      <section className="grid gap-6 lg:grid-cols-[0.9fr_1.5fr]">
-        <aside className="flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.5fr]">
+        <aside className="flex h-full min-w-0 flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
           <div className="flex flex-col items-center">
             <MemberAvatar
               name={displayName}
@@ -1051,7 +1065,8 @@ export default function SettingsPage() {
                 }
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                style={fieldWidthStyle(28)}
+                className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
               />
 
               <div
@@ -1167,12 +1182,13 @@ export default function SettingsPage() {
           </div>
         </aside>
 
-        <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+        <Card className="min-w-0 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
           <div className="space-y-5">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-300">
-                Display Name
-              </label>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 [&>*]:min-w-0">
+              <div className="order-1">
+                <label className="mb-2 block text-sm font-medium text-slate-300">
+                  Display Name
+                </label>
               <input
                 type="text"
                 value={displayName}
@@ -1181,7 +1197,8 @@ export default function SettingsPage() {
                 }
                 maxLength={MAX_DISPLAY_NAME_LENGTH}
                 autoComplete="nickname"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
+                style={fieldWidthStyle(MAX_DISPLAY_NAME_LENGTH)}
+                className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
                 required
               />
             </div>
@@ -1193,14 +1210,14 @@ export default function SettingsPage() {
                 the dark surfaces the name will actually appear on, and the only
                 honest way to judge that is to see it here.
               */}
-            <div>
-              <span className="mb-2 block text-sm font-medium text-slate-300">
-                Name Color
-              </span>
+              <div className="order-3">
+                <span className="mb-2 block text-sm font-medium text-slate-300">
+                  Name Color
+                </span>
               <div
                 role="radiogroup"
                 aria-label="Name Color"
-                className="flex flex-wrap gap-2"
+                className="flex flex-wrap gap-1.5"
               >
                 {NAME_COLOR_OPTIONS.map((option) => {
                   const isSelected = option.id === nameColor;
@@ -1225,10 +1242,10 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-300">
-                Pokémon Showdown Username
-              </label>
+              <div className="order-2">
+                <label className="mb-2 block text-sm font-medium text-slate-300">
+                  Pokémon Showdown Username
+                </label>
               <input
                 type="text"
                 value={showdownUsername}
@@ -1237,15 +1254,16 @@ export default function SettingsPage() {
                 }
                 maxLength={32}
                 autoComplete="username"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
+                style={fieldWidthStyle(32)}
+                className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 focus:bg-slate-950"
               />
             </div>
 
-            <div>
-              <div className="mb-2 flex items-center gap-1.5">
-                <label className="text-sm font-medium text-slate-300">
-                  Time Zone
-                </label>
+              <div className="order-4">
+                <div className="mb-2 flex items-center gap-1.5">
+                  <label className="text-sm font-medium text-slate-300">
+                    Time Zone
+                  </label>
                 <SettingInfo label="Time Zone">
                   Every date and time on league pages, including match times and
                   the weekly deadline, is shown in this zone.
@@ -1256,7 +1274,8 @@ export default function SettingsPage() {
                 onChange={(event) =>
                   handleFieldChange(setTimeZone, event.target.value)
                 }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                style={timeZoneSelectWidth}
+                className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
               >
                 {/* A zone outside the runtime's list would otherwise be unselectable. */}
                 {!timeZoneOptions.includes(timeZone) && (
@@ -1270,6 +1289,7 @@ export default function SettingsPage() {
                   </option>
                 ))}
               </select>
+              </div>
             </div>
 
             <div>
@@ -1284,7 +1304,7 @@ export default function SettingsPage() {
                 </SettingInfo>
               </div>
 
-              <div className="space-y-2">
+              <div className="grid w-full grid-cols-1 gap-2">
                 {availability.map((day) => (
                   <div
                     key={day.day_of_week}
@@ -1309,7 +1329,7 @@ export default function SettingsPage() {
                         Unavailable
                       </span>
                     ) : (
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <input
                           type="time"
                           value={day.start_time}
@@ -1335,7 +1355,7 @@ export default function SettingsPage() {
                           required
                           className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-amber-400"
                         />
-                        <span className="text-xs text-slate-500">
+                        <span className="hidden whitespace-nowrap text-xs text-slate-500 sm:inline">
                           {formatClock(day.start_time)} –{" "}
                           {formatClock(day.end_time)}
                         </span>

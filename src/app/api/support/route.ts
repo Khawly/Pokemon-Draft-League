@@ -76,17 +76,22 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Reads the caller's address from the proxy header.
+ * Reads the caller's address for the rate-limit key.
+ *
+ * Vercel sets `x-real-ip` to the connection address. The leftmost
+ * `x-forwarded-for` entry is client-supplied, so keying on it would let a caller
+ * rotate the bucket on every request and use the form as an open relay.
  *
  * @param request - The incoming request.
- * @returns The first forwarded address, or "unknown".
+ * @returns A bounded address string, or "unknown".
  */
 function clientAddress(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",");
+
   return (
-    request.headers
-      .get("x-forwarded-for")
-      ?.split(",")[0]
-      ?.trim() || "unknown"
+    (request.headers.get("x-real-ip") ?? forwarded?.at(-1) ?? "unknown")
+      .trim()
+      .slice(0, 45) || "unknown"
   );
 }
 
@@ -98,6 +103,12 @@ function clientAddress(request: Request): string {
  * @returns `{ ok: true }`, or a 4xx/5xx with a user-facing error.
  */
 export async function POST(request: Request) {
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+
+  if (declaredLength > 16 * 1024) {
+    return NextResponse.json({ error: "Message is too large." }, { status: 413 });
+  }
+
   const body = (await request.json().catch(() => null)) as {
     name?: unknown;
     email?: unknown;

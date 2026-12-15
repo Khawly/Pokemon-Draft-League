@@ -13,6 +13,10 @@
  */
 import { supabase } from "@/lib/supabase/client";
 import { toZonedParts, zonedTimeToInstant } from "@/lib/datetime";
+import {
+  isValidWeeklyTokenAmount,
+  normalizeWeeklyTokenAmount,
+} from "@/lib/weekly-token-amounts";
 
 /** Team size per side; decides the maximum negative differential. */
 export type LeagueFormat = "6v6" | "4v4";
@@ -35,8 +39,10 @@ export type WeekDeadlineSettings = {
   week_deadline_last_advanced_at: string | null;
   /** Matches settled as double losses by the most recent advance. */
   week_deadline_settled_matches: number;
-  /** Whether closing weeks credit every team one token. */
+  /** Whether closing weeks credit every team an allowance. */
   weekly_allowance_enabled: boolean;
+  /** Tokens each team is credited when a week closes (1-20). */
+  weekly_allowance_amount: number;
   /** The week the deadline sweep is currently working through. */
   current_week: number;
   regular_season_weeks: number;
@@ -55,6 +61,7 @@ type WeekDeadlineRow = {
   week_deadline_last_advanced_at?: string | null;
   week_deadline_settled_matches?: number | null;
   weekly_allowance_enabled?: boolean | null;
+  weekly_allowance_amount?: number | null;
   current_week?: number | null;
   regular_season_weeks?: number | null;
   regular_season_completed_at?: string | null;
@@ -242,7 +249,7 @@ export async function loadWeekDeadlineSettings(
   const { data, error } = await supabase
     .from("league_settings")
     .select(
-      "league_format, match_format, week_deadline_enabled, week_deadline_anchor_date, week_deadline_time, week_deadline_timezone, week_deadline_paused, week_deadline_paused_at, week_deadline_last_advanced_at, week_deadline_settled_matches, weekly_allowance_enabled, current_week, regular_season_weeks, regular_season_completed_at",
+      "league_format, match_format, week_deadline_enabled, week_deadline_anchor_date, week_deadline_time, week_deadline_timezone, week_deadline_paused, week_deadline_paused_at, week_deadline_last_advanced_at, week_deadline_settled_matches, weekly_allowance_enabled, weekly_allowance_amount, current_week, regular_season_weeks, regular_season_completed_at",
     )
     .eq("league_id", leagueId)
     .eq("season_id", seasonId)
@@ -266,6 +273,9 @@ export async function loadWeekDeadlineSettings(
     week_deadline_last_advanced_at: row.week_deadline_last_advanced_at ?? null,
     week_deadline_settled_matches: Number(row.week_deadline_settled_matches ?? 0),
     weekly_allowance_enabled: Boolean(row.weekly_allowance_enabled),
+    weekly_allowance_amount: normalizeWeeklyTokenAmount(
+      row.weekly_allowance_amount,
+    ),
     current_week: Number(row.current_week ?? 0),
     regular_season_weeks: Number(row.regular_season_weeks ?? 0),
     regular_season_completed_at: row.regular_season_completed_at ?? null,
@@ -318,21 +328,32 @@ export async function saveWeekDeadline(
 }
 
 /**
- * Enables or disables the weekly token allowance for the league's current
- * season. Enabling it mid-week awards the current week immediately when every
- * match in that week has already been settled.
+ * Stores the weekly token allowance for the league's current season.
+ *
+ * The toggle and the per-team token amount are written together; the next
+ * closing week credits the stored amount to every team. Changing the amount
+ * never rewrites weeks that have already been paid.
  *
  * @param leagueId - League to update.
- * @param enabled - Whether closing weeks should credit one token per team.
- * @throws If the RPC rejects the change.
+ * @param enabled - Whether closing weeks should credit the allowance.
+ * @param amount - Tokens each team receives per closing week (1-20).
+ * @throws If the amount is outside 1-20 or the RPC rejects the change.
  */
 export async function saveWeeklyAllowance(
   leagueId: string,
   enabled: boolean,
+  amount: number,
 ): Promise<void> {
+  if (!isValidWeeklyTokenAmount(amount)) {
+    throw new Error(
+      "Weekly allowance tokens must be a whole number between 1 and 20.",
+    );
+  }
+
   const { error } = await supabase.rpc("set_weekly_allowance", {
     p_league_id: leagueId,
     p_enabled: enabled,
+    p_amount: amount,
   });
 
   if (error) {

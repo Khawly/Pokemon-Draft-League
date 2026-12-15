@@ -85,6 +85,12 @@ import { clearSelectedLeague } from "@/lib/league-selection";
 import { Card } from "@/components/card";
 import { SettingInfo } from "@/components/setting-info";
 import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
+import {
+  DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  MAX_WEEKLY_TOKEN_AMOUNT,
+  MIN_WEEKLY_TOKEN_AMOUNT,
+  normalizeWeeklyTokenAmount,
+} from "@/lib/weekly-token-amounts";
 
 /**
  * Picks a sensible first weekly deadline date: today when the chosen time is
@@ -231,6 +237,12 @@ function LeagueSettingsPageContent() {
    */
   const [pitySystemEnabled, setPitySystemEnabled] = useState(false);
   const [futureSightEnabled, setFutureSightEnabled] = useState(false);
+  const [pitySystemAmount, setPitySystemAmount] = useState(
+    DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  );
+  const [futureSightAmount, setFutureSightAmount] = useState(
+    DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  );
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   /** True briefly after the league id is copied, for button feedback. */
   const [copiedLeagueId, setCopiedLeagueId] = useState(false);
@@ -247,6 +259,9 @@ function LeagueSettingsPageContent() {
   const [leagueFormat, setLeagueFormat] = useState<LeagueFormat>("6v6");
   const [deadlineEnabled, setDeadlineEnabled] = useState(false);
   const [weeklyAllowanceEnabled, setWeeklyAllowanceEnabled] = useState(false);
+  const [weeklyAllowanceAmount, setWeeklyAllowanceAmount] = useState(
+    DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  );
   const [deadlineDate, setDeadlineDate] = useState("");
   const [deadlineTime, setDeadlineTime] = useState("20:00");
   const [deadlineTimeZone, setDeadlineTimeZone] = useState("UTC");
@@ -285,6 +300,8 @@ function LeagueSettingsPageContent() {
     adminsEditMatchups: false,
     pitySystemEnabled: false,
     futureSightEnabled: false,
+    pitySystemAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
+    futureSightAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
   });
 
   useEffect(() => {
@@ -419,6 +436,9 @@ function LeagueSettingsPageContent() {
         setWeeklyAllowanceEnabled(
           loadedDeadline?.weekly_allowance_enabled ?? false,
         );
+        setWeeklyAllowanceAmount(
+          normalizeWeeklyTokenAmount(loadedDeadline?.weekly_allowance_amount),
+        );
         setDeadlineTime(loadedDeadline?.week_deadline_time ?? "20:00");
         setProgressState(
           // The week pointer belongs to the current season; showing it while a past
@@ -448,6 +468,8 @@ function LeagueSettingsPageContent() {
           enable_pokemon_costs?: boolean | null;
           pity_system_enabled?: boolean | null;
           future_sight_enabled?: boolean | null;
+          pity_system_amount?: number | null;
+          future_sight_amount?: number | null;
           trade_deadline_at?: string | null;
           free_agency_deadline_at?: string | null;
         } | null = null;
@@ -473,6 +495,8 @@ function LeagueSettingsPageContent() {
             adminsEditMatchups: false,
             pitySystemEnabled: false,
             futureSightEnabled: false,
+            pitySystemAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
+            futureSightAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
           };
           setLeagueName(leagueData.name || "");
           setNumberOfPlayers(resolvedNumberOfPlayers);
@@ -484,6 +508,8 @@ function LeagueSettingsPageContent() {
           setAdminsEditMatchups(false);
           setPitySystemEnabled(false);
           setFutureSightEnabled(false);
+          setPitySystemAmount(DEFAULT_WEEKLY_TOKEN_AMOUNT);
+          setFutureSightAmount(DEFAULT_WEEKLY_TOKEN_AMOUNT);
           setPokemonCostsEnabled(false);
           setTradeDeadlineEnabled(false);
           setTradeDeadlineInput("");
@@ -515,6 +541,12 @@ function LeagueSettingsPageContent() {
           adminsEditMatchups: Boolean(settingsData.admins_edit_matchups),
           pitySystemEnabled: Boolean(settingsData.pity_system_enabled),
           futureSightEnabled: Boolean(settingsData.future_sight_enabled),
+          pitySystemAmount: normalizeWeeklyTokenAmount(
+            settingsData.pity_system_amount,
+          ),
+          futureSightAmount: normalizeWeeklyTokenAmount(
+            settingsData.future_sight_amount,
+          ),
         };
 
         originalSettingsRef.current = nextSettings;
@@ -528,6 +560,8 @@ function LeagueSettingsPageContent() {
         setAdminsEditMatchups(nextSettings.adminsEditMatchups);
         setPitySystemEnabled(nextSettings.pitySystemEnabled);
         setFutureSightEnabled(nextSettings.futureSightEnabled);
+        setPitySystemAmount(nextSettings.pitySystemAmount);
+        setFutureSightAmount(nextSettings.futureSightAmount);
         setPokemonCostsEnabled(Boolean(settingsData.enable_pokemon_costs));
 
         const deadlineZone = browserTimeZone();
@@ -609,6 +643,9 @@ function LeagueSettingsPageContent() {
     const loaded = await loadWeekDeadlineSettings(leagueId, seasonId);
     setDeadlineSettings(loaded);
     setWeeklyAllowanceEnabled(loaded?.weekly_allowance_enabled ?? false);
+    setWeeklyAllowanceAmount(
+      normalizeWeeklyTokenAmount(loaded?.weekly_allowance_amount),
+    );
   }, [leagueId, seasonId]);
 
   /**
@@ -931,6 +968,9 @@ function LeagueSettingsPageContent() {
 
     let normalizedPlayers: number;
     let normalizedTransactionCost: number | null;
+    let normalizedWeeklyAllowanceAmount: number;
+    let normalizedPitySystemAmount: number;
+    let normalizedFutureSightAmount: number;
 
     try {
       normalizedPlayers = requireInteger(
@@ -942,6 +982,24 @@ function LeagueSettingsPageContent() {
       normalizedTransactionCost = enableTransactionCosts
         ? requireInteger(transactionCost, "Transaction cost", 0)
         : null;
+      normalizedWeeklyAllowanceAmount = requireInteger(
+        weeklyAllowanceAmount,
+        "Weekly allowance tokens",
+        MIN_WEEKLY_TOKEN_AMOUNT,
+        MAX_WEEKLY_TOKEN_AMOUNT,
+      );
+      normalizedPitySystemAmount = requireInteger(
+        pitySystemAmount,
+        "Pity System tokens",
+        MIN_WEEKLY_TOKEN_AMOUNT,
+        MAX_WEEKLY_TOKEN_AMOUNT,
+      );
+      normalizedFutureSightAmount = requireInteger(
+        futureSightAmount,
+        "Future Sight System tokens",
+        MIN_WEEKLY_TOKEN_AMOUNT,
+        MAX_WEEKLY_TOKEN_AMOUNT,
+      );
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -1001,7 +1059,9 @@ function LeagueSettingsPageContent() {
       leagueFormat !== deadlineSettings.league_format;
     const allowanceChanged =
       deadlineSettings != null &&
-      weeklyAllowanceEnabled !== deadlineSettings.weekly_allowance_enabled;
+      (weeklyAllowanceEnabled !== deadlineSettings.weekly_allowance_enabled ||
+        normalizedWeeklyAllowanceAmount !==
+          deadlineSettings.weekly_allowance_amount);
     const weekDeadlineChanged =
       deadlineSettings != null &&
       (deadlineEnabled !== deadlineSettings.week_deadline_enabled ||
@@ -1116,6 +1176,8 @@ function LeagueSettingsPageContent() {
         admins_edit_matchups?: boolean;
         pity_system_enabled?: boolean;
         future_sight_enabled?: boolean;
+        pity_system_amount?: number;
+        future_sight_amount?: number;
         trade_deadline_at?: string | null;
         free_agency_deadline_at?: string | null;
       } = {
@@ -1138,6 +1200,8 @@ function LeagueSettingsPageContent() {
         settingsPayload.admins_edit_matchups = adminsEditMatchups;
         settingsPayload.pity_system_enabled = pitySystemEnabled;
         settingsPayload.future_sight_enabled = futureSightEnabled;
+        settingsPayload.pity_system_amount = normalizedPitySystemAmount;
+        settingsPayload.future_sight_amount = normalizedFutureSightAmount;
         settingsPayload.trade_deadline_at = tradeDeadlineAt;
         settingsPayload.free_agency_deadline_at = freeAgencyDeadlineAt;
       } else {
@@ -1172,7 +1236,11 @@ function LeagueSettingsPageContent() {
       }
 
       if (allowanceChanged && deadlineSettings) {
-        await saveWeeklyAllowance(leagueId, weeklyAllowanceEnabled);
+        await saveWeeklyAllowance(
+          leagueId,
+          weeklyAllowanceEnabled,
+          normalizedWeeklyAllowanceAmount,
+        );
       }
 
       if (deadlineChanged) {
@@ -1194,6 +1262,8 @@ function LeagueSettingsPageContent() {
         adminsEditMatchups,
         pitySystemEnabled,
         futureSightEnabled,
+        pitySystemAmount: normalizedPitySystemAmount,
+        futureSightAmount: normalizedFutureSightAmount,
       };
 
       setHasUnsavedChanges(false);
@@ -1540,51 +1610,52 @@ function LeagueSettingsPageContent() {
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <label
-                      htmlFor="enable-transaction-costs"
-                      className="cursor-pointer"
-                    >
-                      Enable Transaction Costs
-                    </label>
-                    <SettingInfo label="Enable Transaction Costs">
-                      Applies to free agent acquisitions only. Trades do not
-                      incur this cost.
-                    </SettingInfo>
-                  </span>
-                  <input
-                    id="enable-transaction-costs"
-                    type="checkbox"
-                    checked={enableTransactionCosts}
-                    onChange={(event) => {
-                      setEnableTransactionCosts(event.target.checked);
-                      setHasUnsavedChanges(true);
-                    }}
-                    className="h-4 w-4 accent-amber-500"
-                  />
-                </div>
-              </div>
-
-              {enableTransactionCosts && (
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Transaction Cost
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <label
+                    htmlFor="enable-transaction-costs"
+                    className="cursor-pointer"
+                  >
+                    Enable Transaction Costs
                   </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={transactionCost}
-                    onChange={(event) => {
-                      setTransactionCost(Number(event.target.value) || 0);
-                      setHasUnsavedChanges(true);
-                    }}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
-                  />
-                </div>
-              )}
+                  <SettingInfo label="Enable Transaction Costs">
+                    Applies to free agent acquisitions only. Trades do not
+                    incur this cost.
+                  </SettingInfo>
+                </span>
+                {enableTransactionCosts && (
+                  <div className="flex items-center gap-2">
+                    <label
+                      htmlFor="transaction-cost"
+                      className="text-xs font-medium text-slate-400"
+                    >
+                      Cost
+                    </label>
+                    <input
+                      id="transaction-cost"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={transactionCost}
+                      onChange={(event) => {
+                        setTransactionCost(Number(event.target.value) || 0);
+                        setHasUnsavedChanges(true);
+                      }}
+                      className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400"
+                    />
+                  </div>
+                )}
+                <input
+                  id="enable-transaction-costs"
+                  type="checkbox"
+                  checked={enableTransactionCosts}
+                  onChange={(event) => {
+                    setEnableTransactionCosts(event.target.checked);
+                    setHasUnsavedChanges(true);
+                  }}
+                  className="ml-auto h-4 w-4 accent-amber-500"
+                />
+              </div>
             </div>
           </Card>
 
@@ -1931,7 +2002,7 @@ function LeagueSettingsPageContent() {
                 </>
               )}
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <label
                     htmlFor="weekly-allowance-enabled"
@@ -1940,13 +2011,37 @@ function LeagueSettingsPageContent() {
                     Weekly Allowance
                   </label>
                   <SettingInfo label="Weekly Allowance">
-                    When on, every team is credited one token when a week
-                    closes: either at the weekly deadline or when the owner
-                    closes the week by hand. Settling the week&apos;s last match
-                    does not credit it by itself. Use Save Changes above to
-                    apply.
+                    When on, every team is credited the number of tokens set
+                    here (1-20) when a week closes: either at the weekly
+                    deadline or when the owner closes the week by hand. Settling
+                    the week&apos;s last match does not credit it by itself. Use
+                    Save Changes above to apply.
                   </SettingInfo>
                 </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <label
+                    htmlFor="weekly-allowance-amount"
+                    className="text-xs font-medium text-slate-400"
+                  >
+                    Tokens
+                  </label>
+                  <input
+                    id="weekly-allowance-amount"
+                    type="number"
+                    min={MIN_WEEKLY_TOKEN_AMOUNT}
+                    max={MAX_WEEKLY_TOKEN_AMOUNT}
+                    step={1}
+                    value={weeklyAllowanceAmount}
+                    disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                    onChange={(event) => {
+                      setWeeklyAllowanceAmount(
+                        normalizeWeeklyTokenAmount(event.target.value),
+                      );
+                      setHasUnsavedChanges(true);
+                    }}
+                    className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  />
+                </div>
                 <input
                   id="weekly-allowance-enabled"
                   type="checkbox"
@@ -1956,11 +2051,11 @@ function LeagueSettingsPageContent() {
                     setWeeklyAllowanceEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="ml-auto h-4 w-4 accent-amber-500 disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <label
                     htmlFor="pity-system-enabled"
@@ -1970,13 +2065,38 @@ function LeagueSettingsPageContent() {
                   </label>
                   <SettingInfo label="Pity System">
                     When on, the bottom five teams in the standings each receive
-                    one token when a week closes. Ties are settled by wins,
-                    losses, and KO diff, and every team tied at the fifth-worst
-                    record is rewarded, so more than five can qualify. The final
-                    regular week counts; playoff weeks do not. Use Save Changes
-                    above to apply the setting.
+                    the number of tokens set here (1-20) when a week closes.
+                    Ties are settled by wins, losses, and KO diff, and every
+                    team tied at the fifth-worst record is rewarded, so more
+                    than five can qualify. The final regular week counts;
+                    playoff weeks do not. Use Save Changes above to apply the
+                    setting.
                   </SettingInfo>
                 </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <label
+                    htmlFor="pity-system-amount"
+                    className="text-xs font-medium text-slate-400"
+                  >
+                    Tokens
+                  </label>
+                  <input
+                    id="pity-system-amount"
+                    type="number"
+                    min={MIN_WEEKLY_TOKEN_AMOUNT}
+                    max={MAX_WEEKLY_TOKEN_AMOUNT}
+                    step={1}
+                    value={pitySystemAmount}
+                    disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                    onChange={(event) => {
+                      setPitySystemAmount(
+                        normalizeWeeklyTokenAmount(event.target.value),
+                      );
+                      setHasUnsavedChanges(true);
+                    }}
+                    className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  />
+                </div>
                 <input
                   id="pity-system-enabled"
                   type="checkbox"
@@ -1986,11 +2106,11 @@ function LeagueSettingsPageContent() {
                     setPitySystemEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="ml-auto h-4 w-4 accent-amber-500 disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <label
                     htmlFor="future-sight-enabled"
@@ -2000,13 +2120,37 @@ function LeagueSettingsPageContent() {
                   </label>
                   <SettingInfo label="Future Sight System">
                     When on, the top five teams in prediction points (PP) each
-                    receive one token when a week closes. Ties are settled by
-                    wins, losses, and KO diff, and every team tied at the fifth
-                    spot is rewarded, so more than five can qualify. The final
-                    regular week counts; playoff weeks do not. Use Save Changes
-                    above to apply the setting.
+                    receive the number of tokens set here (1-20) when a week
+                    closes. Ties are settled by wins, losses, and KO diff, and
+                    every team tied at the fifth spot is rewarded, so more than
+                    five can qualify. The final regular week counts; playoff
+                    weeks do not. Use Save Changes above to apply the setting.
                   </SettingInfo>
                 </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <label
+                    htmlFor="future-sight-amount"
+                    className="text-xs font-medium text-slate-400"
+                  >
+                    Tokens
+                  </label>
+                  <input
+                    id="future-sight-amount"
+                    type="number"
+                    min={MIN_WEEKLY_TOKEN_AMOUNT}
+                    max={MAX_WEEKLY_TOKEN_AMOUNT}
+                    step={1}
+                    value={futureSightAmount}
+                    disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                    onChange={(event) => {
+                      setFutureSightAmount(
+                        normalizeWeeklyTokenAmount(event.target.value),
+                      );
+                      setHasUnsavedChanges(true);
+                    }}
+                    className="w-16 rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  />
+                </div>
                 <input
                   id="future-sight-enabled"
                   type="checkbox"
@@ -2016,7 +2160,7 @@ function LeagueSettingsPageContent() {
                     setFutureSightEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="ml-auto h-4 w-4 accent-amber-500 disabled:opacity-50"
                 />
               </div>
             </div>

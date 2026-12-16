@@ -16,9 +16,10 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 
 import { inspectManualSchedule, type ManualScheduleGame } from "@/lib/supabase/schedule";
+import { selectWidthStyle } from "@/lib/settings-field-widths";
 
 /** A row being edited. Carries a local id so React keys survive reordering and removal. */
 type DraftRow = ManualScheduleGame & { key: string };
@@ -37,19 +38,22 @@ function TeamSelect({
   value,
   teams,
   label,
+  style,
   onChange,
 }: {
   value: string;
   teams: Array<{ id: string; name: string }>;
   label: string;
+  style?: CSSProperties;
   onChange: (teamId: string) => void;
 }) {
   return (
     <select
       aria-label={label}
       value={value}
+      style={style}
       onChange={(event) => onChange(event.target.value)}
-      className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-slate-100 outline-none focus:border-amber-500"
+      className="min-w-0 max-w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-sm text-slate-100 outline-none focus:border-amber-500"
     >
       <option value="">Select team</option>
       {teams.map((team) => (
@@ -192,6 +196,18 @@ export function ManualScheduleEditor({
 
   const teamIds = useMemo(() => teams.map((team) => team.id), [teams]);
 
+  /** Width for team pickers, sized to the longest team name option. */
+  const teamSelectWidth = useMemo(
+    () =>
+      selectWidthStyle(
+        Math.max(
+          "Select team".length,
+          ...teams.map((team) => team.name.length),
+        ),
+      ),
+    [teams],
+  );
+
   /*
    * Only rows with both sides chosen are part of the schedule. An empty row is a row the
    * owner has not used, so it is ignored rather than reported; a half-filled one is a
@@ -267,7 +283,7 @@ export function ManualScheduleEditor({
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="flex flex-wrap items-start gap-4">
         {Array.from({ length: weeks }, (_, index) => index + 1).map((week) => {
           const weekRows = rows.filter((row) => row.week === week);
           const resting = inspection.restingByWeek.get(week) ?? [];
@@ -275,7 +291,7 @@ export function ManualScheduleEditor({
           return (
             <div
               key={week}
-              className="rounded-xl border border-slate-800 bg-slate-950/60 p-3"
+              className="w-full max-w-full rounded-xl border border-slate-800 bg-slate-950/60 p-3 sm:w-fit sm:max-w-md"
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-200">Week {week}</p>
@@ -296,11 +312,15 @@ export function ManualScheduleEditor({
                         : "this pairing";
 
                     return (
-                      <div key={row.key} className="flex items-center gap-1.5">
+                      <div
+                        key={row.key}
+                        className="flex flex-wrap items-center gap-1.5"
+                      >
                         <TeamSelect
                           value={row.player_1_team_id}
                           teams={teams}
                           label={`Week ${week} first team`}
+                          style={teamSelectWidth}
                           onChange={(teamId) =>
                             update(row.key, { player_1_team_id: teamId })
                           }
@@ -310,6 +330,7 @@ export function ManualScheduleEditor({
                           value={row.player_2_team_id}
                           teams={teams}
                           label={`Week ${week} second team`}
+                          style={teamSelectWidth}
                           onChange={(teamId) =>
                             update(row.key, { player_2_team_id: teamId })
                           }
@@ -347,9 +368,9 @@ export function ManualScheduleEditor({
           type="button"
           disabled={!canSave}
           onClick={() => onSave(completeGames)}
-          className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="whitespace-nowrap rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving ? "Saving..." : "Save schedule"}
+          {saving ? "Saving..." : "Save Schedule"}
         </button>
       </div>
     </div>

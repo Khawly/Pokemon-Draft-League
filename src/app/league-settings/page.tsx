@@ -85,6 +85,17 @@ import { clearSelectedLeague } from "@/lib/league-selection";
 import { Card } from "@/components/card";
 import { SettingInfo } from "@/components/setting-info";
 import { useUnsavedChangesPrompt } from "@/lib/use-unsaved-changes-prompt";
+import {
+  DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  MAX_WEEKLY_TOKEN_AMOUNT,
+  MIN_WEEKLY_TOKEN_AMOUNT,
+  normalizeWeeklyTokenAmount,
+} from "@/lib/weekly-token-amounts";
+import {
+  fieldWidthStyle,
+  numberFieldWidthStyle,
+  selectWidthStyle,
+} from "@/lib/settings-field-widths";
 
 /**
  * Picks a sensible first weekly deadline date: today when the chosen time is
@@ -231,6 +242,12 @@ function LeagueSettingsPageContent() {
    */
   const [pitySystemEnabled, setPitySystemEnabled] = useState(false);
   const [futureSightEnabled, setFutureSightEnabled] = useState(false);
+  const [pitySystemAmount, setPitySystemAmount] = useState(
+    DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  );
+  const [futureSightAmount, setFutureSightAmount] = useState(
+    DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  );
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   /** True briefly after the league id is copied, for button feedback. */
   const [copiedLeagueId, setCopiedLeagueId] = useState(false);
@@ -247,6 +264,9 @@ function LeagueSettingsPageContent() {
   const [leagueFormat, setLeagueFormat] = useState<LeagueFormat>("6v6");
   const [deadlineEnabled, setDeadlineEnabled] = useState(false);
   const [weeklyAllowanceEnabled, setWeeklyAllowanceEnabled] = useState(false);
+  const [weeklyAllowanceAmount, setWeeklyAllowanceAmount] = useState(
+    DEFAULT_WEEKLY_TOKEN_AMOUNT,
+  );
   const [deadlineDate, setDeadlineDate] = useState("");
   const [deadlineTime, setDeadlineTime] = useState("20:00");
   const [deadlineTimeZone, setDeadlineTimeZone] = useState("UTC");
@@ -285,6 +305,8 @@ function LeagueSettingsPageContent() {
     adminsEditMatchups: false,
     pitySystemEnabled: false,
     futureSightEnabled: false,
+    pitySystemAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
+    futureSightAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
   });
 
   useEffect(() => {
@@ -419,6 +441,9 @@ function LeagueSettingsPageContent() {
         setWeeklyAllowanceEnabled(
           loadedDeadline?.weekly_allowance_enabled ?? false,
         );
+        setWeeklyAllowanceAmount(
+          normalizeWeeklyTokenAmount(loadedDeadline?.weekly_allowance_amount),
+        );
         setDeadlineTime(loadedDeadline?.week_deadline_time ?? "20:00");
         setProgressState(
           // The week pointer belongs to the current season; showing it while a past
@@ -448,6 +473,8 @@ function LeagueSettingsPageContent() {
           enable_pokemon_costs?: boolean | null;
           pity_system_enabled?: boolean | null;
           future_sight_enabled?: boolean | null;
+          pity_system_amount?: number | null;
+          future_sight_amount?: number | null;
           trade_deadline_at?: string | null;
           free_agency_deadline_at?: string | null;
         } | null = null;
@@ -473,6 +500,8 @@ function LeagueSettingsPageContent() {
             adminsEditMatchups: false,
             pitySystemEnabled: false,
             futureSightEnabled: false,
+            pitySystemAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
+            futureSightAmount: DEFAULT_WEEKLY_TOKEN_AMOUNT,
           };
           setLeagueName(leagueData.name || "");
           setNumberOfPlayers(resolvedNumberOfPlayers);
@@ -484,6 +513,8 @@ function LeagueSettingsPageContent() {
           setAdminsEditMatchups(false);
           setPitySystemEnabled(false);
           setFutureSightEnabled(false);
+          setPitySystemAmount(DEFAULT_WEEKLY_TOKEN_AMOUNT);
+          setFutureSightAmount(DEFAULT_WEEKLY_TOKEN_AMOUNT);
           setPokemonCostsEnabled(false);
           setTradeDeadlineEnabled(false);
           setTradeDeadlineInput("");
@@ -515,6 +546,12 @@ function LeagueSettingsPageContent() {
           adminsEditMatchups: Boolean(settingsData.admins_edit_matchups),
           pitySystemEnabled: Boolean(settingsData.pity_system_enabled),
           futureSightEnabled: Boolean(settingsData.future_sight_enabled),
+          pitySystemAmount: normalizeWeeklyTokenAmount(
+            settingsData.pity_system_amount,
+          ),
+          futureSightAmount: normalizeWeeklyTokenAmount(
+            settingsData.future_sight_amount,
+          ),
         };
 
         originalSettingsRef.current = nextSettings;
@@ -528,6 +565,8 @@ function LeagueSettingsPageContent() {
         setAdminsEditMatchups(nextSettings.adminsEditMatchups);
         setPitySystemEnabled(nextSettings.pitySystemEnabled);
         setFutureSightEnabled(nextSettings.futureSightEnabled);
+        setPitySystemAmount(nextSettings.pitySystemAmount);
+        setFutureSightAmount(nextSettings.futureSightAmount);
         setPokemonCostsEnabled(Boolean(settingsData.enable_pokemon_costs));
 
         const deadlineZone = browserTimeZone();
@@ -577,6 +616,16 @@ function LeagueSettingsPageContent() {
     [timeZoneOptions],
   );
 
+  /** Width for the time zone dropdown, sized to its longest option label. */
+  const timeZoneSelectWidth = useMemo(() => {
+    const longestLabel = timeZoneOptions.reduce(
+      (longest, zone) =>
+        Math.max(longest, formatTimeZoneLabel(zone).length),
+      0,
+    );
+    return selectWidthStyle(longestLabel);
+  }, [timeZoneOptions]);
+
   /** The first deadline the owner has typed, resolved to an absolute instant. */
   const deadlinePreview = useMemo(() => {
     if (!deadlineDate || !deadlineTime || !deadlineTimeZone) {
@@ -609,6 +658,9 @@ function LeagueSettingsPageContent() {
     const loaded = await loadWeekDeadlineSettings(leagueId, seasonId);
     setDeadlineSettings(loaded);
     setWeeklyAllowanceEnabled(loaded?.weekly_allowance_enabled ?? false);
+    setWeeklyAllowanceAmount(
+      normalizeWeeklyTokenAmount(loaded?.weekly_allowance_amount),
+    );
   }, [leagueId, seasonId]);
 
   /**
@@ -931,6 +983,9 @@ function LeagueSettingsPageContent() {
 
     let normalizedPlayers: number;
     let normalizedTransactionCost: number | null;
+    let normalizedWeeklyAllowanceAmount: number;
+    let normalizedPitySystemAmount: number;
+    let normalizedFutureSightAmount: number;
 
     try {
       normalizedPlayers = requireInteger(
@@ -942,6 +997,24 @@ function LeagueSettingsPageContent() {
       normalizedTransactionCost = enableTransactionCosts
         ? requireInteger(transactionCost, "Transaction cost", 0)
         : null;
+      normalizedWeeklyAllowanceAmount = requireInteger(
+        weeklyAllowanceAmount,
+        "Weekly allowance tokens",
+        MIN_WEEKLY_TOKEN_AMOUNT,
+        MAX_WEEKLY_TOKEN_AMOUNT,
+      );
+      normalizedPitySystemAmount = requireInteger(
+        pitySystemAmount,
+        "Pity System tokens",
+        MIN_WEEKLY_TOKEN_AMOUNT,
+        MAX_WEEKLY_TOKEN_AMOUNT,
+      );
+      normalizedFutureSightAmount = requireInteger(
+        futureSightAmount,
+        "Future Sight System tokens",
+        MIN_WEEKLY_TOKEN_AMOUNT,
+        MAX_WEEKLY_TOKEN_AMOUNT,
+      );
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -1001,7 +1074,9 @@ function LeagueSettingsPageContent() {
       leagueFormat !== deadlineSettings.league_format;
     const allowanceChanged =
       deadlineSettings != null &&
-      weeklyAllowanceEnabled !== deadlineSettings.weekly_allowance_enabled;
+      (weeklyAllowanceEnabled !== deadlineSettings.weekly_allowance_enabled ||
+        normalizedWeeklyAllowanceAmount !==
+          deadlineSettings.weekly_allowance_amount);
     const weekDeadlineChanged =
       deadlineSettings != null &&
       (deadlineEnabled !== deadlineSettings.week_deadline_enabled ||
@@ -1116,6 +1191,8 @@ function LeagueSettingsPageContent() {
         admins_edit_matchups?: boolean;
         pity_system_enabled?: boolean;
         future_sight_enabled?: boolean;
+        pity_system_amount?: number;
+        future_sight_amount?: number;
         trade_deadline_at?: string | null;
         free_agency_deadline_at?: string | null;
       } = {
@@ -1138,6 +1215,8 @@ function LeagueSettingsPageContent() {
         settingsPayload.admins_edit_matchups = adminsEditMatchups;
         settingsPayload.pity_system_enabled = pitySystemEnabled;
         settingsPayload.future_sight_enabled = futureSightEnabled;
+        settingsPayload.pity_system_amount = normalizedPitySystemAmount;
+        settingsPayload.future_sight_amount = normalizedFutureSightAmount;
         settingsPayload.trade_deadline_at = tradeDeadlineAt;
         settingsPayload.free_agency_deadline_at = freeAgencyDeadlineAt;
       } else {
@@ -1172,7 +1251,11 @@ function LeagueSettingsPageContent() {
       }
 
       if (allowanceChanged && deadlineSettings) {
-        await saveWeeklyAllowance(leagueId, weeklyAllowanceEnabled);
+        await saveWeeklyAllowance(
+          leagueId,
+          weeklyAllowanceEnabled,
+          normalizedWeeklyAllowanceAmount,
+        );
       }
 
       if (deadlineChanged) {
@@ -1194,6 +1277,8 @@ function LeagueSettingsPageContent() {
         adminsEditMatchups,
         pitySystemEnabled,
         futureSightEnabled,
+        pitySystemAmount: normalizedPitySystemAmount,
+        futureSightAmount: normalizedFutureSightAmount,
       };
 
       setHasUnsavedChanges(false);
@@ -1354,7 +1439,7 @@ function LeagueSettingsPageContent() {
   }
 
   return (
-    <PageShell>
+    <PageShell columnClassName="mx-auto max-w-7xl space-y-6">
       <header
         className="sticky z-30 rounded-2xl border border-slate-800 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-md sm:p-6 shadow-slate-950/40"
         style={{ top: "calc(var(--app-nav-height, 4rem) + 1rem)" }}
@@ -1427,10 +1512,10 @@ function LeagueSettingsPageContent() {
       )}
 
       <fieldset disabled={!isCurrentSeason} className="min-w-0 border-0 p-0">
-        <section className="grid gap-6 lg:grid-cols-2">
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div className="space-y-5">
-              <div>
+        <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
+          <Card className="min-w-0 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 [&>*]:min-w-0">
+              <div className="order-1">
                 <label className="mb-2 block text-sm font-medium text-slate-300">
                   League Name
                 </label>
@@ -1443,11 +1528,12 @@ function LeagueSettingsPageContent() {
                     setHasUnsavedChanges(true);
                   }}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  style={fieldWidthStyle(MAX_NAME_LENGTH)}
+                  className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                 />
               </div>
 
-              <div>
+              <div className="order-3">
                 <div className="mb-2 flex items-center gap-1.5">
                   <label className="text-sm font-medium text-slate-300">
                     League Image
@@ -1498,7 +1584,7 @@ function LeagueSettingsPageContent() {
               </div>
 
               {supportsSeasonName && (
-                <div>
+                <div className="order-2">
                   <div className="mb-2 flex items-center gap-1.5">
                     <label className="text-sm font-medium text-slate-300">
                       Season Name
@@ -1517,12 +1603,13 @@ function LeagueSettingsPageContent() {
                       setSeasonName(event.target.value);
                       setHasUnsavedChanges(true);
                     }}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                    style={fieldWidthStyle(MAX_NAME_LENGTH)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                   />
                 </div>
               )}
 
-              <div>
+              <div className="order-4">
                 <label className="mb-2 block text-sm font-medium text-slate-300">
                   Number of Players
                 </label>
@@ -1536,134 +1623,155 @@ function LeagueSettingsPageContent() {
                     setNumberOfPlayers(Number(event.target.value) || 1);
                     setHasUnsavedChanges(true);
                   }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  style={numberFieldWidthStyle(2)}
+                  className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                 />
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <label
-                      htmlFor="enable-transaction-costs"
-                      className="cursor-pointer"
-                    >
-                      Enable Transaction Costs
-                    </label>
-                    <SettingInfo label="Enable Transaction Costs">
-                      Applies to free agent acquisitions only. Trades do not
-                      incur this cost.
-                    </SettingInfo>
-                  </span>
-                  <input
-                    id="enable-transaction-costs"
-                    type="checkbox"
-                    checked={enableTransactionCosts}
-                    onChange={(event) => {
-                      setEnableTransactionCosts(event.target.checked);
-                      setHasUnsavedChanges(true);
-                    }}
-                    className="h-4 w-4 accent-amber-500"
-                  />
-                </div>
-              </div>
-
-              {enableTransactionCosts && (
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Transaction Cost
+              <div
+                className={`order-5 flex w-full max-w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:col-span-2 sm:w-fit sm:flex-nowrap ${
+                  enableTransactionCosts ? "flex-wrap" : "flex-nowrap"
+                }`}
+              >
+                <span
+                  className={`flex items-center gap-1.5 sm:w-52 sm:shrink-0 ${
+                    enableTransactionCosts
+                      ? "w-full"
+                      : "min-w-0 flex-1 sm:flex-none"
+                  }`}
+                >
+                  <label
+                    htmlFor="enable-transaction-costs"
+                    className="cursor-pointer"
+                  >
+                    Enable Transaction Costs
+                  </label>
+                  <SettingInfo label="Enable Transaction Costs">
+                    Applies to free agent acquisitions only. Trades do not
+                    incur this cost.
+                  </SettingInfo>
+                </span>
+                <div
+                  aria-hidden={!enableTransactionCosts}
+                  className={
+                    enableTransactionCosts
+                      ? "flex shrink-0 items-center gap-2"
+                      : "invisible hidden shrink-0 items-center gap-2 sm:flex"
+                  }
+                >
+                  <label
+                    htmlFor="transaction-cost"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
+                  >
+                    Cost
                   </label>
                   <input
+                    id="transaction-cost"
                     type="number"
                     min={0}
                     step={1}
                     value={transactionCost}
+                    disabled={!enableTransactionCosts}
                     onChange={(event) => {
                       setTransactionCost(Number(event.target.value) || 0);
                       setHasUnsavedChanges(true);
                     }}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                   />
                 </div>
-              )}
+                <input
+                  id="enable-transaction-costs"
+                  type="checkbox"
+                  checked={enableTransactionCosts}
+                  onChange={(event) => {
+                    setEnableTransactionCosts(event.target.checked);
+                    setHasUnsavedChanges(true);
+                  }}
+                  className="h-4 w-4 shrink-0 accent-amber-500"
+                />
+              </div>
             </div>
           </Card>
 
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <div className="space-y-5">
-              {/*
-                One approval mode at a time: owner-only, or an owner/admin vote.
-                Checking one clears the other; clearing the checked one turns
-                approval off entirely. Voting always implies approval, so its
-                checkbox also switches approval on.
-              */}
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owner Has to Approve Trades</span>
-                <input
-                  type="checkbox"
-                  checked={adminsApproveTrades && !ownersAdminsVoteOnTrades}
-                  onChange={(event) => {
-                    setAdminsApproveTrades(event.target.checked);
-                    setOwnersAdminsVoteOnTrades(false);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="h-4 w-4 accent-amber-500"
-                />
-              </label>
-
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Owners/Admins Vote on Approving Trades</span>
-                <input
-                  type="checkbox"
-                  checked={ownersAdminsVoteOnTrades}
-                  onChange={(event) => {
-                    const nextValue = event.target.checked;
-                    setOwnersAdminsVoteOnTrades(nextValue);
-                    setAdminsApproveTrades(nextValue);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="h-4 w-4 accent-amber-500"
-                />
-              </label>
-              {/*
-                Hidden outright rather than shown disabled. The setting is
-                meaningless without a token economy, so rendering it greyed out
-                would offer the owner a control that cannot do anything, and the
-                reason it is unavailable lives on a different page.
-              */}
-              {pokemonCostsEnabled && (
+          <Card className="min-w-0 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+            <div className="flex flex-wrap items-start gap-4">
+              <div className="grid w-fit max-w-full grid-cols-1 gap-4">
+                {/*
+                  One approval mode at a time: owner-only, or an owner/admin vote.
+                  Checking one clears the other; clearing the checked one turns
+                  approval off entirely. Voting always implies approval, so its
+                  checkbox also switches approval on.
+                */}
                 <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                  <span>Allow Tokens to Be Traded</span>
+                  <span>Owner Has to Approve Trades</span>
                   <input
                     type="checkbox"
-                    checked={allowTokenTrades}
+                    checked={adminsApproveTrades && !ownersAdminsVoteOnTrades}
                     onChange={(event) => {
-                      setAllowTokenTrades(event.target.checked);
+                      setAdminsApproveTrades(event.target.checked);
+                      setOwnersAdminsVoteOnTrades(false);
                       setHasUnsavedChanges(true);
                     }}
                     className="h-4 w-4 accent-amber-500"
                   />
                 </label>
-              )}
 
-              {/*
-                Owner-only, like every control on this page. When on, admins can
-                submit results, forfeit, revert forfeits and read replays on any
-                matchup card, the same as the owner.
-              */}
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span>Admins Can Edit All Matchup Cards</span>
-                <input
-                  type="checkbox"
-                  checked={adminsEditMatchups}
-                  onChange={(event) => {
-                    setAdminsEditMatchups(event.target.checked);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="h-4 w-4 accent-amber-500"
-                />
-              </label>
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                  <span>Owners/Admins Vote on Approving Trades</span>
+                  <input
+                    type="checkbox"
+                    checked={ownersAdminsVoteOnTrades}
+                    onChange={(event) => {
+                      const nextValue = event.target.checked;
+                      setOwnersAdminsVoteOnTrades(nextValue);
+                      setAdminsApproveTrades(nextValue);
+                      setHasUnsavedChanges(true);
+                    }}
+                    className="h-4 w-4 accent-amber-500"
+                  />
+                </label>
+                {/*
+                  Hidden outright rather than shown disabled. The setting is
+                  meaningless without a token economy, so rendering it greyed out
+                  would offer the owner a control that cannot do anything, and the
+                  reason it is unavailable lives on a different page.
+                */}
+                {pokemonCostsEnabled && (
+                  <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                    <span>Allow Tokens to Be Traded</span>
+                    <input
+                      type="checkbox"
+                      checked={allowTokenTrades}
+                      onChange={(event) => {
+                        setAllowTokenTrades(event.target.checked);
+                        setHasUnsavedChanges(true);
+                      }}
+                      className="h-4 w-4 accent-amber-500"
+                    />
+                  </label>
+                )}
 
-              <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
+                {/*
+                  Owner-only, like every control on this page. When on, admins can
+                  submit results, forfeit, revert forfeits and read replays on any
+                  matchup card, the same as the owner.
+                */}
+                <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+                  <span>Admins Can Edit All Matchup Cards</span>
+                  <input
+                    type="checkbox"
+                    checked={adminsEditMatchups}
+                    onChange={(event) => {
+                      setAdminsEditMatchups(event.target.checked);
+                      setHasUnsavedChanges(true);
+                    }}
+                    className="h-4 w-4 accent-amber-500"
+                  />
+                </label>
+              </div>
+
+              <div className="min-w-40 flex-1 rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
                 <p className="font-medium text-slate-200">Approval Logic</p>
                 <p className="mt-2 text-slate-400">
                   {!adminsApproveTrades
@@ -1677,7 +1785,7 @@ function LeagueSettingsPageContent() {
           </Card>
         </section>
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+        <section className="w-fit max-w-full rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-lg sm:p-6 shadow-slate-950/30">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="text-xl font-bold text-white">Season Deadlines</h2>
             <SettingInfo label="Season deadlines">
@@ -1689,8 +1797,8 @@ function LeagueSettingsPageContent() {
             </SettingInfo>
           </div>
 
-          <div className="mt-5 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+          <div className="mt-5 flex flex-wrap items-start gap-6">
+            <div className="w-fit max-w-full rounded-xl border border-slate-800 bg-slate-950/40 p-4">
               <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <label
@@ -1739,7 +1847,7 @@ function LeagueSettingsPageContent() {
               )}
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+            <div className="w-fit max-w-full rounded-xl border border-slate-800 bg-slate-950/40 p-4">
               <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
                 <span className="flex min-w-0 items-center gap-1.5">
                   <label
@@ -1828,8 +1936,8 @@ function LeagueSettingsPageContent() {
             </div>
           )}
 
-          <div className="mt-5 grid gap-6 lg:grid-cols-2">
-            <div className="space-y-5">
+          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-5">
               <div>
                 <div className="mb-2 flex items-center gap-1.5">
                   <label className="text-sm font-medium text-slate-300">
@@ -1851,14 +1959,15 @@ function LeagueSettingsPageContent() {
                     setLeagueFormat(event.target.value as LeagueFormat);
                     setHasUnsavedChanges(true);
                   }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  style={selectWidthStyle(3)}
+                  className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                 >
                   <option value="6v6">6v6</option>
                   <option value="4v4">4v4</option>
                 </select>
               </div>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <label className="flex w-fit max-w-full items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span>Set a Weekly Deadline</span>
                 <input
                   type="checkbox"
@@ -1908,7 +2017,7 @@ function LeagueSettingsPageContent() {
                         setHasUnsavedChanges(true);
                       }}
                       required
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                      className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                     />
                   </div>
 
@@ -1923,7 +2032,8 @@ function LeagueSettingsPageContent() {
                         setDeadlineTimeZone(event.target.value);
                         setHasUnsavedChanges(true);
                       }}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                      style={timeZoneSelectWidth}
+                      className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
                     >
                       {timeZoneOptionElements}
                     </select>
@@ -1931,8 +2041,8 @@ function LeagueSettingsPageContent() {
                 </>
               )}
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span className="flex min-w-0 items-center gap-1.5">
+              <div className="flex w-full max-w-full flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:w-fit sm:flex-nowrap">
+                <span className="flex w-full items-center gap-1.5 sm:w-52 sm:shrink-0">
                   <label
                     htmlFor="weekly-allowance-enabled"
                     className="cursor-pointer"
@@ -1940,13 +2050,38 @@ function LeagueSettingsPageContent() {
                     Weekly Allowance
                   </label>
                   <SettingInfo label="Weekly Allowance">
-                    When on, every team is credited one token when a week
-                    closes: either at the weekly deadline or when the owner
-                    closes the week by hand. Settling the week&apos;s last match
-                    does not credit it by itself. Use Save Changes above to
-                    apply.
+                    When on, every team is credited the number of tokens set
+                    here (1-20) when a week closes: either at the weekly
+                    deadline or when the owner closes the week by hand. Settling
+                    the week&apos;s last match does not credit it by itself. Use
+                    Save Changes above to apply.
                   </SettingInfo>
                 </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <label
+                    htmlFor="weekly-allowance-amount"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
+                  >
+                    Tokens
+                  </label>
+                  <input
+                    id="weekly-allowance-amount"
+                    type="number"
+                    min={MIN_WEEKLY_TOKEN_AMOUNT}
+                    max={MAX_WEEKLY_TOKEN_AMOUNT}
+                    step={1}
+                    value={weeklyAllowanceAmount}
+                    disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                    onChange={(event) => {
+                      setWeeklyAllowanceAmount(
+                        normalizeWeeklyTokenAmount(event.target.value),
+                      );
+                      setHasUnsavedChanges(true);
+                    }}
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  />
+                </div>
                 <input
                   id="weekly-allowance-enabled"
                   type="checkbox"
@@ -1956,12 +2091,12 @@ function LeagueSettingsPageContent() {
                     setWeeklyAllowanceEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="h-4 w-4 shrink-0 accent-amber-500 disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span className="flex min-w-0 items-center gap-1.5">
+              <div className="flex w-full max-w-full flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:w-fit sm:flex-nowrap">
+                <span className="flex w-full items-center gap-1.5 sm:w-52 sm:shrink-0">
                   <label
                     htmlFor="pity-system-enabled"
                     className="cursor-pointer"
@@ -1970,13 +2105,39 @@ function LeagueSettingsPageContent() {
                   </label>
                   <SettingInfo label="Pity System">
                     When on, the bottom five teams in the standings each receive
-                    one token when a week closes. Ties are settled by wins,
-                    losses, and KO diff, and every team tied at the fifth-worst
-                    record is rewarded, so more than five can qualify. The final
-                    regular week counts; playoff weeks do not. Use Save Changes
-                    above to apply the setting.
+                    the number of tokens set here (1-20) when a week closes.
+                    Ties are settled by wins, losses, and KO diff, and every
+                    team tied at the fifth-worst record is rewarded, so more
+                    than five can qualify. The final regular week counts;
+                    playoff weeks do not. Use Save Changes above to apply the
+                    setting.
                   </SettingInfo>
                 </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <label
+                    htmlFor="pity-system-amount"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
+                  >
+                    Tokens
+                  </label>
+                  <input
+                    id="pity-system-amount"
+                    type="number"
+                    min={MIN_WEEKLY_TOKEN_AMOUNT}
+                    max={MAX_WEEKLY_TOKEN_AMOUNT}
+                    step={1}
+                    value={pitySystemAmount}
+                    disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                    onChange={(event) => {
+                      setPitySystemAmount(
+                        normalizeWeeklyTokenAmount(event.target.value),
+                      );
+                      setHasUnsavedChanges(true);
+                    }}
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  />
+                </div>
                 <input
                   id="pity-system-enabled"
                   type="checkbox"
@@ -1986,12 +2147,12 @@ function LeagueSettingsPageContent() {
                     setPitySystemEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="h-4 w-4 shrink-0 accent-amber-500 disabled:opacity-50"
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
-                <span className="flex min-w-0 items-center gap-1.5">
+              <div className="flex w-full max-w-full flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 sm:w-fit sm:flex-nowrap">
+                <span className="flex w-full items-center gap-1.5 sm:w-52 sm:shrink-0">
                   <label
                     htmlFor="future-sight-enabled"
                     className="cursor-pointer"
@@ -2000,13 +2161,38 @@ function LeagueSettingsPageContent() {
                   </label>
                   <SettingInfo label="Future Sight System">
                     When on, the top five teams in prediction points (PP) each
-                    receive one token when a week closes. Ties are settled by
-                    wins, losses, and KO diff, and every team tied at the fifth
-                    spot is rewarded, so more than five can qualify. The final
-                    regular week counts; playoff weeks do not. Use Save Changes
-                    above to apply the setting.
+                    receive the number of tokens set here (1-20) when a week
+                    closes. Ties are settled by wins, losses, and KO diff, and
+                    every team tied at the fifth spot is rewarded, so more than
+                    five can qualify. The final regular week counts; playoff
+                    weeks do not. Use Save Changes above to apply the setting.
                   </SettingInfo>
                 </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <label
+                    htmlFor="future-sight-amount"
+                    className="w-12 text-right text-xs font-medium text-slate-400"
+                  >
+                    Tokens
+                  </label>
+                  <input
+                    id="future-sight-amount"
+                    type="number"
+                    min={MIN_WEEKLY_TOKEN_AMOUNT}
+                    max={MAX_WEEKLY_TOKEN_AMOUNT}
+                    step={1}
+                    value={futureSightAmount}
+                    disabled={isDeadlineSaving || isSaving || !isCurrentSeason}
+                    onChange={(event) => {
+                      setFutureSightAmount(
+                        normalizeWeeklyTokenAmount(event.target.value),
+                      );
+                      setHasUnsavedChanges(true);
+                    }}
+                    style={numberFieldWidthStyle(3)}
+                    className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-center text-slate-100 outline-none transition focus:border-amber-400 disabled:opacity-50"
+                  />
+                </div>
                 <input
                   id="future-sight-enabled"
                   type="checkbox"
@@ -2016,12 +2202,12 @@ function LeagueSettingsPageContent() {
                     setFutureSightEnabled(event.target.checked);
                     setHasUnsavedChanges(true);
                   }}
-                  className="h-4 w-4 accent-amber-500 disabled:opacity-50"
+                  className="h-4 w-4 shrink-0 accent-amber-500 disabled:opacity-50"
                 />
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 content-start items-start gap-4 xl:grid-cols-2">
               <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-sm text-slate-300">
                 <p className="font-medium text-slate-200">Deadline Preview</p>
                 {deadlineEnabled && deadlinePreview ? (

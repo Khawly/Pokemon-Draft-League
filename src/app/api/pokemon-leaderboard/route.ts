@@ -12,6 +12,7 @@
  */
 import { NextResponse } from "next/server";
 import { getServerUser, createSupabaseServerClient } from "@/lib/supabase/server";
+import { consumeRateLimit } from "@/lib/supabase/rate-limit";
 import { getPokemonEntryBySlug } from "@/lib/pokeapi";
 import {
   fetchReplayLog,
@@ -107,6 +108,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "You must be signed in." }, { status: 401 });
   }
 
+  if (!(await consumeRateLimit(null, `leaderboard:${user.id}`, 30, 60))) {
+    return NextResponse.json(
+      { error: "Too many leaderboard requests. Try again in a minute." },
+      { status: 429 },
+    );
+  }
+
   const url = new URL(request.url);
   const leagueId = url.searchParams.get("leagueId");
   const seasonId = url.searchParams.get("seasonId");
@@ -118,12 +126,6 @@ export async function GET(request: Request) {
       { error: "A league and season are required." },
       { status: 400 },
     );
-  }
-
-  const cacheKey = `${leagueId}:${seasonId}:${scope}`;
-  const cached = seasonCache.get(cacheKey);
-  if (cached && Date.now() - cached.at < SEASON_TTL_MS) {
-    return NextResponse.json(cached.payload);
   }
 
   const supabase = await createSupabaseServerClient();
@@ -156,6 +158,14 @@ export async function GET(request: Request) {
       { error: "That season does not belong to this league." },
       { status: 404 },
     );
+  }
+
+  // Cache only after the membership check so a signed-in non-member cannot read
+  // a warm payload for a league they do not belong to.
+  const cacheKey = `${leagueId}:${seasonId}:${scope}`;
+  const cached = seasonCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < SEASON_TTL_MS) {
+    return NextResponse.json(cached.payload);
   }
 
   const { data: matches, error: matchesError } = await supabase

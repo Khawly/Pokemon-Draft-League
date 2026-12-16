@@ -30,7 +30,7 @@ export interface DateFieldWithCalendarProps {
 
 /** Default field styling, shared by every deadline control on the settings page. */
 const INPUT_CLASSES =
-  "min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-calendar-picker-indicator]:hidden";
+  "h-[46px] min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400 disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-calendar-picker-indicator]:hidden";
 
 /**
  * Renders a native date input with a separate calendar button to its right.
@@ -98,7 +98,7 @@ export function DateFieldWithCalendar({
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex w-fit max-w-full gap-2">
       <input
         id={id}
         ref={inputRef}

@@ -34,6 +34,10 @@ import {
   withInputValueTime,
 } from "@/lib/datetime";
 import { requireClock, requireInteger } from "@/lib/validation";
+import {
+  numberFieldWidthStyle,
+  selectWidthStyle,
+} from "@/lib/settings-field-widths";
 
 /**
  * Draft settings page that suspends rendering until the client-only
@@ -447,8 +451,8 @@ function DraftSettingsPageContent() {
   }
 
   return (
-    <PageShell>
-      <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-6 shadow-slate-950/40">
+    <PageShell columnClassName="mx-auto max-w-6xl space-y-5">
+      <header className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-2xl sm:p-5 shadow-slate-950/40">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-3xl font-bold text-white">Draft Settings</h1>
@@ -526,7 +530,7 @@ function DraftSettingsPageContent() {
         )}
 
         <div className="min-w-0">
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+          <Card className="p-4 shadow-lg sm:p-5 shadow-slate-950/30">
             <fieldset
               disabled={settingsLocked}
               className={`min-w-0 border-0 p-0 ${settingsLocked ? "opacity-60" : ""}`}
@@ -547,7 +551,7 @@ function DraftSettingsPageContent() {
               </SettingInfo>
             </div>
 
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 [&>*]:min-w-0">
               <div>
                 <label
                   htmlFor="draft-date"
@@ -587,42 +591,66 @@ function DraftSettingsPageContent() {
                     );
                     setHasUnsavedChanges(true);
                   }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  className="h-[46px] max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                 />
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center gap-1.5">
+                  <span className="text-sm font-medium text-slate-300">
+                    Time Zone
+                  </span>
+                  <SettingInfo label="Time Zone">
+                    Your time zone is set in your User Settings. Draft dates and
+                    times use this zone.
+                  </SettingInfo>
+                </div>
+                <div className="flex h-[46px] max-w-full items-center rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-sm text-slate-300">
+                  {formatTimeZoneLabel(userTimeZone ?? browserTimeZone())}
+                </div>
               </div>
             </div>
             </fieldset>
           </Card>
 
-          <section className="mt-6 grid gap-6 lg:grid-cols-2">
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
+          <section className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[0.95fr_1.05fr]">
+          <Card className="p-4 shadow-lg sm:p-5 shadow-slate-950/30">
             <fieldset
               disabled={settingsLocked}
               className={`min-w-0 border-0 p-0 ${settingsLocked ? "opacity-60" : ""}`}
             >
-            <div className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1.1fr_0.9fr] [&>*]:min-w-0">
+              <div className="flex min-w-0 items-center gap-2">
+                <label
+                  htmlFor="draft-format"
+                  className="text-sm font-medium text-slate-300"
+                >
                   Draft Format
                 </label>
                 <select
+                  id="draft-format"
                   value={draftFormat}
                   onChange={(event) => {
                     setDraftFormat(event.target.value);
                     setHasUnsavedChanges(true);
                   }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  style={selectWidthStyle(5)}
+                  className="h-[46px] max-w-full shrink-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                 >
                   <option value="snake">Snake</option>
                   <option value="set">Set</option>
                 </select>
               </div>
 
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
+              <div className="flex min-w-0 items-center gap-2">
+                <label
+                  htmlFor="total-rounds"
+                  className="text-sm font-medium text-slate-300"
+                >
                   Total Rounds
                 </label>
                 <input
+                  id="total-rounds"
                   type="number"
                   min={1}
                   step={1}
@@ -631,11 +659,68 @@ function DraftSettingsPageContent() {
                     setTotalRounds(event.target.value);
                     setHasUnsavedChanges(true);
                   }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  style={numberFieldWidthStyle(3)}
+                  className="h-[46px] max-w-full shrink-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                 />
               </div>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <div className="flex min-w-0 items-center gap-2">
+                <label
+                  htmlFor="pick-time-limit"
+                  className="text-sm font-medium text-slate-300"
+                >
+                  Pick Time Limit (Minutes)
+                </label>
+                <input
+                  id="pick-time-limit"
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={pickTimeLimit}
+                  onChange={(event) => {
+                    setPickTimeLimit(event.target.value);
+                    setHasUnsavedChanges(true);
+                  }}
+                  style={numberFieldWidthStyle(4)}
+                  className="h-[46px] max-w-full shrink-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                />
+              </div>
+
+              {enableCosts && (
+                <div className="flex min-w-0 items-center gap-2">
+                  <label
+                    htmlFor="total-token-salary"
+                    className="text-sm font-medium text-slate-300"
+                  >
+                    Total Token Salary
+                  </label>
+                  <input
+                    id="total-token-salary"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={totalTokenSalary}
+                    onChange={(event) => {
+                      setTotalTokenSalary(event.target.value);
+                      setHasUnsavedChanges(true);
+                    }}
+                    style={numberFieldWidthStyle(4)}
+                    className="h-[46px] max-w-full shrink-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                  />
+                </div>
+              )}
+
+            </div>
+            </fieldset>
+          </Card>
+
+          <Card className="p-4 shadow-lg sm:p-5 shadow-slate-950/30">
+            <fieldset
+              disabled={settingsLocked}
+              className={`min-w-0 border-0 p-0 ${settingsLocked ? "opacity-60" : ""}`}
+            >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 [&>*]:min-w-0">
+              <label className="flex h-[46px] w-full items-center justify-between gap-3 self-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span>Enable Costs for Pokémon</span>
                 <input
                   type="checkbox"
@@ -648,53 +733,7 @@ function DraftSettingsPageContent() {
                 />
               </label>
 
-              {enableCosts && (
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Total Token Salary
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={totalTokenSalary}
-                    onChange={(event) => {
-                      setTotalTokenSalary(event.target.value);
-                      setHasUnsavedChanges(true);
-                    }}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
-                  />
-                </div>
-              )}
-
-            </div>
-            </fieldset>
-          </Card>
-
-          <Card className="p-4 shadow-lg sm:p-6 shadow-slate-950/30">
-            <fieldset
-              disabled={settingsLocked}
-              className={`min-w-0 border-0 p-0 ${settingsLocked ? "opacity-60" : ""}`}
-            >
-            <div className="space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                  Pick Time Limit (Minutes)
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={pickTimeLimit}
-                  onChange={(event) => {
-                    setPickTimeLimit(event.target.value);
-                    setHasUnsavedChanges(true);
-                  }}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
-                />
-              </div>
-
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <label className="flex h-[46px] w-full items-center justify-between gap-3 self-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span>Auto-Pick When Time Expires</span>
                 <input
                   type="checkbox"
@@ -709,7 +748,7 @@ function DraftSettingsPageContent() {
                 />
               </label>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <label className="flex h-[46px] w-full items-center justify-between gap-3 self-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span>Skip Player When Time Runs Out</span>
                 <input
                   type="checkbox"
@@ -724,7 +763,7 @@ function DraftSettingsPageContent() {
                 />
               </label>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
+              <label className="flex h-[46px] w-full items-center justify-between gap-3 self-start rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200">
                 <span>Quiet Hours Enabled</span>
                 <input
                   type="checkbox"
@@ -738,7 +777,7 @@ function DraftSettingsPageContent() {
               </label>
 
               {quietHoursEnabled && (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:col-span-2 md:grid-cols-2 [&>*]:min-w-0">
                   <div>
                     <div className="mb-2 flex items-center gap-1.5">
                       <label className="text-sm font-medium text-slate-300">
@@ -759,7 +798,7 @@ function DraftSettingsPageContent() {
                         setHasUnsavedChanges(true);
                       }}
                       required
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                      className="h-[46px] max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                     />
                   </div>
                   <div>
@@ -782,7 +821,7 @@ function DraftSettingsPageContent() {
                         setHasUnsavedChanges(true);
                       }}
                       required
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
+                      className="h-[46px] max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition focus:border-amber-400"
                     />
                   </div>
                 </div>

@@ -8,6 +8,10 @@ import { ManualScheduleEditor } from "@/components/manual-schedule-editor";
 import { SettingInfo } from "@/components/setting-info";
 import * as scheduleApi from "@/lib/supabase/schedule";
 import type { SchedulePageGoods } from "@/lib/supabase/schedule";
+import {
+  numberFieldWidthStyle,
+  selectWidthStyle,
+} from "@/lib/settings-field-widths";
 
 import { Field, SectionCard } from "./schedule-ui";
 
@@ -61,17 +65,18 @@ export function SetupTab({
   onSaveManualSchedule,
 }: SetupTabProps) {
   return (
-    <SectionCard
-      title="Schedule Setup"
+    <div className="mx-auto max-w-5xl">
+      <SectionCard
+        title="Schedule Setup"
       action={
         scheduleMode === "automatic" ? (
           <button
             type="button"
             disabled={generateDisabled}
             onClick={onGenerateSchedule}
-            className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="whitespace-nowrap rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Generate schedule
+            Generate Schedule
           </button>
         ) : null
       }
@@ -102,7 +107,7 @@ export function SetupTab({
         ))}
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         <Field
           label="Regular Season Weeks"
           hint={
@@ -121,7 +126,8 @@ export function SetupTab({
               onFormChange({ ...form, weeks: Number(event.target.value) })
             }
             required
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+            style={numberFieldWidthStyle(2)}
+            className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           />
         </Field>
         <Field label="Match Format">
@@ -133,7 +139,8 @@ export function SetupTab({
                 matchFormat: event.target.value as "single" | "best_of_3",
               })
             }
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+            style={selectWidthStyle(11)}
+            className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           >
             <option value="single">Single Game</option>
             <option value="best_of_3">Best of 3</option>
@@ -152,7 +159,8 @@ export function SetupTab({
                 playoffTeams: Number(event.target.value),
               })
             }
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+            style={numberFieldWidthStyle(2)}
+            className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           />
         </Field>
         <Field label="Playoff Format">
@@ -166,7 +174,8 @@ export function SetupTab({
                   | "double_elimination",
               })
             }
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+            style={selectWidthStyle(18)}
+            className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           >
             <option value="single_elimination">Single Elimination</option>
             <option value="double_elimination">Double Elimination</option>
@@ -183,14 +192,18 @@ export function SetupTab({
                   | "best_of_3",
               })
             }
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
+            style={selectWidthStyle(11)}
+            className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-amber-500"
           >
             <option value="single">Single Game</option>
             <option value="best_of_3">Best of 3</option>
           </select>
         </Field>
         <Field label="First-Round Byes (Calculated)">
-          <div className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
+          <div
+            style={numberFieldWidthStyle(2)}
+            className="max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300"
+          >
             {form.playoffTeams >= 2 && form.playoffTeams <= maxPlayoffTeams
               ? byes
               : "—"}
@@ -198,7 +211,7 @@ export function SetupTab({
         </Field>
       </div>
 
-      <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+      <div className="mt-5 w-fit max-w-full rounded-xl border border-slate-800 bg-slate-950/60 p-3">
         <div className="flex items-center justify-between gap-3 text-sm text-slate-200">
           <span className="flex min-w-0 items-center gap-1.5">
             <label htmlFor="toilet-bowl-enabled" className="cursor-pointer">
@@ -244,6 +257,7 @@ export function SetupTab({
           />
         </div>
       )}
-    </SectionCard>
+      </SectionCard>
+    </div>
   );
 }

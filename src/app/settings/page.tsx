@@ -82,7 +82,7 @@ import { SettingInfo } from "@/components/setting-info";
 const MOBILE_AVATAR_PAGE_SIZE = 24;
 
 /** Sprites per avatar page from the `sm` breakpoint up, where the grid has six. */
-const DESKTOP_AVATAR_PAGE_SIZE = 36;
+const DESKTOP_AVATAR_PAGE_SIZE = 42;
 
 /**
  * The desktop layout: the `sm` width with a fine pointer. Keeping the pointer

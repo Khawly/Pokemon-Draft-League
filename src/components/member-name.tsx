@@ -87,18 +87,17 @@ export function MemberName({
   return (
     <span className={classes}>
       {/*
-        The honor badge is inline rather than wrapped with the name in a flex
-        row. A flex row tall enough to hold the badge changes where the name's
-        baseline sits, which dropped the name below surrounding text in compact
-        buttons. Keeping the badge inline with align-middle leaves the name on
-        the line's normal baseline.
+        The honor badges stay inline so the name keeps its normal line baseline.
+        An inline-block whose overflow is not visible uses its bottom margin edge
+        as the baseline, which sits the bottom of each badge on the text baseline
+        instead of floating it above or below the name.
       */}
       {honor === "champion" && (
         <span
           role="img"
           aria-label="League champion"
           title="League champion"
-          className="mr-1 align-middle"
+          className="mr-1 inline-block h-[1em] overflow-hidden align-baseline text-center leading-none"
         >
           👑
         </span>
@@ -106,7 +105,7 @@ export function MemberName({
       {honor === "elite" && (
         <span
           title="Top finisher in last season's playoffs"
-          className="mr-1 inline-flex h-4 items-center justify-center rounded bg-amber-500/15 px-1 align-middle text-[0.7em] font-bold uppercase leading-none tracking-wide text-amber-300"
+          className="relative top-1 mr-1 inline-block h-4 overflow-hidden rounded bg-amber-500/15 px-1 align-baseline text-center text-[0.7em] font-bold uppercase leading-4 tracking-wide text-amber-300"
         >
           E4
         </span>
@@ -116,7 +115,7 @@ export function MemberName({
           role="img"
           aria-label="Toilet Bowl"
           title="Toilet Bowl"
-          className="mr-1 align-middle"
+          className="mr-1 inline-block h-[1em] overflow-hidden align-baseline text-center leading-none"
         >
           🚽
         </span>

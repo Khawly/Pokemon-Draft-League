@@ -296,6 +296,7 @@ function LeagueSettingsPageContent() {
   const [deadlineMessage, setDeadlineMessage] = useState<string | null>(null);
   const originalSettingsRef = useRef({
     leagueName: "",
+    seasonName: "",
     numberOfPlayers: 10,
     enableTransactionCosts: false,
     transactionCost: 0,
@@ -491,6 +492,7 @@ function LeagueSettingsPageContent() {
           setError(null);
           originalSettingsRef.current = {
             leagueName: leagueData.name || "",
+            seasonName: seasonData.name ?? "",
             numberOfPlayers: resolvedNumberOfPlayers,
             enableTransactionCosts: false,
             transactionCost: 0,
@@ -526,6 +528,7 @@ function LeagueSettingsPageContent() {
 
         const nextSettings = {
           leagueName: leagueData.name || "",
+          seasonName: seasonData.name ?? "",
           numberOfPlayers: resolvedNumberOfPlayers,
           enableTransactionCosts: Boolean(
             settingsData.enable_transaction_costs,
@@ -981,6 +984,9 @@ function LeagueSettingsPageContent() {
       return;
     }
 
+    const originalLeagueName = originalSettingsRef.current.leagueName.trim();
+    const originalSeasonName = originalSettingsRef.current.seasonName.trim();
+
     let normalizedPlayers: number;
     let normalizedTransactionCost: number | null;
     let normalizedWeeklyAllowanceAmount: number;
@@ -1266,8 +1272,15 @@ function LeagueSettingsPageContent() {
         await saveSeasonName(leagueId, trimmedSeasonName);
       }
 
+      const leagueNameChanged = trimmedLeagueName !== originalLeagueName;
+      const seasonNameChanged =
+        latestSupportsSeasonName && trimmedSeasonName !== originalSeasonName;
+
       originalSettingsRef.current = {
         leagueName: trimmedLeagueName,
+        seasonName: latestSupportsSeasonName
+          ? trimmedSeasonName
+          : originalSettingsRef.current.seasonName,
         numberOfPlayers: normalizedPlayers,
         enableTransactionCosts,
         transactionCost: normalizedTransactionCost ?? 0,
@@ -1290,6 +1303,15 @@ function LeagueSettingsPageContent() {
       setLeagueImageUrl(nextLeagueImageUrl);
       setLeagueImagePreview(nextLeagueImageUrl);
       setSuccessMessage("League settings saved successfully.");
+
+      /*
+       * The league selector and dashboard hold their own cached copies of the
+       * league and season names, so a name change only propagates after a full
+       * page load. Reload only when one of those names actually changed.
+       */
+      if (leagueNameChanged || seasonNameChanged) {
+        window.location.reload();
+      }
     } catch (caughtError) {
       const message =
         caughtError instanceof Error

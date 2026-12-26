@@ -60,6 +60,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactCompiler: true,
   /*
+   * Every image in the app is a small static asset served from `public/` with a
+   * long cache header, so Vercel's optimizer saves little while each width,
+   * quality, and format variant counts against the Hobby transformation quota.
+   * Serving originals project-wide means `/_next/image` is never called, even
+   * if a future component forgets `unoptimized`.
+   */
+  images: { unoptimized: true },
+  /*
    * Phones on the local network load the dev server from the PC's LAN address,
    * which Next treats as a different origin from localhost.
    */

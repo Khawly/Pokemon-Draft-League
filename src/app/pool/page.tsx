@@ -245,12 +245,18 @@ function Sprite({
     );
   }
 
+  /*
+   * Sprites are ~1 KB static files already served with a long cache header, so
+   * Vercel's optimizer saves nothing worth its transformation quota. Serving
+   * the originals keeps every sprite request out of /_next/image.
+   */
   return (
     <Image
       src={getSpriteUrl(spriteId)}
       alt={name}
       width={size}
       height={size}
+      unoptimized
       style={{ width: size, height: size }}
       className="shrink-0 object-contain"
     />

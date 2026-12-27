@@ -17,7 +17,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { LoadingGif } from "@/components/loading-gif";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { MIN_PASSWORD_LENGTH, PASSWORD_POLICY_HINT, passwordPolicyError } from "@/lib/password";
 import { getSession, updatePassword } from "@/lib/supabase/auth";
 
 /** The states the recovery card can show. */
@@ -74,8 +74,9 @@ export default function ResetPasswordPage() {
 
     setError(null);
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+    const passwordError = passwordPolicyError(password);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
 
@@ -192,6 +193,9 @@ export default function ResetPasswordPage() {
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none transition placeholder:text-slate-600 focus:border-amber-400"
                   required
                 />
+                <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                  {PASSWORD_POLICY_HINT}
+                </span>
               </label>
 
               <label className="block">

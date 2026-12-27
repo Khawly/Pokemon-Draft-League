@@ -8,17 +8,19 @@
  *      league nobody else is left in),
  *   2. deactivates the member's league memberships,
  *   3. anonymizes the profile, and
- *   4. replaces the email/password, bans the auth user, and revokes sessions.
+ *   4. soft-deletes the auth user, which obfuscates the primary email and every
+ *      linked identity's provider data, clears the password, and revokes all
+ *      sessions.
  *
  * The profile and team rows are kept so drafts, rosters, schedules, results,
- * standings, and the transaction ledger retain their foreign keys. The member
- * can no longer sign in, and their personal details are removed.
+ * standings, and the transaction ledger retain their foreign keys. The auth
+ * user row is kept too, soft-deleted, so those profile references stay valid.
+ * No identity email survives to block a future sign-up, and the member can no
+ * longer sign in.
  *
  * The token is read from the Authorization header rather than a cookie so the
  * route stays usable from the client without a second session lookup.
  */
-import { randomBytes } from "node:crypto";
-
 import { NextResponse } from "next/server";
 
 import { reportServerError } from "@/lib/report-server-error";
@@ -26,9 +28,6 @@ import { consumeRateLimit } from "@/lib/supabase/rate-limit";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 
 export const dynamic = "force-dynamic";
-
-/** How long the disabled auth user stays banned, in hours (100 years). */
-const ACCOUNT_BAN_DURATION = "876000h";
 
 /**
  * Extracts the bearer token from a request.
@@ -138,21 +137,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // Replace the sign-in identity, confirm the placeholder address so no mail
-    // is sent, and ban the user so no future session can be issued. The random
-    // password includes every character class because Supabase Auth rejects a
-    // replacement that does not satisfy the project's password policy.
-    const placeholderEmail = `deleted+${userId}@users.noreply.invalid`;
-    const placeholderPassword = `Aa1!${randomBytes(24).toString("base64url")}`;
-    const { error: authError } = await client.auth.admin.updateUserById(
+    /*
+     * Soft-deleting scrubs every linked identity, not just the primary email
+     * identity, so a closed account's Discord or other provider email cannot
+     * keep blocking sign-up for that address. GoTrue also clears the password
+     * and deletes all sessions, while the row stays in auth.users for the
+     * profile's foreign key.
+     */
+    const { error: authError } = await client.auth.admin.deleteUser(
       userId,
-      {
-        email: placeholderEmail,
-        password: placeholderPassword,
-        email_confirm: true,
-        ban_duration: ACCOUNT_BAN_DURATION,
-        user_metadata: { display_name: "Deleted member" },
-      },
+      true,
     );
 
     if (authError) {
@@ -164,20 +158,6 @@ export async function POST(request: Request) {
         { error: "Your account could not be closed." },
         { status: 500 },
       );
-    }
-
-    // Revoke the sessions that already exist. A failure is logged but does not
-    // undo the ban; the access token will expire on its own within the hour.
-    const { error: signOutError } = await client.auth.admin.signOut(
-      token,
-      "global",
-    );
-
-    if (signOutError) {
-      await reportServerError(signOutError, {
-        route: "/api/account/delete",
-        userId,
-      });
     }
 
     return NextResponse.json({ deleted: true });

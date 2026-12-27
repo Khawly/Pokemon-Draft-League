@@ -34,4 +34,10 @@ describe("updatePassword", () => {
       `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
     );
   });
+
+  it("rejects a password missing a required character class", async () => {
+    await expect(updatePassword("Abcdefgh")).rejects.toThrow(
+      "Password must include a number and a symbol.",
+    );
+  });
 });

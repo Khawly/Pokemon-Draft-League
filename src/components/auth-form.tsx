@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { MAX_DISPLAY_NAME_LENGTH, resetPassword, signInWithEmail, signUpWithEmail } from "@/lib/supabase/auth";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { MIN_PASSWORD_LENGTH, PASSWORD_POLICY_HINT, passwordPolicyError } from "@/lib/password";
 import { requireEmail, requireText } from "@/lib/validation";
 
 /** Public Turnstile site key, inlined at build time. */
@@ -119,10 +119,11 @@ export function AuthForm({
         throw new Error("Password is required.");
       }
 
-      if (mode === "signup" && password.length < MIN_PASSWORD_LENGTH) {
-        throw new Error(
-          `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-        );
+      if (mode === "signup") {
+        const passwordError = passwordPolicyError(password);
+        if (passwordError) {
+          throw new Error(passwordError);
+        }
       }
 
       if (mode === "signup") {
@@ -280,6 +281,11 @@ export function AuthForm({
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             required
           />
+          {mode === "signup" && (
+            <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+              {PASSWORD_POLICY_HINT}
+            </span>
+          )}
         </label>
 
         {TURNSTILE_SITE_KEY && (

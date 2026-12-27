@@ -17,7 +17,8 @@ type DeleteAccountError = { error?: string };
  *
  * The server first hands any league the member owns to another active member
  * (or deletes a league nobody else is left in), deactivates their memberships,
- * then anonymizes the profile and disables the auth user. The team and league
+ * anonymizes the profile, and soft-deletes the auth user (scrubbing every
+ * linked identity so no email stays reserved for sign-up). The team and league
  * history stay in place; the profile's personal fields are cleared.
  *
  * @throws When there is no session, the route is not configured, or the delete

@@ -45,8 +45,7 @@ function makeClient() {
     auth: {
       getUser: vi.fn(),
       admin: {
-        updateUserById: vi.fn(),
-        signOut: vi.fn(),
+        deleteUser: vi.fn(),
       },
     },
   };
@@ -90,7 +89,7 @@ describe("POST /api/account/delete", () => {
 
     expect(response.status).toBe(401);
     expect(client.update).not.toHaveBeenCalled();
-    expect(client.auth.admin.updateUserById).not.toHaveBeenCalled();
+    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
   });
 
   it("throttles repeated closure attempts", async () => {
@@ -114,17 +113,13 @@ describe("POST /api/account/delete", () => {
     expect(client.update).not.toHaveBeenCalled();
   });
 
-  it("anonymizes the verified caller and bans the auth user", async () => {
+  it("anonymizes the verified caller and soft-deletes the auth user", async () => {
     const client = makeClient();
     client.auth.getUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
       error: null,
     });
-    client.auth.admin.updateUserById.mockResolvedValue({
-      data: { user: { id: "user-1" } },
-      error: null,
-    });
-    client.auth.admin.signOut.mockResolvedValue({
+    client.auth.admin.deleteUser.mockResolvedValue({
       data: null,
       error: null,
     });
@@ -148,19 +143,7 @@ describe("POST /api/account/delete", () => {
       }),
     );
     expect(client.eq).toHaveBeenCalledWith("id", "user-1");
-    expect(client.auth.admin.updateUserById).toHaveBeenCalledWith(
-      "user-1",
-      expect.objectContaining({
-        email: "deleted+user-1@users.noreply.invalid",
-        email_confirm: true,
-        ban_duration: "876000h",
-        user_metadata: { display_name: "Deleted member" },
-      }),
-    );
-    expect(client.auth.admin.signOut).toHaveBeenCalledWith(
-      "test-token",
-      "global",
-    );
+    expect(client.auth.admin.deleteUser).toHaveBeenCalledWith("user-1", true);
   });
 
   it("does not touch the profile when league preparation fails", async () => {
@@ -182,10 +165,10 @@ describe("POST /api/account/delete", () => {
 
     expect(response.status).toBe(500);
     expect(client.update).not.toHaveBeenCalled();
-    expect(client.auth.admin.updateUserById).not.toHaveBeenCalled();
+    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
   });
 
-  it("does not ban the auth user when anonymization fails", async () => {
+  it("does not delete the auth user when anonymization fails", async () => {
     const client = makeClient();
     client.auth.getUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
@@ -197,16 +180,16 @@ describe("POST /api/account/delete", () => {
     const response = await POST(request(authorized));
 
     expect(response.status).toBe(500);
-    expect(client.auth.admin.updateUserById).not.toHaveBeenCalled();
+    expect(client.auth.admin.deleteUser).not.toHaveBeenCalled();
   });
 
-  it("reports a failed auth update", async () => {
+  it("reports a failed auth deletion", async () => {
     const client = makeClient();
     client.auth.getUser.mockResolvedValue({
       data: { user: { id: "user-1" } },
       error: null,
     });
-    client.auth.admin.updateUserById.mockResolvedValue({
+    client.auth.admin.deleteUser.mockResolvedValue({
       data: null,
       error: { message: "boom" },
     });

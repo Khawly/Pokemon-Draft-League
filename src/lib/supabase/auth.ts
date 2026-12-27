@@ -10,7 +10,7 @@
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase/client";
-import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { passwordPolicyError } from "@/lib/password";
 import { normalizeNameColor } from "@/lib/name-colors";
 import { normalizeAvatarInitials } from "@/lib/avatar-initials";
 import { MAX_NAME_LENGTH } from "@/lib/name-limits";
@@ -80,8 +80,9 @@ export async function signUpWithEmail({
   );
   const normalizedEmail = requireEmail(email);
 
-  if (password.length < 6) {
-    throw new Error("Password must be at least 6 characters.");
+  const passwordError = passwordPolicyError(password);
+  if (passwordError) {
+    throw new Error(passwordError);
   }
 
   const { data, error } = await supabase.auth.signUp({
@@ -164,17 +165,17 @@ export async function resetPassword(email: string, captchaToken?: string) {
  * Sets a new password for the signed-in user.
  *
  * Used by the recovery page after Supabase exchanges the emailed link for a
- * session. The six-character floor matches sign-up, so a reset cannot produce a
+ * session. The shared policy matches sign-up, so a reset cannot produce a
  * credential the sign-up form would have rejected.
  *
  * @param password - The new password.
- * @throws When the password is too short or Supabase rejects the change.
+ * @throws When the password does not meet the policy or Supabase rejects the
+ *   change.
  */
 export async function updatePassword(password: string): Promise<void> {
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    throw new Error(
-      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-    );
+  const passwordError = passwordPolicyError(password);
+  if (passwordError) {
+    throw new Error(passwordError);
   }
 
   const { error } = await supabase.auth.updateUser({ password });
